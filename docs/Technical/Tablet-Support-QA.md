@@ -171,3 +171,15 @@ See Development-Handoff.md for final check/build/package results. Browser and SQ
 - [ ] Confirm all five new Configure Addons categories and their sections, with no settings left under the former Fieldlink category.
 - [ ] Verify previously saved client/server overrides and imported CBA setting exports still apply.
 - [ ] Confirm UAV classnames under Fieldlink Tablet > UAV, beacon settings under Fieldlink Radios > Rescue Beacons, diagnostics under Fieldlink Debug and unchanged keybinding categories.
+
+
+## 0.1.0.139: Optional medical adapters
+
+- [ ] Vanilla without ACE still shows base-game data and no KAT/ACM calls; ACE alone keeps its existing readings, colors and injury preview.
+- [ ] KAT 3.2: compare BP, HR, BR, blood level and torso SpO2 against the patient's live mod state, including fractional blood-gas saturation and unavailable data.
+- [ ] Disable KAT airway/breathing and verify stale optional variables are ignored. Adjust KAT's oxygen unconscious threshold and check the tablet indicator follows it.
+- [ ] ACM 1.4.8.1: compare BR, SpO2, BP/HR, airway/chest injuries, hemothorax, internal bleeding, clotted/wrapped wounds and splints with the patient's actual state.
+- [ ] Confirm normal oxygen alone leaves the torso uninjured, living arrests remain Red and only dead patients are Black. Verify return toward normal readings after local treatment.
+- [ ] Different patient owners, dedicated/JIP, patient locality transfer, squad reassignment, death/respawn and disconnect: no unrelated-patient data, stale data stays labeled and reconnected samples recover.
+- [ ] MASCAL down/dead counts, medic-only squad visibility, BFT locator and read-only controls remain correct with each supported mod set.
+- [ ] Missing optional components cause no undefined-function/variable errors. Loading both overhauls selects ACM data without claiming overhaul compatibility.

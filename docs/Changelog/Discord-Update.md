@@ -1,16 +1,11 @@
-# Fieldlink 0.1.0.138: Addon settings organization
+# Fieldlink 0.1.0.139: KAT and ACM medical support
 
-Configure Addons now groups settings under:
-- Fieldlink Client and Server
-- Fieldlink Tablet
-- Fieldlink Radios
-- Fieldlink Hacking
-- Fieldlink Debug
+- Optional medical adapters activate only when the corresponding mod is loaded. No new mandatory dependencies.
+- KAT/ACM breathing readings and mod-specific airway/chest details appear in Squad Medical; SpO2 is shown in torso detail.
+- ACM adds internal bleeding, clotted/wrapped wounds and splint status.
+- Color indicators account for supported mod states. Missing readings stay N/A, recoverable arrests remain Red, and Black still means dead.
+- Details remain read-only, with existing squad filtering, BFT locator and MASCAL flow.
 
-Smaller sections remain within each category. Tablet UAV classnames are under Fieldlink Tablet > UAV; rescue beacon settings are under Fieldlink Radios > Rescue Beacons.
-
-Setting IDs, saved values, defaults, server enforcement and keybindings are unchanged. The UAV app's settings hint uses the new path.
-
-Category-only changes verified across all 53 setting registration sites. Build passed and all 14 packaged files were verified. In-game menu layout and saved override checks remain pending.
+Build and all 14 packaged files verified. 61 adapter checks, extended Medical browser tests and 8343 existing tablet checks passed. Dedicated-server and live medical-mod comparisons are added to the multiplayer checklist and remain pending. PIR remains deferred.
 
 Full history: docs/Changelog/Full-Change-History.md (local source, not published).
