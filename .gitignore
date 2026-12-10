@@ -1,0 +1,27 @@
+# Local references are never source or distributable content.
+/Reference/
+/reference/
+# Generated build and development output
+/.hemttout/
+/releases/
+*.log
+# Native build output, if introduced later
+/target/
+*.dll
+*.so
+*.ts3_plugin
+# Local editor and OS files
+/.vscode/
+/.idea/
+Thumbs.db
+.DS_Store
+
+# Private signing keys
+*.hemttprivatekey
+*.biprivatekey
+
+# Local investigation snapshots
+/work/
+
+tools
+AGENTS.md

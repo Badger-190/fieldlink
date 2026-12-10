@@ -1,0 +1,56 @@
+#include "..\script_component.hpp"
+FIELDLINK_EXTENSION callExtension "stop";
+addMissionEventHandler ["Ended", {FIELDLINK_EXTENSION callExtension "stop";}];
+addMissionEventHandler ["MPEnded", {FIELDLINK_EXTENSION callExtension "stop";}];
+if (isServer) then {
+    FIELDLINK_VAR(voice,sessions) = createHashMap;
+    FIELDLINK_VAR(voice,serverPort) = round FIELDLINK_VAR(voice,port);
+    FIELDLINK_VAR(voice,serverHost) = FIELDLINK_VAR(voice,host);
+    private _result = FIELDLINK_EXTENSION callExtension format ["server %1", FIELDLINK_VAR(voice,serverPort)];
+    diag_log format ["Fieldlink voice server: %1", _result];
+    [{
+        private _remove = [];
+        {
+            private _unit = _y;
+            if (isNull _unit || {!isPlayer _unit} || {str owner _unit != _x}) then {
+                FIELDLINK_EXTENSION callExtension format ["revoke %1", _x];
+                _remove pushBack _x;
+            } else {
+                if (!FIELDLINK_VAR(voice,allowDebug)) then {FIELDLINK_EXTENSION callExtension format ["debug %1 0", _x];};
+                private _position = eyePos _unit;
+                ([_unit] call FIELDLINK_FUNC(voice,vehicleProfile)) params ["_vehicle","_cabin","_exposed"];
+                private _vehicleId = if (isNull _vehicle) then {"-"} else {netId _vehicle;};
+                private _level = _unit getVariable [FIELDLINK_QVAR(voice,serverLevel), FIELDLINK_VOICE_DEFAULT_LEVEL];
+                private _policy = [_unit,_level] call FIELDLINK_FUNC(voice,communication);
+                private _active = alive _unit && {serverTime - (_unit getVariable [FIELDLINK_QVAR(voice,lastReport), -100]) < 2} && {_unit getVariable [FIELDLINK_QVAR(voice,clientEnabled), false]};
+                FIELDLINK_EXTENSION callExtension format ["peer %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12", _x, _position select 0, _position select 1, _position select 2, FIELDLINK_VOICE_RANGES select (_policy select 4), [0,1] select _active,[0,1] select (_policy select 0),[0,1] select (_policy select 1),[0,1] select (_policy select 2),_vehicleId,_cabin,[0,1] select _exposed];
+            };
+        } forEach FIELDLINK_VAR(voice,sessions);
+        {FIELDLINK_VAR(voice,sessions) deleteAt _x;} forEach _remove;
+    }, 0.1] call CBA_fnc_addPerFrameHandler;
+};
+if (!hasInterface) exitWith {};
+FIELDLINK_VAR(voice,level) = FIELDLINK_VOICE_DEFAULT_LEVEL;
+FIELDLINK_VAR(voice,muted) = false;
+FIELDLINK_VAR(voice,nextRequest) = 0;
+FIELDLINK_VAR(voice,nextReport) = 0;
+FIELDLINK_VAR(voice,occlusionCache) = createHashMap;
+FIELDLINK_VAR(voice,clientStarted) = false;
+FIELDLINK_VAR(voice,lastError) = "";
+FIELDLINK_VAR(voice,wasConnected) = false;
+FIELDLINK_VAR(voice,lastDevices) = [FIELDLINK_VAR(voice,inputDevice), FIELDLINK_VAR(voice,outputDevice)];
+FIELDLINK_VAR(voice,debugActive) = false;
+FIELDLINK_VAR(voice,debugUntil) = 0;
+FIELDLINK_VAR(voice,debugPending) = 0;
+FIELDLINK_VAR(voice,debugMarker) = "";
+FIELDLINK_VAR(voice,debugRecording) = false;
+FIELDLINK_VAR(voice,debugObject) = objNull;
+[FIELDLINK_VOICE_CATEGORY, "debugSpeaker", "Start/stop debug speaker test", {call FIELDLINK_FUNC(voice,debugToggle)}, {}, [FIELDLINK_KEY_F9, [true,true,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_VOICE_CATEGORY, "volumeUp", "Increase speaking volume", {[1] call FIELDLINK_FUNC(voice,changeLevel)}, {}, [FIELDLINK_KEY_WHEEL_UP, [false,true,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_VOICE_CATEGORY, "volumeDown", "Decrease speaking volume", {[-1] call FIELDLINK_FUNC(voice,changeLevel)}, {}, [FIELDLINK_KEY_WHEEL_DOWN, [false,true,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_VOICE_CATEGORY, "muteMicrophone", "Toggle microphone mute", {
+    FIELDLINK_VAR(voice,muted) = !FIELDLINK_VAR(voice,muted);
+    hintSilent (["Fieldlink microphone active", "Fieldlink microphone muted"] select FIELDLINK_VAR(voice,muted));
+    true
+}, {}, [FIELDLINK_KEY_M, [true,true,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_FUNC(voice,tick), 0.1] call CBA_fnc_addPerFrameHandler;
