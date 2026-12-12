@@ -25,7 +25,7 @@ _roster params ["_name","_colors","_teams"];
 if ((_session select 3) == "Infantry" && {(_session select 2) != "Battlefield Commander"}) then {
  {{if (count _x > 4) then {_x resize 4;};} forEach _x;} forEach _teams;
 };
-if ((toArray _name findIf {_x > 32}) < 0) then {_name = ((if (_role == "Squad Leader") then {"Squad "} else {"HQ "})+name _unit) select [0,32]; _roster set [0,_name];};
+if ((toArray _name findIf {_x > 32}) < 0) then {_name = (((["HQ ","Squad "] select (_role == "Squad Leader")))+name _unit) select [0,32]; _roster set [0,_name];};
 private _selected = []; private _jobs = []; private _invalid = false; private _offline = 0;
 {
  private _team = _forEachIndex;

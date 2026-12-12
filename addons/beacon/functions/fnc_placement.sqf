@@ -5,9 +5,9 @@ private _state = missionNamespace getVariable ["fieldlink_beacon_placement",[]];
 if (_action == "begin") exitWith {
  _data params ["_source","_token","_mode"];
  if (_state isNotEqualTo [] || {(missionNamespace getVariable ["fieldlink_radios_placement",[]]) isNotEqualTo []} || {(missionNamespace getVariable ["fieldlink_jamming_moveLocal",[]]) isNotEqualTo []} || {!([player] call fieldlink_fnc_beacon_available)}) exitWith {["cancel",_source,[],0,_token] call fieldlink_fnc_beacon_request;false};
- private _preview = createVehicleLocal ["fieldlink_rescue_beacon",[0,0,0],[],0,"CAN_COLLIDE"];
+ private _preview = createVehicleLocal [["fieldlink_rescue_beacon","fieldlink_personal_beacon"] select (_source isKindOf "fieldlink_personal_beacon"),[0,0,0],[],0,"CAN_COLLIDE"];
  if (isNull _preview) exitWith {["cancel",_source,[],0,_token] call fieldlink_fnc_beacon_request;false};
- _preview enableSimulation false;_preview disableCollisionWith player;_preview hideObject true;
+ _preview enableSimulation false; if (_source isKindOf "fieldlink_personal_beacon") then {_preview setObjectTexture [0,(getObjectTextures _source) param [0,""]];};_preview disableCollisionWith player;_preview hideObject true;
  if (_mode == "move") then {_source hideObject true;};
  fieldlink_beacon_placement = [_preview,player,0,[],getDir player,_source,_token,_mode,0];
  fieldlink_beacon_placementEH = addMissionEventHandler ["Draw3D",{call fieldlink_fnc_beacon_placementTick;}];

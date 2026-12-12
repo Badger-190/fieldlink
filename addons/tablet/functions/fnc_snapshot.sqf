@@ -24,7 +24,7 @@ if (count _ownEntry >= 5 && {(_ownEntry select 4) == _side} && {_ownerUID != get
  _y params ["_person","_personSide","_personRole",["_personBranch","Infantry"]];
  private _own = _x == _ownerUID || {_person == _viewer};
  if (_personSide == _side && {_personBranch == "Infantry" || {_personRole == "Battlefield Commander"} || {_view == "Battlefield Commander"}} && {[_person] call _equipped} && {[_view,"group",_own,_personRole] call fieldlink_fnc_tablet_trackAllowed}) then {
-  private _icon = if (_personRole == "Squad Leader") then {"b_inf"} else {"b_hq"};
+  private _icon = (["b_hq","b_inf"] select (_personRole == "Squad Leader"));
   if (_personRole == "Vehicle Commander") then {_icon = "b_armor";};
   if (_personRole in ["Squadron Commander","Flight Commander"]) then {_icon = "b_air";};
   _tracks pushBack [_person,"group",getPosASL _person,getDir _person,groupId group _person+" | "+name _person,_icon,"MAIN",count units group _person];

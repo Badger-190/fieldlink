@@ -12,6 +12,6 @@ private _rows = [];
   _team = _duties select 1; _teamLeader = _duties select 2; _medic = _duties select 3; _rto = _duties select 4;
  };
  private _leader = _member == leader _group;
- _rows pushBack [getPlayerUID _member,(name _member) select [0,64],_team,_leader,_teamLeader,_medic,_rto,assignedTeam _member,_member == _unit,isPlayer _member && {alive _member} && {"fieldlink_tablet" in items _member},alive _member,if (isPlayer _member) then {private _p = ([_member] call FIELDLINK_FUNC(tablet,access)) select 3; if ("artillery" in _p) then {"Artillery"} else {if ("logistics" in _p) then {"Logistics"} else {""}}} else {""}];
+ _rows pushBack [getPlayerUID _member,(name _member) select [0,64],_team,_leader,_teamLeader,_medic,_rto,assignedTeam _member,_member == _unit,isPlayer _member && {alive _member} && {"fieldlink_tablet" in items _member},alive _member,if (isPlayer _member) then {private _p = ([_member] call FIELDLINK_FUNC(tablet,access)) select 3; if ("artillery" in _p) then {"Artillery"} else {(["","Logistics"] select ("logistics" in _p))}} else {""}];
 } forEach ((units _group select {side group _x == side _group}) select [0,128]);
 [groupId _group,getPlayerUID _unit,_rows]

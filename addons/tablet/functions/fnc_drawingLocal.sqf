@@ -17,7 +17,7 @@ if (_mode == "undo" && {_d getVariable ["opsEdit",false]}) exitWith {["undo"] ca
 if (_mode == "undo") exitWith {
  if (_d getVariable ["drawOrder",false]) then {private _r = _d getVariable ["orderDrawings",[]]; if (count _r > 0) then {_r deleteAt (count _r-1);};} else {
   private _mine = (fieldlink_tablet_drawingsClient select {(_x select 1) == getPlayerUID player}) apply {_x select 0}; _mine sort true;
-  if (count _mine > 0) then {["drawingUndo",[_mine select (count _mine-1)]] call FIELDLINK_FUNC(tablet,request);};
+  if (_mine isNotEqualTo []) then {["drawingUndo",[_mine param [count _mine-1]]] call FIELDLINK_FUNC(tablet,request);};
  };
  [] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0}]] call FIELDLINK_FUNC(tablet,request);};
 };
@@ -31,14 +31,14 @@ if (_mode == "down") exitWith {_d setVariable ["drawStroke",[_tool,[_p,_p],uiNam
 if (count _stroke < 2) exitWith {};
 private _points = _stroke select 1;
 if (_tool == "line") then {_points set [1,_p];} else {
- if ((_points select (count _points-1)) distance2D _p > (ctrlMapScale _m*25 max 1)) then {
+ if ((_points param [count _points-1]) distance2D _p > (ctrlMapScale _m*25 max 1)) then {
   _points = [_points,_p] call FIELDLINK_FUNC(tablet,drawingAppend); _stroke set [1,_points];
  };
 };
 if (_mode == "up") then {
  _d setVariable ["drawStroke",[]];
  if (!([_stroke,worldSize] call FIELDLINK_FUNC(tablet,drawingValidate))) exitWith {};
- if ((_points select 0) distance2D (_points select (count _points-1)) < 0.1 && {count _points == 2}) exitWith {};
+ if ((_points select 0) distance2D (_points param [count _points-1]) < 0.1 && {count _points == 2}) exitWith {};
  if (_d getVariable ["opsEdit",false]) exitWith {["stroke",_stroke] call FIELDLINK_FUNC(tablet,opsLocal);};
  if (_d getVariable ["drawOrder",false]) then {
   private _routes = _d getVariable ["orderDrawings",[]];

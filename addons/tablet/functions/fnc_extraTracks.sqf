@@ -47,7 +47,10 @@ private _crewContext = if ((_access select 1) == "Armor") then {[_viewer] call F
   private _label = "Engineer: "+name _p;
   if (_services isNotEqualTo []) then {_label = _label+" | "+(_services joinString ", ");};
   if (lifeState _p == "INCAPACITATED" || {_p getVariable ["ACE_isUnconscious",false]}) then {_label = _label+" (DOWN)";};
-  [vehicle _p,_label,"b_maint","engineer"] call _add;
+  private _object = vehicle _p;
+  private _ctx = [_p] call FIELDLINK_FUNC(tablet,armorContext);
+  if ((_ctx select 1) isNotEqualTo []) then {_object = [_ctx select 0,_ctx select 1] call FIELDLINK_FUNC(tablet,armorVehicle);};
+  [_object,_label,"b_maint","engineer"] call _add;
  };
 } forEach allPlayers;
 // One marker per object. A mounted service marker replaces its individual dots.

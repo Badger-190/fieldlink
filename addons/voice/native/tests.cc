@@ -2,10 +2,12 @@
 #include "fieldlink.cc"
 #include <iostream>
 static void require(bool pass,const char* message){if(!pass)throw std::runtime_error(message);}
+#include "../../speaker/native/music_tests.hpp"
 int main(int argc,char** argv){
     using namespace fieldlink;
     try {
         runtime();
+        if(argc>2&&std::string(argv[1])=="--music"){testMusic(argv[2]);return 0;}
         if(argc>1&&std::string(argv[1])=="--playback-probe"){
             ComScope com;Playback playback;playback.open("default");
             std::array<int16_t,samples*2> silence{};

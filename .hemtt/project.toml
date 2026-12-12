@@ -7,5 +7,10 @@ path = "addons/main/script_macros.hpp"
 git_hash = 0
 
 [files]
-include = ["mod.cpp", "fieldlink_x64.dll", "LICENSE"]
+include = ["mod.cpp", "logo.paa", "fieldlink_x64.dll", "LICENSE"]
 exclude = ["Reference/**", "reference/**", "docs/**", "work/**", "tools/**", "addons/voice/native/**", "addons/phone/ui/*.png", "**/*.so", "**/*.ts3_plugin"]
+
+# Eden reads defaultValue as SQF text, even for NUMBER attributes.
+# https://community.bistudio.com/wiki/Eden_Editor:_Configuring_Attributes
+[lints.config.math_could_be_unquoted]
+options.ignore = ["text", "name", "displayname", "icontext", "defaultvalue"]

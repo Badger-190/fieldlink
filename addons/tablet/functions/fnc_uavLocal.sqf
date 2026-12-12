@@ -8,7 +8,7 @@ if (_mode == "disconnect") exitWith {
  if (isNull _drone) exitWith {["status","No drone connected."] call FIELDLINK_FUNC(tablet,web);};
  if (isRemoteControlling player) exitWith {["status","Release drone controls before disconnecting."] call FIELDLINK_FUNC(tablet,web);};
  private _ok = player connectTerminalToUAV objNull;
- ["status",if (_ok) then {"Drone disconnected."} else {"Unable to disconnect. Check your equipped UAV terminal."}] call FIELDLINK_FUNC(tablet,web);
+ ["status",(["Unable to disconnect. Check your equipped UAV terminal.","Drone disconnected."] select (_ok))] call FIELDLINK_FUNC(tablet,web);
  ["refresh"] call FIELDLINK_FUNC(tablet,uavLocal);
 };
 if !(_mode in ["list","refresh","locate","connect","terminal"]) exitWith {};
@@ -20,4 +20,4 @@ if (_mode in ["connect","terminal","locate"]) then {
  ["status","Checking drone..."] call FIELDLINK_FUNC(tablet,web);
  [_d,_token] spawn {disableSerialization; params ["_d","_token"]; uiSleep 6; if (!isNull _d && {((_d getVariable ["uavPending",[]]) param [2,""]) == _token}) then {_d setVariable ["uavPending",[]]; ["status","No drone reply. Try again."] call FIELDLINK_FUNC(tablet,web);};};
 };
-["uav",[if (_mode == "refresh") then {"list"} else {_mode},_id,_token]] call FIELDLINK_FUNC(tablet,request);
+["uav",[([_mode,"list"] select (_mode == "refresh")),_id,_token]] call FIELDLINK_FUNC(tablet,request);

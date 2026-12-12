@@ -15,7 +15,7 @@ if (_action == "scan") exitWith {
  {
   private _ownerSide = _x getVariable ["fieldlink_beacon_side",sideUnknown];
   private _access = fieldlink_beacon_visibility == 2 || {_side isEqualTo _ownerSide} || {fieldlink_beacon_visibility == 1 && {_ownerSide != sideUnknown} && {_side getFriend _ownerSide >= 0.6} && {_ownerSide getFriend _side >= 0.6}};
-  private _valid = alive _x && {_x getVariable ["fieldlink_beacon_active",false]} && {!isObjectHidden _x} && {isNull attachedTo _x} && {isNull isVehicleCargo _x} && {_access};
+  private _valid = alive _x && {_x getVariable ["fieldlink_beacon_active",false]} && {!isObjectHidden _x} && {isNull attachedTo _x || {_x isKindOf "fieldlink_personal_beacon"}} && {isNull isVehicleCargo _x} && {_access};
   if (_access && {_x getVariable ["fieldlink_beacon_active",false]}) then {
    _diagnostics pushBack [_x getVariable ["fieldlink_beacon_id",0],alive _x,isObjectHidden _x,isNull attachedTo _x,isNull isVehicleCargo _x,fieldlink_beacon_unlimited || {_unit distance2D _x <= fieldlink_beacon_range*1000}];
   };
@@ -23,7 +23,7 @@ if (_action == "scan") exitWith {
   private _generation = _x getVariable ["fieldlink_beacon_activation",0];
   // Retain the heard generation for 50 m past the detection boundary.
   if (_valid && {fieldlink_beacon_unlimited || {_unit distance2D _x <= fieldlink_beacon_range*1000+50}} && {(_heard getOrDefault [_key,-1]) == _generation}) then {_retain set [_key,_generation];};
-  if (alive _x && {_x getVariable ["fieldlink_beacon_active",false]} && {!isObjectHidden _x} && {isNull attachedTo _x} && {isNull isVehicleCargo _x} && {_access} && {fieldlink_beacon_unlimited || {_unit distance2D _x <= fieldlink_beacon_range*1000}}) then {
+  if (alive _x && {_x getVariable ["fieldlink_beacon_active",false]} && {!isObjectHidden _x} && {isNull attachedTo _x || {_x isKindOf "fieldlink_personal_beacon"}} && {isNull isVehicleCargo _x} && {_access} && {fieldlink_beacon_unlimited || {_unit distance2D _x <= fieldlink_beacon_range*1000}}) then {
    _records pushBack [_x,_x getVariable ["fieldlink_beacon_id",0]];
    if ((_heard getOrDefault [_key,-1]) != _generation) then {_alert = true;};
    _retain set [_key,_generation];
@@ -53,7 +53,7 @@ if (_action in ["heartbeat","cancel","place"]) exitWith {
  if (isNull _beacon) exitWith {};
  [_beacon,_surface select 0,_surface select 1,_heading] call fieldlink_fnc_radios_boosterSnap;
  [_beacon] call fieldlink_fnc_beacon_register;
- ["Packed beacon placed. Use Set up rescue beacon to broadcast."] call _reply;
+ [["Packed beacon placed. Use Set up rescue beacon to broadcast.","Personal beacon placed. Use Activate personal rescue beacon to broadcast."] select (_beacon isKindOf "fieldlink_personal_beacon")] call _reply;
 };
 if (serverTime-(_unit getVariable ["fieldlink_beacon_actionAt",-2]) < 0.5) exitWith {};
 _unit setVariable ["fieldlink_beacon_actionAt",serverTime];

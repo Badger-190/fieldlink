@@ -3,14 +3,7 @@ disableSerialization;
 params ["_mode",["_value",[]]];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
 if (isNull _d || {fieldlink_tablet_role == ""}) exitWith {};
-if (_mode == "simpleDoubleClick") exitWith {
- private _draft = _d getVariable ["supportDraft",[]];
- if (_draft isEqualTo [] || {(_draft select 0) != "CAS"} || {fieldlink_tablet_supportState param [4,false]} || {count (_draft select 2) != 1}) exitWith {};
- ["calculate"] call FIELDLINK_FUNC(tablet,supportLocal);
- private _token = _d getVariable ["supportToken",""]; if (_token == "") then {_token = format ["%1:%2:%3",clientOwner,diag_tickTime,random 1e6]; _d setVariable ["supportToken",_token];};
- ["supportSend",_draft+[_token]] call FIELDLINK_FUNC(tablet,request);
- _d setVariable ["supportPicking",false]; ["page","support"] call FIELDLINK_FUNC(tablet,ui);
-};
+if (_mode == "simpleDoubleClick") exitWith {["confirm"] call FIELDLINK_FUNC(tablet,supportLocal);};
 if (_mode == "specialty") exitWith {["supportSpecialty",_value] call FIELDLINK_FUNC(tablet,request);};
 if (_mode == "update") exitWith {
  if (count _value != 3) exitWith {};
@@ -39,7 +32,7 @@ if (_mode in ["draft","pick","current","send"]) exitWith {
  if (_old isNotEqualTo [] && {(_old select 0) != _type}) then {_d setVariable ["supportAuto",[]];};
  private _draft = [_type,_provider,_points,_fields]; _d setVariable ["supportDraft",_draft];
  if (_mode == "pick") exitWith {
-  private _labels = if (_type == "Transport") then {["Pickup","Drop-off"]} else {if (_type == "CAS" && {fieldlink_tablet_supportState param [4,false]}) then {["IP/BP","Target","Egress"]} else {[if (_type == "Medevac") then {"Pickup"} else {"Target / delivery"}]}};
+  private _labels = if (_type == "Transport") then {["Pickup","Drop-off"]} else {if (_type == "CAS" && {fieldlink_tablet_supportState param [4,false]}) then {["IP/BP","Target","Egress"]} else {[(["Target / delivery","Pickup"] select (_type == "Medevac"))]}};
   _d setVariable ["supportPointLabels",_labels]; _d setVariable ["supportPointIndex",0]; _d setVariable ["supportPicking",true];
   ["page","bft"] call FIELDLINK_FUNC(tablet,ui);
  };
@@ -72,7 +65,7 @@ if (_mode == "calculate") then {
  private _draft = _d getVariable ["supportDraft",[]]; if (_draft isEqualTo [] || {(_draft select 2) isEqualTo []}) exitWith {};
  private _points = _draft select 2; private _fields = _draft select 3;
  private _set = {params ["_key","_value"]; private _i = _fields findIf {(_x select 0) == _key}; if (_i < 0) then {_fields pushBack [_key,_value];} else {_fields set [_i,[_key,_value]];};};
- private _target = _points select (if ((_draft select 0) == "CAS" && {count _points == 3}) then {1} else {0});
+ private _target = _points select ((parseNumber ((_draft select 0) == "CAS" && {count _points == 3})));
  ["grid",[_target,10] call FIELDLINK_FUNC(tablet,grid)] call _set;
  ["friendlyGrid",[getPosATL player,10] call FIELDLINK_FUNC(tablet,grid)] call _set;
  ["observerCallsign",groupId group player] call _set;

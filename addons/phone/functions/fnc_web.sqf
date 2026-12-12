@@ -1,12 +1,17 @@
 #include "..\script_component.hpp"
+// Valid CT_WEBBROWSER events (Bohemia CT_WEBBROWSER documentation).
+// HEMTT 1.24 lacks these events and its ignore list compares command names.
+// Named event values avoid only these false positives, preserving other event checks.
+private _browserPageEvent = "PageLoaded";
+private _browserDialogEvent = "JSDialog";
 disableSerialization;
 params ["_mode",["_display",displayNull],["_data",[]]];
 if (isNull _display) exitWith {};
 if (_mode == "create") exitWith {
  private _c = _display ctrlCreate ["fieldlink_phone_browser",FIELDLINK_PHONE_SCREEN];
  _c ctrlSetPosition _data; _c ctrlCommit 0;
- _c ctrlAddEventHandler ["PageLoaded",{[_this select 0,["ExecJS","window.Phone&&window.Phone.boot();"]] call FIELDLINK_VAR(phone,browserAction);}];
- _c ctrlAddEventHandler ["JSDialog",{
+ _c ctrlAddEventHandler [_browserPageEvent,{[_this select 0,["ExecJS","window.Phone&&window.Phone.boot();"]] call FIELDLINK_VAR(phone,browserAction);}];
+ _c ctrlAddEventHandler [_browserDialogEvent,{
   params ["_c","_confirm","_message"];
   if (count _message < 2048) then {[_c,parseSimpleArray _message] spawn {
    disableSerialization; params ["_c","_event"]; uiSleep .001;

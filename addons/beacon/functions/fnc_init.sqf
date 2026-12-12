@@ -20,3 +20,7 @@ if (hasInterface) then {
  } forEach [["confirm","Confirm beacon placement",FIELDLINK_KEY_ENTER],["cancel","Cancel beacon placement",FIELDLINK_KEY_BACKSPACE],["left","Rotate beacon left",FIELDLINK_KEY_LEFT],["right","Rotate beacon right",FIELDLINK_KEY_RIGHT]];
 };
 [fieldlink_fnc_beacon_tick,0.5] call CBA_fnc_addPerFrameHandler;
+
+[fieldlink_fnc_beacon_personalTick,0.5] call CBA_fnc_addPerFrameHandler;
+if (hasInterface) then {[fieldlink_fnc_beacon_personalClient,0.5] call CBA_fnc_addPerFrameHandler;[fieldlink_fnc_beacon_personalLights,0.03] call CBA_fnc_addPerFrameHandler;};
+if (isServer) then {addMissionEventHandler ["EntityKilled",{params ["_unit"];if (_unit isKindOf "CAManBase") then {[_unit] call fieldlink_fnc_beacon_personalBind;};}];};

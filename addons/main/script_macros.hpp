@@ -5,7 +5,7 @@
 #define MAJOR 0
 #define MINOR 1
 #define PATCH 0
-#define BUILD 139
+#define BUILD 163
 #define FIELDLINK_VERSION_ARRAY MAJOR,MINOR,PATCH,BUILD
 
 // Expansion helpers. The outer layer expands arguments before stringification.
@@ -20,6 +20,9 @@
 #define FIELDLINK_SETTINGS_RADIOS "Fieldlink Radios"
 #define FIELDLINK_SETTINGS_HACKING "Fieldlink Hacking"
 #define FIELDLINK_SETTINGS_DEBUG "Fieldlink Debug"
+
+// Personal rescue beacon ground interaction reach, in meters.
+#define FIELDLINK_PERSONAL_INTERACTION_RANGE 5
 
 // Shared identity and config metadata.
 #define FIELDLINK_NAME "Fieldlink"

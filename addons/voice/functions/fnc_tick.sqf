@@ -4,6 +4,7 @@ private _enabled = FIELDLINK_VAR(voice,enabled);
 private _devices = [FIELDLINK_VAR(voice,inputDevice), FIELDLINK_VAR(voice,outputDevice)];
 if (_devices isNotEqualTo FIELDLINK_VAR(voice,lastDevices)) then {
     FIELDLINK_EXTENSION callExtension format ["audio_devices %1 %2", _devices select 0, _devices select 1];
+    FIELDLINK_EXTENSION callExtension ("music_device "+(_devices select 1));
     FIELDLINK_VAR(voice,lastDevices) = _devices;
 };
 if (!_enabled && {FIELDLINK_VAR(voice,clientStarted)}) then {

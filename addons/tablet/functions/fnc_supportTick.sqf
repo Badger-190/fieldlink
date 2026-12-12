@@ -15,8 +15,8 @@ if (!isServer) exitWith {};
    if (_r select 16) then {_r set [16,false]; _changed = true;};
    private _p = _providers select 0;
    if ((_r select 6) in ["CAS","Medevac","Transport","Air Resupply"] && {_state in ["Accepted","En route"]} && {vehicle _p isKindOf "Air"} && {driver vehicle _p == _p}) then {
-    private _point = (_r select 7) select (if ((_r select 6) == "CAS" && {_r select 14}) then {1} else {0});
-    private _next = if (_p distance2D _point <= 2000) then {"On station"} else {"En route"};
+    private _point = (_r select 7) select ((parseNumber ((_r select 6) == "CAS" && {_r select 14})));
+    private _next = (["En route","On station"] select (_p distance2D _point <= 2000));
     if (_next != _state) then {_r set [9,_next]; _changed = true;
      if (count (_r select 13) < 64) then {(_r select 13) pushBack [serverTime,"System",_next,[]];};
      [_r select 1,[_r select 2],name _p,_next,_r select 0] call FIELDLINK_FUNC(tablet,supportNotify);

@@ -7,7 +7,7 @@ private _notice = {params ["_text"];["notice",_text] remoteExecCall ["fieldlink_
 if (_action == "intelSave") exitWith {
  private _session = _unit getVariable ["fieldlink_hacking_intelSession",[]];
  if (count _session != 2 || {serverTime > (_session select 1)} || {_logic isNotEqualTo (_session select 0)}) exitWith {};
- if (count _data != 3 || {_data findIf {!(_x isEqualType "")} >= 0}) exitWith {};
+ if (count _data != 3 || {!(_data isEqualTypeAll "")}) exitWith {};
  private _choice = _data select 2;
  private _audio = [];
  private _valid = true;

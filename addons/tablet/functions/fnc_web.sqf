@@ -1,4 +1,9 @@
 #include "..\script_component.hpp"
+// Valid CT_WEBBROWSER events (Bohemia CT_WEBBROWSER documentation).
+// HEMTT 1.24 lacks these events and its ignore list compares command names.
+// Named event values avoid only these false positives, preserving other event checks.
+private _browserPageEvent = "PageLoaded";
+private _browserDialogEvent = "JSDialog";
 disableSerialization;
 params ["_mode",["_arg",[]],["_extra",[]]];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
@@ -30,11 +35,11 @@ if (_mode == "create") exitWith {
  _c setVariable ["view",_view];
  // PageLoaded is the engine-defined safe point for ExecJS. Also request the
  // handshake here in case the native API was not ready during inline script.
- _c ctrlAddEventHandler ["PageLoaded",{
+ _c ctrlAddEventHandler [_browserPageEvent,{
   private _c = _this select 0;
   [_c,["ExecJS","if(window.Fieldlink){window.Fieldlink.boot();}"]] call fieldlink_tablet_browserAction;
  }];
- _c ctrlAddEventHandler ["JSDialog",{
+ _c ctrlAddEventHandler [_browserDialogEvent,{
   params ["_c","_confirm","_message"];
   if (count _message < 32768) then {
    private _data = parseSimpleArray _message;
@@ -226,8 +231,9 @@ switch (_op) do {
   if (!(_view in ["crew","platoon"]) || {!(_v isEqualType [])} || {count _v != 2}) exitWith {};
   _v params ["_action","_value"];
   private _key = "fieldlink_tablet_armorProfile_"+_view;
-  if (_action == "load") exitWith {private _saved = [profileNamespace getVariable [_key,[]],if (_view == "platoon") then {32} else {24}] call FIELDLINK_FUNC(tablet,armorValidate); if (_saved isEqualTo []) then {["status","No saved template."] call FIELDLINK_FUNC(tablet,web);} else {["armorLoad",_saved] call FIELDLINK_FUNC(tablet,web);};};
-  private _t = [_value,if (_view == "platoon") then {32} else {24}] call FIELDLINK_FUNC(tablet,armorValidate);
+  if (_action == "load") exitWith {private _saved = [profileNamespace getVariable [_key,[]],([24,32] select (_view == "platoon"))] call FIELDLINK_FUNC(tablet,armorValidate); if (_saved isEqualTo []) then {["status","No saved template."] call FIELDLINK_FUNC(tablet,web);} else {["armorLoad",_saved] call FIELDLINK_FUNC(tablet,web);};};
+  if (_action == "type" && {_view == "crew"} && {_value in ["Tank","Artillery","Mechanized"]}) exitWith {["armorType",[_value]] call FIELDLINK_FUNC(tablet,request);};
+  private _t = [_value,([24,32] select (_view == "platoon"))] call FIELDLINK_FUNC(tablet,armorValidate);
   if (_t isEqualTo []) exitWith {};
   if (_action == "save") then {profileNamespace setVariable [_key,_t]; saveProfileNamespace; ["status","Template saved. Apply assignments separately."] call FIELDLINK_FUNC(tablet,web);};
   if (_action == "apply") then {["armorApply",[_t,format ["%1:%2",getPlayerUID player,diag_tickTime]]] call FIELDLINK_FUNC(tablet,request);};
@@ -247,7 +253,7 @@ switch (_op) do {
   if (_view != "settings" || {!(_v isEqualType [])} || {count _v != 2}) exitWith {};
   _v params ["_mode","_value"];
   if (count fieldlink_tablet_prefs < 11) then {fieldlink_tablet_prefs set [10,[1,5]];};
-  if (_mode == "tone" && {_value in [0,1,2,3,4]}) then {(fieldlink_tablet_prefs select 10) set [0,_value];};
+  if (_mode == "tone" && {_value in [0,1,2,3,4,5,6,7,8,9]}) then {(fieldlink_tablet_prefs select 10) set [0,_value];};
   if (_mode == "volume" && {_value in [0,1,2,3,4,5]}) then {(fieldlink_tablet_prefs select 10) set [1,_value]; ["stopPreview"] call FIELDLINK_FUNC(tablet,notification);};
   if (_mode == "preview") then {["commandPreview"] call FIELDLINK_FUNC(tablet,notification);};
  };
@@ -288,7 +294,7 @@ switch (_op) do {
   if (_view != "settings" || {!(_v isEqualType [])} || {count _v != 2}) exitWith {};
   _v params ["_kind","_value"];
   if (count fieldlink_tablet_prefs < 10) then {fieldlink_tablet_prefs set [9,[0,5]];};
-  if (_kind == "tone" && {_value in [0,1,2,3,4]}) then {(fieldlink_tablet_prefs select 9) set [0,_value];};
+  if (_kind == "tone" && {_value in [0,1,2,3,4,5,6,7,8,9]}) then {(fieldlink_tablet_prefs select 9) set [0,_value];};
   if (_kind == "volume" && {_value in [0,1,2,3,4,5]}) then {(fieldlink_tablet_prefs select 9) set [1,_value]; ["stopPreview"] call FIELDLINK_FUNC(tablet,notification);};
   if (_kind == "preview") then {["mascalPreview"] call FIELDLINK_FUNC(tablet,notification);};
  };
@@ -302,7 +308,7 @@ switch (_op) do {
   if (_mode == "volume") exitWith {
    if (_slot in [0,1] && {_choice in [0,1,2,3,4,5]}) then {(fieldlink_tablet_prefs select 8) set [_slot,_choice]; ["stopPreview"] call fieldlink_fnc_tablet_notification;};
   };
-  if (!(_slot in [0,1]) || {!(_choice in ([[0,1,2,3],[0,1,2,3,4]] select _slot))}) exitWith {};
+  if (!(_slot in [0,1]) || {!(_choice in ([[0,1,2,3],[0,1,2,3,4,5,6,7,8,9]] select _slot))}) exitWith {};
   if (_mode == "set") then {(fieldlink_tablet_prefs select 7) set [_slot,_choice];};
   if (_mode == "preview") then {["preview",_slot,_choice] call fieldlink_fnc_tablet_notification;};
  };

@@ -11,8 +11,8 @@ if (_kind in ["mascal","mascalPreview","command","commandPreview"]) exitWith {
  };
 };
 private _preview = _kind == "preview";
-if (!_preview) then {_slot = [0,1] select (_kind == "alert"); _choice = (fieldlink_tablet_prefs param [7,[0,0]]) select _slot;};
-if (!(_slot in [0,1]) || {!(_choice in ([[0,1,2,3],[0,1,2,3,4]] select _slot))}) exitWith {};
+if (!_preview) then {_slot = parseNumber (_kind == "alert"); _choice = (fieldlink_tablet_prefs param [7,[0,0]]) select _slot;};
+if (!(_slot in [0,1]) || {!(_choice in ([[0,1,2,3],[0,1,2,3,4,5,6,7,8,9]] select _slot))}) exitWith {};
 if (_preview) then {["stopPreview"] call FIELDLINK_FUNC(tablet,notification);};
 private _path = format ["z\fieldlink\addons\tablet\sounds\%1%2.ogg",["txt","alert"] select _slot,_choice+1];
 private _volume = (fieldlink_tablet_prefs param [8,[5,5]]) select _slot;

@@ -20,7 +20,7 @@ if (_action == "supportSync") exitWith {
   {private _p = _x; if (side group _p == _side) then {
    private _offers = ["CAS","Medevac","Transport","Air Resupply","Ground Resupply","Adjust Fire","Fire for Effect"] select {[_p,_x] call FIELDLINK_FUNC(tablet,supportProvider)};
    if (_offers isNotEqualTo []) then {private _id = getPlayerUID _p; private _busy = (fieldlink_tablet_supportRecords findIf {(_x select 4) == _id && {(_x select 1) == _side} && {(_x select 9) in ["Accepted","Awaiting Fire Command","En route","On station"]}}) >= 0;
-    _directory pushBack [_id,name _p,groupId group _p+(if ((fieldlink_tablet_sessions getOrDefault [_id,[]]) param [3,""] == "Air") then {" | "+(fieldlink_tablet_pilotTypes getOrDefault [str _side+":"+_id,"Aircraft type not selected"])} else {""}),if (vehicle _p == _p) then {"On foot"} else {getText (configFile >> "CfgVehicles" >> typeOf vehicle _p >> "displayName")},_busy,_offers];
+    _directory pushBack [_id,name _p,groupId group _p+(if ((fieldlink_tablet_sessions getOrDefault [_id,[]]) param [3,""] == "Air") then {" | "+(fieldlink_tablet_pilotTypes getOrDefault [str _side+":"+_id,"Aircraft type not selected"])} else {""}),if (isNull objectParent _p) then {"On foot"} else {getText (configOf (vehicle _p) >> "displayName")},_busy,_offers];
    };
   };} forEach allPlayers;
   {private _r = _y; if ((_r select 0) == _side && {(_r select 2) == _uid}) then {_approvals pushBack [_x,_r select 1,_r select 3,_r select 4];};} forEach fieldlink_tablet_specialtyRequests;

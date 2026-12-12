@@ -8,7 +8,7 @@ if (_grant isNotEqualTo [] && {(_grant select 0) == _side}) then {
  private _ownerUID = _grant select 1;
  private _roster = fieldlink_tablet_squads getOrDefault [_ownerUID,[]];
  private _session = fieldlink_tablet_sessions getOrDefault [_ownerUID,[]];
- if (count _roster >= 6 && {(_roster select 4) == _side} && {(_roster select 0) == group _unit} && {_session isEqualTo [] || {(_session select 2) == (_roster select 5)}}) then {
+ if ((_session param [2,""]) in ["Battlefield Commander","Platoon Leader"] && {count _roster >= 6} && {(_roster select 4) == _side} && {(_roster select 0) == group _unit} && {_session isEqualTo [] || {(_session select 2) == (_roster select 5)}}) then {
   _valid = _uid == _ownerUID || {((_roster select 1 select 2) findIf {(_x findIf {(_x select 0) == _uid}) >= 0}) >= 0};
  };
 };

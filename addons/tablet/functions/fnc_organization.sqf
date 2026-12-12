@@ -14,7 +14,8 @@ private _manageRoster = "squad" in _permissions && {count _roster >= 6} && {(_ro
 private _manageCrew = _branch == "Armor" && {_role == "Vehicle Commander"} && {_crew isNotEqualTo []} && {(_crew select 0) == _side};
 private _attach = _branch == "Infantry" && {_role == "Squad Leader"} && {_manageRoster};
 private _personnel = [];
-if (_manageRoster) then {
+private _manageEngineers = _manageRoster && {_role in ["Battlefield Commander","Platoon Leader"]};
+if (_manageEngineers) then {
  _personnel pushBack [_uid,name _unit];
  {{if ((_x select 0) != "") then {_personnel pushBack [_x select 0,_x select 1];};} forEach _x;} forEach (_roster select 1 select 2);
 };
@@ -31,7 +32,7 @@ if (_action == "orgUpdate") then {
    private _template = [_value select 0] call FIELDLINK_FUNC(tablet,airValidate);
    if (_template isEqualTo []) exitWith {["error","Invalid flight or squadron roster."] call _reply;};
    private _squadron = _role == "Squadron Commander";
-   private _store = if (_squadron) then {fieldlink_tablet_squadrons} else {fieldlink_tablet_flights};
+   private _store = ([fieldlink_tablet_flights,fieldlink_tablet_squadrons] select (_squadron));
    private _old = _store getOrDefault [_uid,[]];
    if (_old isNotEqualTo [] && {(_old select 0) != _side}) then {_old = [];};
    private _invalid = false;
@@ -51,7 +52,7 @@ if (_action == "orgUpdate") then {
     };
    } forEach (_template select 1);
    if (_invalid) exitWith {["error","Select same-side Pilots or applied flights. New pilots must be logged in."] call _reply;};
-   if ((toArray (_template select 0) findIf {_x > 32}) < 0) then {_template set [0,((if (_squadron) then {"Squadron "} else {"Flight "})+name _unit) select [0,40]];};
+   if ((toArray (_template select 0) findIf {_x > 32}) < 0) then {_template set [0,(((["Flight ","Squadron "] select (_squadron)))+name _unit) select [0,40]];};
    private _ids = (_template select 1) apply {_x select 0};
    // Single membership, stable identities, no Arma group mutations.
    {if (_x != _uid && {(_y select 0) == _side}) then {private _t = _y select 1; _t set [1,(_t select 1) select {!((_x select 0) in _ids)}];};} forEach _store;
@@ -67,7 +68,7 @@ if (_action == "orgUpdate") then {
    fieldlink_tablet_engineerServices set [str _side+":"+_uid,+_value];
   };
   case "engineerDuty": {
-   if (!_manageRoster || {!(_value isEqualType [])} || {count _value != 2}) exitWith {};
+   if (!_manageEngineers || {!(_value isEqualType [])} || {count _value != 2}) exitWith {};
    _value params ["_id","_enabled"];
    if (!(_id isEqualType "") || {!(_enabled isEqualType true)} || {(_personnel findIf {(_x select 0) == _id}) < 0}) exitWith {};
    if (_enabled) then {fieldlink_tablet_engineerDuties set [_id,[_side,_uid]];} else {private _grant = fieldlink_tablet_engineerDuties getOrDefault [_id,[]]; if (_grant isNotEqualTo [] && {(_grant select 1) == _uid}) then {fieldlink_tablet_engineerDuties deleteAt _id;};};

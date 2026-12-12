@@ -51,7 +51,7 @@ switch (_type) do {
  };
 };
 if (_status == -1 && {_type in ["sequence","packet","timing"]}) then {
- private _budget = _p select (count _p-1);
+ private _budget = _p param [count _p-1];
  if ((_budget select 0) > 0) then {
   _budget set [0,(_budget select 0)-1];
   _status = 0;

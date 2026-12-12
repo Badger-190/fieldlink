@@ -12,7 +12,7 @@ if (isNull _candidate || {!(_candidate isKindOf "LandVehicle")}) then {
 // Keep the crew vehicle visible while its crew dismounts. No on-foot crew dots.
 if (!isNull _candidate && {alive _candidate}) then {_record set [5,_candidate];};
 private _vehicle = _record param [5,objNull];
-if (isNull _vehicle || {!alive _vehicle}) exitWith {objNull};
+if (isNull _vehicle || {!alive _vehicle}) exitWith {if (_commander isEqualTo []) then {objNull} else {_commander select 0}};
 // Never follow a captured enemy vehicle.
 if ((crew _vehicle findIf {alive _x && {side group _x != (_record select 0)}}) >= 0) exitWith {objNull};
 _vehicle

@@ -10,7 +10,7 @@ if (_mode == "previewStop") exitWith {private _id = missionNamespace getVariable
 if (_mode == "preview") exitWith {
  ["previewStop"] call FIELDLINK_FUNC(phone,audio);
  private _prefs = FIELDLINK_VAR(phone,prefs);
- private _clip = [_value,_prefs select ([0,1] select (_value == "vibrate"))] call FIELDLINK_FUNC(phone,audioCatalog);
+ private _clip = [_value,_prefs select (parseNumber (_value == "vibrate"))] call FIELDLINK_FUNC(phone,audioCatalog);
  if (_clip isNotEqualTo []) then {FIELDLINK_VAR(phone,previewSound) = playSoundUI ["z\fieldlink\addons\phone\sounds\"+(_clip select 0)+".ogg",.7,1];};
 };
 if (_mode == "cancel") exitWith {

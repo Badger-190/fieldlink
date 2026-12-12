@@ -27,7 +27,7 @@ private _expired = [];
 } forEach fieldlink_tablet_sessions;
 {fieldlink_tablet_sessions deleteAt _x;} forEach _expired;
 private _session = fieldlink_tablet_sessions getOrDefault [_uid,[]];
-private _rateKey = "fieldlink_tablet_request_"+(if (_action in ["uav","commandPlatoon","commandSync","planGet","planUpload","planPublish","planPhase","announce","announceAck","orgSync","orgUpdate","armorSync","armorApply","supportSync","supportSend","supportUpdate","supportSpecialty","drawingSync","drawingAdd","drawingUndo","mailSync","mailSend","squadSync","squadApply","mySquad","intel","cameras","permissions","restoreCheck","medical","alertSync","alertRead","mascal","orderSync","orderSend","orderRespond","orderCancel","orderShare"]) then {_action} else {["mutation","sync"] select (_action == "sync")});
+private _rateKey = "fieldlink_tablet_request_"+(if (_action in ["uav","commandPlatoon","commandSync","planGet","planUpload","planPublish","planPhase","announce","announceAck","orgSync","orgUpdate","armorSync","armorApply","armorType","supportSync","supportSend","supportUpdate","supportSpecialty","drawingSync","drawingAdd","drawingUndo","mailSync","mailSend","squadSync","squadApply","mySquad","intel","cameras","permissions","restoreCheck","medical","alertSync","alertRead","mascal","orderSync","orderSend","orderRespond","orderCancel","orderShare"]) then {_action} else {["mutation","sync"] select (_action == "sync")});
 if (diag_tickTime - (_unit getVariable [_rateKey,-10]) < 0.15) exitWith {};
 _unit setVariable [_rateKey,diag_tickTime];
 if (_action in ["login","restoreCheck"]) exitWith {
@@ -59,7 +59,7 @@ private _access = [_unit] call fieldlink_fnc_tablet_access;
 if (_action in ["orgSync","orgUpdate"]) exitWith {[_unit,_action,_payload] call FIELDLINK_FUNC(tablet,organization);};
 if (!(missionNamespace getVariable ["fieldlink_tablet_allowAllUnits",false])) then {_unit setVariable ["fieldlink_tablet_allUnits",false];};
 if (_action == "allUnits" && {count _payload == 1} && {(_payload select 0) isEqualType true}) then {_unit setVariable ["fieldlink_tablet_allUnits",(missionNamespace getVariable ["fieldlink_tablet_allowAllUnits",false]) && {_payload select 0}];};
-if (_action in ["armorSync","armorApply"]) exitWith {[_unit,_action,_payload] call FIELDLINK_FUNC(tablet,armorServer);};
+if (_action in ["armorSync","armorApply","armorType"]) exitWith {[_unit,_action,_payload] call FIELDLINK_FUNC(tablet,armorServer);};
 if (_action in ["supportSync","supportSend","supportUpdate","supportSpecialty"]) exitWith {[_unit,_action,_payload] call FIELDLINK_FUNC(tablet,support);};
 if (_action in ["drawingSync","drawingAdd","drawingUndo"]) exitWith {[_unit,_action,_payload] call FIELDLINK_FUNC(tablet,drawings);};
 if (_action == "medical") exitWith {[_unit,_payload] call FIELDLINK_FUNC(tablet,medical);};
@@ -77,7 +77,7 @@ if (_action in ["squadSync","squadApply"]) exitWith {
  if (!("squad" in (_access select 3))) exitWith {["error","Leadership assignment permission required."] call _reply;};
  [_unit,_action,_payload] call fieldlink_fnc_tablet_squadServer;
 };
-if (_action in ["armorSync","armorApply","supportSync","supportSend","supportUpdate","supportSpecialty","drawingSync","drawingAdd","drawingUndo","mailSync","mailSend"]) exitWith {[_unit,_action,_payload] call fieldlink_fnc_tablet_mail;};
+if (_action in ["armorSync","armorApply","armorType","supportSync","supportSend","supportUpdate","supportSpecialty","drawingSync","drawingAdd","drawingUndo","mailSync","mailSend"]) exitWith {[_unit,_action,_payload] call fieldlink_fnc_tablet_mail;};
 if (_action in ["add","edit","delete"]) then {
  private _canManage = _role == "Battlefield Commander";
  if (_action == "delete") then {

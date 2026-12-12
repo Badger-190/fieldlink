@@ -70,5 +70,5 @@ _unstable = _unstable || (_extras select 1);
 _injured = _injured || (_extras select 2);
 _bleeding = _bleeding || (_extras select 3);
 private _severity = [_alive,_down,_arrest,_hemorrhage,_bleeding,_injured,_unstable] call FIELDLINK_FUNC(tablet,medicalSeverity);
-private _status = if (!_alive) then {"Dead"} else {if (_arrest) then {"Cardiac arrest"} else {if (_down) then {"Unconscious / incapacitated"} else {if (_unstable) then {"Unstable vitals"} else {if (_injured) then {"Injured"} else {"Conscious"}}}}};
+private _status = if (!_alive) then {"Dead"} else {if (_arrest) then {"Cardiac arrest"} else {if (_down) then {"Unconscious / incapacitated"} else {if (_unstable) then {"Unstable vitals"} else {(["Conscious","Injured"] select (_injured))}}}};
 [_provider,_severity,_status,_bp,_hr,_extras select 0,_blood,_bleeding,_parts]

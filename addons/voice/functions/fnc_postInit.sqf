@@ -7,6 +7,9 @@ if (isServer) then {
     FIELDLINK_VAR(voice,serverPort) = round FIELDLINK_VAR(voice,port);
     FIELDLINK_VAR(voice,serverHost) = FIELDLINK_VAR(voice,host);
     private _result = FIELDLINK_EXTENSION callExtension format ["server %1", FIELDLINK_VAR(voice,serverPort)];
+    private _musicPort = if (FIELDLINK_VAR(voice,serverPort) < 65535) then {FIELDLINK_VAR(voice,serverPort)+1} else {65534};
+    private _musicResult = FIELDLINK_EXTENSION callExtension format ["music_server %1",_musicPort];
+    if (_musicResult != "OK") then {diag_log ("Fieldlink music relay: "+_musicResult);};
     diag_log format ["Fieldlink voice server: %1", _result];
     [{
         private _remove = [];

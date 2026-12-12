@@ -10,7 +10,7 @@ if (_edit && {fieldlink_tablet_role == "Battlefield Commander"}) then {_plan = f
   private _i = (fieldlink_tablet_opsState select 3) findIf {(_x select 0) == (_sel select 0) && {(_x select 2) == (_c select 0)}};
   if (_i >= 0) then {_plan = _c select 1; private _idx = _sel select 2;
    if ((_sel select 1) == "command") then {_idx = fieldlink_tablet_opsState select 3 select _i select 4;};
-   _indices = if ((_sel select 1) == "all") then {(_plan select 3) apply {_forEachIndex}} else {[_idx]};
+   _indices = if ((_sel select 1) == "all") then {private _all = []; {_all pushBack _forEachIndex;} forEach (_plan select 3); _all} else {[_idx]};
   };
  };
 };

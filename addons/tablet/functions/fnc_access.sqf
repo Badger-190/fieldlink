@@ -64,6 +64,7 @@ if ([_unit] call FIELDLINK_FUNC(tablet,engineerEligible)) then {(_policy select 
 private _supportKey = str side group _unit+":"+_uid;
 private _specialty = (missionNamespace getVariable ["fieldlink_tablet_specialties",createHashMap]) getOrDefault [_supportKey,""];
 private _types = [_policy select 1,missionNamespace getVariable ["fieldlink_tablet_supportSplit",false],_specialty,missionNamespace getVariable ["fieldlink_tablet_medicMedevac",true]] call FIELDLINK_FUNC(tablet,supportTypes);
+if ("rto" in (_policy select 1) || {_types isNotEqualTo []} || {"artillery" in (_policy select 1)} || {"logistics" in (_policy select 1)} || {_air}) then {(_policy select 1) pushBackUnique "support";};
 if ("CAS" in _types) then {(_policy select 1) pushBackUnique "jtac";};
 if ("Adjust Fire" in _types) then {(_policy select 1) pushBackUnique "fo";};
 [_role,_branch,_policy select 0,_policy select 1,_ownerUID]

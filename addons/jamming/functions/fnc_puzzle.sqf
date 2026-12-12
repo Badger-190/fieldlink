@@ -23,7 +23,7 @@ private _link = {
  [_b,[4,8,1,2] select ([1,2,4,8] find _bit)] call _add;
 };
 for "_i" from 1 to (count _path-1) do {[_path select (_i-1),_path select _i] call _link;};
-private _start = _path select 0;private _finish = _path select (count _path-1);private _entry = 8;private _exit = 2;
+private _start = _path select 0;private _finish = _path param [count _path-1];private _entry = 8;private _exit = 2;
 [_start,_entry] call _add;[_finish,_exit] call _add;
 private _outputs = [[_finish,_exit]];
 if (_dual) then {

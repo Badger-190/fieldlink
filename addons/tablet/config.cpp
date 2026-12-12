@@ -11,7 +11,7 @@ class CfgWeapons {
   scope = 2; scopeArsenal = 2; displayName = "Fieldlink Helmet Camera";
   descriptionShort = "Carry to provide a live helmet-camera feed to squadmates using the Fieldlink tablet.";
   model = FIELDLINK_RADIO_ITEM_MODEL;
-  picture = "\A3\Weapons_F\Data\UI\gear_item_gps_ca.paa";
+  picture = FIELDLINK_QPATH(tablet,ui\helmet_camera_icon.paa);
   class ItemInfo: CBA_MiscItem_ItemInfo {mass = 2;};
  };
  class fieldlink_tablet: CBA_MiscItem {

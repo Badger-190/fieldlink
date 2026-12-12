@@ -42,7 +42,7 @@ if (isServer) then {
     };
    };
   };
- } forEach fieldlink_beacon_registry;
+ } forEach (fieldlink_beacon_registry select {!(_x isKindOf "fieldlink_personal_beacon")});
 };
 if (!hasInterface || {isNull player}) exitWith {};
 // Beacon interactions always use the scroll menu, including with ACE loaded.

@@ -42,6 +42,7 @@ private _catalog = call fieldlink_fnc_tablet_catalog;
  _x params ["_id","_side","_pos","_type","_label","_heading","_uid","_author","_time","_size"];
  private _entry = _catalog select _type;
  private _text = if (_label == "") then {_entry select 0} else {_label};
+ if ((_entry select 1) == "b_hq") then {_text = _text+" (map marker)";};
  if (_size > 0) then {_text = _text+" ("+(["","Individual","Team","Squad","Section","Platoon"] select _size)+")";};
  private _color = _entry select 2;
  if (_id == (_d getVariable ["selected",-1])) then {_color = [1,1,.3,1];};

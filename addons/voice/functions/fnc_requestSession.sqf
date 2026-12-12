@@ -14,7 +14,8 @@ FIELDLINK_VAR(voice,sessions) set [str _id, _unit];
 _unit setVariable [FIELDLINK_QVAR(voice,peerId), str _id, true];
 private _address = FIELDLINK_VAR(voice,serverHost);
 if (_id == 2) then {_address = "127.0.0.1";};
-private _session = [_address, FIELDLINK_VAR(voice,serverPort), _id, _secret];
+private _musicSecret = FIELDLINK_EXTENSION callExtension format ["music_grant_peer %1",_id];
+private _session = [_address, FIELDLINK_VAR(voice,serverPort), _id, _secret, _musicSecret];
 if (_localHost) then {
     _session call FIELDLINK_FUNC(voice,receiveSession);
 } else {

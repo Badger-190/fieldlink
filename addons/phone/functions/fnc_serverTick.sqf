@@ -50,7 +50,7 @@ private _rings = [];
  if (_call isNotEqualTo [] && {(_call select 0) == "ring"}) then {_rings pushBack [_x,_call select 3,(_call select 2)+2,_x getVariable [FIELDLINK_QVAR(phone,prefs),[0,0,3]]];};
  private _visible = if (_call isNotEqualTo [] && {(_call select 0) == "pending"}) then {[]} else {_call};
  private _peer = if (_call isNotEqualTo [] && {(_call select 0) == "active"}) then {owner (objectFromNetId (_call select 1))} else {0};
- if (_peer != (_x getVariable [FIELDLINK_QVAR(phone,sentPeer),-1])) then {FIELDLINK_EXTENSION callExtension format ["phone_peer %1 %2",owner _x,_peer]; _x setVariable [FIELDLINK_QVAR(phone,sentPeer),_peer];};
+ if (_peer != (_x getVariable [FIELDLINK_QVAR(phone,sentPeer),-1]) || {diag_tickTime-(_x getVariable [FIELDLINK_QVAR(phone,peerSentAt),-10]) >= 0.5}) then {_x setVariable [FIELDLINK_QVAR(phone,peerSentAt),diag_tickTime];FIELDLINK_EXTENSION callExtension format ["phone_peer %1 %2",owner _x,_peer]; _x setVariable [FIELDLINK_QVAR(phone,sentPeer),_peer];};
  private _rows = FIELDLINK_VAR(phone,missed) getOrDefault [getPlayerUID _x,[]];
  private _packet = [_directory,_visible,FIELDLINK_VAR(phone,numbers) getOrDefault [getPlayerUID _x,"-----"],_peer,"",_rows];
  private _signature = str _packet;

@@ -100,7 +100,7 @@ switch (_game) do {
 };
 
 if (_game in ["sequence","packet","timing"]) then {
- private _budget = _p select (count _p-1);
+ private _budget = _p param [count _p-1];
  private _instructions = ctrlText (_d displayCtrl 15606);
  (_d displayCtrl 15606) ctrlSetText format ["%1 | Mistakes left: %2",_instructions,_budget select 0];
 };

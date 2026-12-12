@@ -38,7 +38,7 @@ if (_platoonKey != "") then {
   if ((_infantry || {_otherPlatoon}) && {isNull objectParent _p || {!(objectParent _p in _seen)}}) then {
    private _label = groupId group _p;
    private _pr = fieldlink_tablet_armorPlatoons getOrDefault [_x,[]]; if (_otherPlatoon && {_pr isNotEqualTo []} && {(_pr select 0) == _side}) then {_label = _pr select 1 select 0;};
-   _tracks pushBack [_p,"group",getPosASL _p,getDir _p,_label,if (_infantry) then {"b_inf"} else {"b_hq"},"MAIN",count units group _p];
+   _tracks pushBack [_p,"group",getPosASL _p,getDir _p,_label,(["b_hq","b_inf"] select (_infantry)),"MAIN",count units group _p];
   };
  };
 } forEach fieldlink_tablet_sessions;

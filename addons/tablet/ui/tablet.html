@@ -38,6 +38,7 @@ input:not([type=checkbox]),textarea{caret-color:transparent;cursor:text}input:no
 'use strict';
 // No network, dynamic evaluation, or mission text interpreted as markup.
 const root=document.getElementById('root');
+const alertToneOptions=()=>['Tone 1','Tone 2','Tone 3','Tone 4','Tone 5','Double Chime','Triple Ping','Low-High','Pulse Call','Descending Chime'].map((name,i)=>[i,name]);
 // Explicit caret overlay for embedded Chromium hosts that omit native carets.
 const updateCaret=()=>{
  const caret=document.getElementById('typing-caret'),e=document.activeElement;
@@ -274,9 +275,11 @@ const drawAlerts=()=>{
 
 
 let orderState=[[],[],'','',['Move','',[],[]],-1,false,false],orderSelected=-1,orderFilter='all',activeOrderIndex=0;
+let supportPickingActive=false;
 let drawingState=['pan','squad',false,false,false],drawingPanel=false;
 const drawToolbar=()=>{
  const bar=document.querySelector('.bft .toolbar');if(!bar)return;
+ if(supportPickingActive){Fieldlink.supportPicking();return;}
  if(opsData[4]){opsTools();return;}
  const [tool,scope,route,debrief,replay,color=0]=drawingState;bar.replaceChildren();
  if(drawingPanel||route){
@@ -351,7 +354,7 @@ function drawArmor(){
   applied[2].forEach(([id,name])=>host.append(el('div',name+(id===uid?' (YOU)':''),'my-member')));return;
  }
  const top=el('div',undefined,'row'),name=el('input');name.maxLength=40;name.value=armorDraft[0];name.setAttribute('aria-label',isPlatoon?'Platoon name':'Crew name');name.oninput=()=>{armorDraft[0]=name.value;armorDirty=true;};
- top.append(field(isPlatoon?'Platoon name':'Crew name',name),field(isPlatoon?'Platoon type':'Crew type',select(['Tank','Artillery','Mechanized'].map(t=>[t,t]),armorDraft[1],v=>{armorDraft[1]=v;armorDirty=true;host.dataset.signature='';drawArmor();})));host.append(top);
+ top.append(field(isPlatoon?'Platoon name':'Crew name',name),field(isPlatoon?'Platoon type':'Crew type',select(['Tank','Artillery','Mechanized'].map(t=>[t,t]),armorDraft[1],v=>{armorDraft[1]=v;armorDirty=true;if(!isPlatoon&&applied.length)armorOp('type',v);host.dataset.signature='';drawArmor();})));host.append(top);
  host.append(el('p',isPlatoon?'Link matching crews. Their Arma groups stay separate.':'Commander: '+(leader||activeRole)+' | Platoon: '+platoon,'my-summary'));
  const columns=el('div',undefined,'armor-columns'),list=el('section'),roster=el('section');list.append(el('h2',isPlatoon?'Available crews':'Crewmen'));roster.append(el('h2',isPlatoon?'Linked crews':'Assigned crewmen'));
  const candidates=directory.filter(r=>(!isPlatoon||r[2]===armorDraft[1])&&!armorDraft[2].some(m=>m[0]===r[0]));
@@ -380,7 +383,7 @@ function drawOrganization(){
   host.append(el('h1','Attachments & Engineers'));
   if(manageCrew){const b=button('Engineer / Recovery crew',()=>orgOp('crewEngineer',!crewEngineer),crewEngineer?'on':'');b.setAttribute('aria-pressed',String(crewEngineer));host.append(b,el('p','This duty applies to the commander and assigned crew. Each engineer chooses their own advertised services.'));}
   if(people.length){host.append(el('h2','Engineer duty'));people.forEach(([id,name,on])=>{const row=el('div',undefined,'armor-member'),b=button(on?'Remove engineer duty':'Assign engineer duty',()=>orgOp('engineerDuty',[id,!on]),on?'on':'');b.setAttribute('aria-label','Engineer duty: '+name);b.setAttribute('aria-pressed',String(on));row.append(el('span',name),b);host.append(row);});}
-  if(!people.length&&!manageCrew)host.append(el('p','Apply your roster first, then assign engineer duties.'));
+  if(!people.length&&!manageCrew&&!canAttach)host.append(el('p','Apply your roster first, then assign engineer duties.'));
   if(canAttach){host.append(el('h2','Attach Mechanized crew'));const available=mechanized.filter(r=>!links.some(l=>l[0]===r[0]));available.forEach(([id,name])=>host.append(button('Attach '+name,()=>orgOp('attach',id))));if(!available.length)host.append(el('p','No additional Mechanized crews available.'));}
   if(links.length){host.append(el('h2','Current attachments'));links.forEach(([id,crew,squad])=>{const row=el('div',undefined,'armor-member');row.append(el('span',crew+' / '+squad),button('Detach',()=>orgOp('detach',id)));host.append(row);});}
   host.append(el('p','Attachments share BFT positions without moving anyone into another Arma group. Tank and Artillery crews cannot attach.'));return;
@@ -440,7 +443,7 @@ const drawSupportForm=()=>{
  host.append(buttons,el('p',supportDraft[2].length+' location(s) selected | Grid '+(supportGet('grid')||'not set')));
  const form=el('div',undefined,'support-fields');host.append(form);
  const type=supportDraft[0],art=['Adjust Fire','Fire for Effect'].includes(type);
- if((realism&&['CAS','Medevac'].includes(type))||art){supportInput(form,'pilotCallsign',art?'Crew callsign':'Pilot callsign');supportInput(form,'observerCallsign','Requester callsign');}
+ if(realism&&(['CAS','Medevac'].includes(type)||art)){supportInput(form,'pilotCallsign',art?'Crew callsign':'Pilot callsign');supportInput(form,'observerCallsign','Requester callsign');}
  if(type==='CAS'&&realism){
   supportInput(form,'reference','1. Reference',['','IP','BP']);supportInput(form,'heading','2. Heading (degrees)',null,true);supportInput(form,'offset','Offset',['','Left','Right']);
   const distance=(supportState[6]||[]).find(x=>x[0]==='distance')?.[1];
@@ -463,7 +466,7 @@ const drawSupportForm=()=>{
   supportInput(form,'pickupMark','7. Pickup marking',['','Smoke Signal','None','Other']);if(supportGet('pickupMark')==='Smoke Signal')supportInput(form,'pickupColor','Pickup smoke color');if(supportGet('pickupMark')==='Other')supportInput(form,'pickupOther','Pickup marking details');
   supportChecks(form,'contamination','9. Contamination (optional)',['Nuclear','Biological','Chemical']);
  }
- if(art){
+ if(art&&realism){
   supportInput(form,'grid','Target grid');supportInput(form,'description','Target description');
   ['dangerClose','highAngle','atCommand','splash','flightTime'].forEach((k,i)=>supportInput(form,k,['Danger Close','High Angle','At My Command','Request Splash','Request Time of Flight'][i],['','Yes','No']));
   supportInput(form,'mark','Mark (optional)');supportInput(form,'ammo','Ammunition (optional)');supportInput(form,'fuse','Fuse (optional)');supportInput(form,'timing','Timing',['ASAP','At mission time']);if(supportGet('timing')==='At mission time')supportInput(form,'time','Mission time');supportInput(form,'remarks','Remarks');
@@ -481,7 +484,7 @@ const drawSupport=()=>{
  }
  (approvals||[]).forEach(a=>{const card=el('div',a[2]+' requests '+a[3]);card.append(button('Approve',()=>supportOp('specialty',['approve',a[0]])),button('Decline',()=>supportOp('specialty',['decline',a[0]])));meta.append(card);});
  const list=document.getElementById('support-list');list.replaceChildren();
- rows.slice().sort((a,b)=>a[0]-b[0]).forEach(r=>{const b=button('#'+r[0]+' '+r[6]+' | '+r[9],()=>{supportSelected=r[0];supportTab='queue';supportOp('open',r[0]);drawSupportDetail();});b.append(el('small',r[3]+' ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ '+r[5]));list.append(b);});
+ rows.slice().sort((a,b)=>a[0]-b[0]).forEach(r=>{const b=button('#'+r[0]+' '+r[6]+' | '+r[9],()=>{supportSelected=r[0];supportTab='queue';supportOp('open',r[0]);drawSupportDetail();});b.append(el('small',r[3]+' to '+r[5]));list.append(b);});
  if(!rows.length)list.append(el('p','No requests yet.'));
  const signature=JSON.stringify([types,providers.map(p=>[p[0],p[5]]),realism,split,supportPage]);
  const form=document.getElementById('support-form');if(form.dataset.signature!==signature){form.dataset.signature=signature;drawSupportForm();}
@@ -594,7 +597,7 @@ const drawCommand=()=>{
   card.append(el('p',r[6].length?'Active orders: '+r[6].map(o=>'#'+o[0]+' '+o[1]).join(', '):'No active orders'));
   card.append(el('p',r[7].length?'Support: '+r[7].map(s=>'#'+s[0]+' '+s[1]+' / '+s[2]).join(', '):'No outstanding support requests'));elements.append(card);});
  const history=document.getElementById('command-history');history.replaceChildren(el('h2','Announcement acknowledgments'));
- [...(state[6]||[])].reverse().forEach(r=>{const card=el('details',undefined,'alert-card');card.append(el('summary',r[3]+' | '+r[5].filter(p=>p[2]).length+'/'+r[5].length+' acknowledged'),el('p','From '+r[1]),el('p',r[2]));r[5].forEach(p=>card.append(el('p',p[1]+': '+(p[2]?'Acknowledged':'Awaiting acknowledgment'))));history.append(card);});
+ [...(state[6]||[])].reverse().forEach(r=>{const card=el('details',undefined,'alert-card');card.append(el('summary',r[3]+' to '+r[5].filter(p=>p[2]).length+'/'+r[5].length+' acknowledged'),el('p','From '+r[1]),el('p',r[2]));r[5].forEach(p=>card.append(el('p',p[1]+': '+(p[2]?'Acknowledged':'Awaiting acknowledgment'))));history.append(card);});
 };
 
 window.Fieldlink={
@@ -608,7 +611,7 @@ window.Fieldlink={
  armorApplied(){armorDirty=false;armorDraft=null;},
  armorLoad(data){armorDraft=structuredClone(data);armorDirty=true;drawArmor();},
  support(data,reset=false){supportState=data;if(reset||supportDraft[0]===''){supportDraft=data[3].length?structuredClone(data[3]):['','',[],[]];const form=document.getElementById('support-form');if(form)form.dataset.signature='';}if(data[4]>=0&&supportSelected!==data[4]){supportSelected=data[4];supportTab='queue';}drawSupport();},
- supportPicking(){const bar=document.querySelector('.toolbar');if(bar){bar.replaceChildren(button('Confirm locations',()=>supportOp('confirm')),button('Back to request',()=>supportOp('cancelPick')),el('span','Click to place. Click a dot then elsewhere to move. Simple CAS: double-click to send.','draw-state'));}},
+ supportPicking(){supportPickingActive=true;const bar=document.querySelector('.toolbar');if(bar){bar.replaceChildren(button('Confirm & return',()=>supportOp('confirm')),button('Back to request',()=>supportOp('cancelPick')),el('span','Click to place. Click a dot then elsewhere to move. Confirm to return to the request form.','draw-state'));}},
  drawingState(data){drawingState=data;drawToolbar();},
  orders(data){orderState=data;drawOrders();},
  orderPicking(){const bar=document.querySelector('.toolbar');if(bar){bar.replaceChildren(el('span','Double-click the order location'),button('Cancel',()=>send(31,['pickCancel',[]])));}},
@@ -627,6 +630,7 @@ window.Fieldlink={
  mail(data){mailData=data;if(data[5])pendingRecipient=JSON.stringify(['player',data[5]]);if(typeof data[4]==='boolean')mailPending=data[4];drawMail();},
  mailResult(ok){mailPending=false;const text=document.getElementById('mail-text');if(ok&&text)text.value='';drawMail();},
  render(s){
+  supportPickingActive=false;
   const [page,role,roles,prefs,payload,catalog,grid,branch='Infantry',permissions=['home','bft','settings','messages','mysquad','intel','cameras','alerts','orders',...(['Squad Leader','Platoon Leader','Battlefield Commander'].includes(role)?['squad']:[])],missing=[],view='Infantryman']=s;activeRole=role;activeBranch=branch;activePermissions=permissions;activeView=view;root.replaceChildren();document.body.className=page;
   if(page==='marker'){
    root.append(el('h2',payload[5]>=0?'EDIT SHARED MARKER':'SHARED MARKER'));
@@ -644,7 +648,7 @@ window.Fieldlink={
     if(page==='branch'){const panel=el('div',undefined,'login');panel.append(el('h1','Communications'),el('h2','SELECT YOUR BRANCH'));['Infantry','Armor','Air'].forEach(b=>panel.append(button(b,()=>send(25,b),'primary')));panel.append(button('Load previous settings',()=>send(2)));main.append(panel);}
     if(page==='restore'){const panel=el('div',undefined,'login');panel.append(el('h1','Permissions missing'),el('p','Your saved preferences can be loaded, but these permissions are currently unavailable:'));const list=el('ul');missing.forEach(id=>list.append(el('li',permissionName(id))));panel.append(list,el('p','Restricted apps stay locked until leadership assigns access.'),button('Load settings anyway',()=>send(27),'primary'),button('Cancel',()=>send(26)));main.append(panel);}
     if(page==='login'){const panel=el('div',undefined,'login');panel.append(el('h1',branch),el('h2','SELECT YOUR ROLE'));const roleSelect=select(roles.map((x,i)=>[i,x]),Math.max(0,roles.indexOf('Infantryman')));panel.append(roleSelect,button('Login',()=>send(1,+roleSelect.value),'primary'),button('Back to branches',()=>send(26)));main.append(panel);}
-    if(page==='home'){main.append(el('h1','Home'));const apps=el('div',undefined,'apps');[['bft','Blue Force Tracker'],['messages','Messages'],...(permissions.includes('myflight')?[['myflight','My Flight']]:permissions.includes('mycrew')?[['mycrew','My Crew']]:permissions.includes('mysquad')?[['mysquad','My Squad']]:[]),['intel','Intel Library'],['uav','UAV'],['cameras','Helmet Cameras'],['alerts','Alerts'],['opboard','Op Board'],...(permissions.includes('command')?[['command','Command Overview']]:[]),['orders','Orders'],['support','Support'],...(supportState[1][5]&&permissions.includes('rto')?(permissions.includes('unassigned')?[['jtac','JTAC'],['fo','Forward Observer']]:supportState[1][2]==='JTAC'?[['jtac','JTAC']]:supportState[1][2]==='Forward Observer'?[['fo','Forward Observer']]:[]):[]),...(permissions.includes('medic')?[['medic','Squad Medical']]:[]),...(permissions.includes('flight')?[['flight','Manage Flight']]:[]),...(permissions.includes('squadron')?[['squadron','Manage Squadron']]:[]),...(permissions.includes('engineer')?[['engineer','Engineer']]:[]),...(permissions.includes('crew')?[['crew','Manage Crew']]:[]),...(permissions.includes('platoon')?[['platoon','Manage Platoon']]:[]),...(permissions.includes('squad')?[['squad',rosterTitle()]]:[]),['settings','Settings']].forEach(([id,name])=>{const b=button('',()=>send(0,id),'app');b.append(icon(id),el('span',name));if(id==='messages'){const badge=el('span','','badge');badge.id='mail-badge';b.append(badge);}if(id==='alerts'){const badge=el('span','','badge');badge.id='alert-badge';b.append(badge);}apps.append(b);});main.append(apps);drawAlerts();}
+    if(page==='home'){main.append(el('h1','Home'));const apps=el('div',undefined,'apps');[['bft','Blue Force Tracker'],['messages','Messages'],...(permissions.includes('myflight')?[['myflight','My Flight']]:permissions.includes('mycrew')?[['mycrew','My Crew']]:permissions.includes('mysquad')?[['mysquad','My Squad']]:[]),['intel','Intel Library'],['uav','UAV'],['cameras','Helmet Cameras'],['alerts','Alerts'],['opboard','Op Board'],...(permissions.includes('command')?[['command','Command Overview']]:[]),['orders','Orders'],...(permissions.includes('support')?[['support','Support']]:[]),...(supportState[1][5]&&permissions.includes('rto')?(permissions.includes('unassigned')?[['jtac','JTAC'],['fo','Forward Observer']]:supportState[1][2]==='JTAC'?[['jtac','JTAC']]:supportState[1][2]==='Forward Observer'?[['fo','Forward Observer']]:[]):[]),...(permissions.includes('medic')?[['medic','Squad Medical']]:[]),...(permissions.includes('flight')?[['flight','Manage Flight']]:[]),...(permissions.includes('squadron')?[['squadron','Manage Squadron']]:[]),...(permissions.includes('engineer')?[['engineer','Engineer']]:[]),...(permissions.includes('crew')?[['crew','Manage Crew']]:[]),...(permissions.includes('platoon')?[['platoon','Manage Platoon']]:[]),...(permissions.includes('squad')?[['squad',rosterTitle()]]:[]),['settings','Settings']].forEach(([id,name])=>{const b=button('',()=>send(0,id),'app');b.append(icon(id),el('span',name));if(id==='messages'){const badge=el('span','','badge');badge.id='mail-badge';b.append(badge);}if(id==='alerts'){const badge=el('span','','badge');badge.id='alert-badge';b.append(badge);}apps.append(b);});main.append(apps);drawAlerts();}
     if(['support','jtac','fo'].includes(page))mountSupport(main,page);
     if(page==='uav'){uavData=null;const controls=el('div',undefined,'actions');controls.append(button('Refresh',()=>send(39,['refresh',''])),button('Disconnect terminal',()=>send(39,['disconnect',''])));main.append(controls);const list=el('div','Loading branch drones...');list.id='uav-list';main.append(list);}
     if(page==='opboard'){main.id='opboard-content';opsTab='published';drawOpBoard();}
@@ -695,9 +699,9 @@ window.Fieldlink={
      const row=el('div',undefined,'row');const roleSelect=select(roles.map((x,i)=>[i,x]),roles.indexOf(role));row.append(field('Role',roleSelect),button('Change role',()=>send(1,+roleSelect.value)),button('Change branch',()=>send(26)));main.append(row);const access=el('p','BFT view: '+view+' | '+(permissions.includes('unassigned')?'Expanded unassigned access':permissions.includes('squadManager')?'Squad management':permissions.includes('headquarters')?'Assigned headquarters':permissions.includes('medic')?'Assigned Medic':permissions.includes('rto')?'Assigned RTO':'Current mission permissions'),'my-summary');main.append(access);
      const keys=el('div',undefined,'keys');prefs[0].forEach((app,i)=>keys.append(field('F'+(i+1),select([['home','Home'],['bft','Blue Force Tracker'],['messages','Messages'],...(permissions.includes('myflight')?[['myflight','My Flight']]:permissions.includes('mycrew')?[['mycrew','My Crew']]:permissions.includes('mysquad')?[['mysquad','My Squad']]:[]),['intel','Intel Library'],['uav','UAV'],['cameras','Helmet Cameras'],['alerts','Alerts'],['opboard','Op Board'],...(permissions.includes('command')?[['command','Command Overview']]:[]),['orders','Orders'],['support','Support'],['jtac','JTAC'],['fo','Forward Observer'],['medic',permissions.includes('medic')?'Squad Medical':'Squad Medical (locked)'],['flight','Manage Flight'],['squadron','Manage Squadron'],['myflight','My Flight'],['engineer','Engineer'],['teamservices','Attachments & Engineers'],['crew','Manage Crew'],['platoon','Manage Platoon'],['squad',permissions.includes('squad')?rosterTitle():'Leadership assignments (locked)'],['settings','Settings']],app,v=>send(4,[i,v])))));main.append(keys);
      const toggles=el('div',undefined,'toggles');['Names','Squad','Groups','Vehicles','Topo map'].forEach((label,i)=>{const b=button(label+': '+(prefs[i+1]?'On':'Off'),()=>send(5,i+1),prefs[i+1]?'on':'');b.dataset.pref=i+1;b.dataset.label=label;toggles.append(b);});toggles.append(field('Grid precision',select([[6,'6 digits / 100 m'],[8,'8 digits / 10 m'],[10,'10 digits / 1 m']],prefs[6],v=>send(6,+v))));main.append(toggles);
-     const tones=el('div',undefined,'row');[['Text message tone',4],['General alert tone',5]].forEach(([label,count],slot)=>{const choice=select(Array.from({length:count},(_,i)=>[i,'Tone '+(i+1)]),(prefs[7]||[0,0])[slot],v=>send(24,['set',slot,+v]));const card=el('div',undefined,'row tone-card');const volume=select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],(prefs[8]||[5,5])[slot],v=>send(24,['volume',slot,+v]));card.append(field(label,choice),field(slot===0?'Text volume':'Alert volume',volume),button('Preview',()=>send(24,['preview',slot,+choice.value])));tones.append(card);});main.append(tones);
-     const mascal=el('div',undefined,'row tone-card mascal-tone'),mc=prefs[9]||[0,5];mascal.append(field('MASCAL tone',select(Array.from({length:5},(_,i)=>[i,'Tone '+(i+1)]),mc[0],v=>send(30,['tone',+v]))),field('MASCAL volume',select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],mc[1],v=>send(30,['volume',+v]))),button('Preview MASCAL',()=>send(30,['preview',0])));main.append(mascal);
-     const command=el('div',undefined,'row tone-card command-tone'),cc=prefs[10]||[1,5];command.append(field('Command order tone',select(Array.from({length:5},(_,i)=>[i,'Tone '+(i+1)]),cc[0],v=>send(32,['tone',+v]))),field('Command order volume',select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],cc[1],v=>send(32,['volume',+v]))),button('Preview command',()=>send(32,['preview',0])));main.append(command);
+     const tones=el('div',undefined,'row');[['Text message tone',4],['General alert tone',10]].forEach(([label,count],slot)=>{const choice=select(slot===1?alertToneOptions():Array.from({length:count},(_,i)=>[i,'Tone '+(i+1)]),(prefs[7]||[0,0])[slot],v=>send(24,['set',slot,+v]));const card=el('div',undefined,'row tone-card');const volume=select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],(prefs[8]||[5,5])[slot],v=>send(24,['volume',slot,+v]));card.append(field(label,choice),field(slot===0?'Text volume':'Alert volume',volume),button('Preview',()=>send(24,['preview',slot,+choice.value])));tones.append(card);});main.append(tones);
+     const mascal=el('div',undefined,'row tone-card mascal-tone'),mc=prefs[9]||[0,5];mascal.append(field('MASCAL tone',select(alertToneOptions(),mc[0],v=>send(30,['tone',+v]))),field('MASCAL volume',select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],mc[1],v=>send(30,['volume',+v]))),button('Preview MASCAL',()=>send(30,['preview',0])));main.append(mascal);
+     const command=el('div',undefined,'row tone-card command-tone'),cc=prefs[10]||[1,5];command.append(field('Command order tone',select(alertToneOptions(),cc[0],v=>send(32,['tone',+v]))),field('Command order volume',select([[0,'Mute'],[1,'20%'],[2,'40%'],[3,'60%'],[4,'80%'],[5,'100%']],cc[1],v=>send(32,['volume',+v]))),button('Preview command',()=>send(32,['preview',0])));main.append(command);
      const actions=el('div',undefined,'actions');actions.append(button('Save settings',()=>send(3),'primary'),button('Load previous settings',()=>send(2)));main.append(actions);
     }
    }

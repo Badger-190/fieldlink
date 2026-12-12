@@ -21,7 +21,7 @@ private _tracks = []; private _seen = [];
    if (!(_object in _seen)) then {
     _seen pushBack _object;
     private _type = fieldlink_tablet_pilotTypes getOrDefault [str _side+":"+_personUID,""];
-    _tracks pushBack [_object,if (_object == _p) then {"group"} else {"vehicle"},getPosASL _object,getDir _object,groupId group _p+" | "+name _p,if (_type == "Fixed Wing") then {"b_plane"} else {"b_air"},"MAIN",1];
+    _tracks pushBack [_object,(["vehicle","group"] select (_object == _p)),getPosASL _object,getDir _object,groupId group _p+" | "+name _p,(["b_air","b_plane"] select (_type == "Fixed Wing")),"MAIN",1];
    };
   };
  };

@@ -2,7 +2,7 @@
 private _state = missionNamespace getVariable [FIELDLINK_QVAR(radios,placement),[]];
 if (_state isEqualTo []) exitWith {};
 _state params ["_preview","_unit","_rotation"];
-if (isNull _preview || {!(_unit isEqualTo player)} || {!([_unit] call FIELDLINK_FUNC(radios,boosterAvailable))}) exitWith {["cancel"] call FIELDLINK_FUNC(radios,boosterPlacement);};
+if (isNull _preview || {(_unit isNotEqualTo player)} || {!([_unit] call FIELDLINK_FUNC(radios,boosterAvailable))}) exitWith {["cancel"] call FIELDLINK_FUNC(radios,boosterPlacement);};
 private _position = (eyePos _unit) vectorAdd ((getCameraViewDirection _unit) vectorMultiply 2.5);
 private _surface = [_unit,_position,_preview] call FIELDLINK_FUNC(radios,boosterSurface);
 private _valid = _surface isNotEqualTo [];

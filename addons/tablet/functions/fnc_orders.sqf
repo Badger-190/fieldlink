@@ -66,7 +66,7 @@ if (_action == "orderShare") then {
    private _box = fieldlink_tablet_alertBoxes getOrDefault [_dest,[]]; _box pushBack _alert;
    if (count _box > 100) then {_box deleteAt 0;}; fieldlink_tablet_alertBoxes set [_dest,_box];
   } forEach _new;
-  _changed = count _new > 0;
+  _changed = _new isNotEqualTo [];
  };
 };
 if (_action == "orderCancel" && {(_order select 2) == _uid} && {!(_order select 10)}) then {_order set [10,true]; _changed = true;};

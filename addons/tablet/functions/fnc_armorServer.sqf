@@ -7,19 +7,27 @@ private _session = fieldlink_tablet_sessions getOrDefault [_uid,[]];
 if ((_session param [3,""]) != "Armor" || {!((_session param [2,""]) in ["Vehicle Commander","Crewman","Platoon Leader"])}) exitWith {};
 private _role = _session select 2; private _isPlatoon = _role == "Platoon Leader";
 private _reply = {params ["_kind","_data"]; [_kind,_data] remoteExecCall ["fieldlink_fnc_tablet_response",owner _unit];};
+if (_action == "armorType") then {
+ private _record = fieldlink_tablet_armorCrews getOrDefault [_uid,[]];
+ if (_role != "Vehicle Commander" || {_record isEqualTo []} || {(_record select 0) != _side} || {!((_payload param [0,""]) in ["Tank","Artillery","Mechanized"])}) exitWith {};
+ private _template = +(_record select 2);
+ _template set [1,_payload select 0];
+ _payload = [_template,format ["type:%1:%2",_uid,diag_tickTime]];
+ _action = "armorApply";
+};
 if (_action == "armorApply") then {
  if (_role == "Crewman" || {count _payload != 2}) exitWith {};
  _payload params ["_candidate","_token"];
  if (!(_token isEqualType "") || {_token == ""} || {count _token > 100}) exitWith {};
- private _template = [_candidate,if (_isPlatoon) then {32} else {24}] call FIELDLINK_FUNC(tablet,armorValidate);
+ private _template = [_candidate,([24,32] select (_isPlatoon))] call FIELDLINK_FUNC(tablet,armorValidate);
  if (_template isEqualTo []) exitWith {["error","Invalid crew or platoon template."] call _reply;};
- private _store = if (_isPlatoon) then {fieldlink_tablet_armorPlatoons} else {fieldlink_tablet_armorCrews};
+ private _store = ([fieldlink_tablet_armorCrews,fieldlink_tablet_armorPlatoons] select (_isPlatoon));
  private _old = _store getOrDefault [_uid,[]];
  if (_old isNotEqualTo [] && {(_old select 0) != _side}) then {_old = [];};
- if (_old isNotEqualTo [] && {(_old select (if (_isPlatoon) then {2} else {4})) == _token}) exitWith {["armorResult","Already applied."] call _reply;};
+ if (_old isNotEqualTo [] && {(_old select (([4,2] select (_isPlatoon)))) == _token}) exitWith {["armorResult","Already applied."] call _reply;};
  if (serverTime-(_unit getVariable ["fieldlink_tablet_armorApplyAt",-10]) < 2) exitWith {["error","Wait a moment before applying again."] call _reply;};
  _template params ["_name","_type","_members"];
- if ((toArray _name findIf {_x > 32}) < 0) then {_name = ((if (_isPlatoon) then {"Platoon "} else {"Crew "})+name _unit) select [0,40]; _template set [0,_name];};
+ if ((toArray _name findIf {_x > 32}) < 0) then {_name = (((["Crew ","Platoon "] select (_isPlatoon)))+name _unit) select [0,40]; _template set [0,_name];};
  private _invalid = false; private _selected = [];
  {
   _x params ["_id","_label"];
@@ -66,6 +74,7 @@ if (_action == "armorApply") then {
   {if ((_y select 0) == _side && {(_y select 1 select 1) != _type}) then {private _t = _y select 1; _t set [2,(_t select 2) select {(_x select 0) != _uid}];};} forEach fieldlink_tablet_armorPlatoons;
  };
  if (!_applied) exitWith {};
+ if (!_isPlatoon && {_old isNotEqualTo []} && {(_old select 2 select 1) != _type}) then {fieldlink_tablet_engineerCrews deleteAt _uid;};
  if (!_isPlatoon && {_type != "Mechanized"}) then {fieldlink_tablet_mechanizedLinks deleteAt _uid;};
  _unit setVariable ["fieldlink_tablet_armorApplyAt",serverTime];
  ["armorResult","Assignments applied."] call _reply;
