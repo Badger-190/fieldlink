@@ -2,6 +2,7 @@
 disableSerialization;
 params ["_m"];
 private _d = ctrlParent _m;
+if (_m != (_d getVariable ["mapControl",controlNull])) exitWith {};
 private _r = ctrlPosition _m;
 if (diag_frameNo > (_m getVariable ["ready",1e12])) then {
  private _centre = _m ctrlMapScreenToWorld [(_r select 0)+(_r select 2)/2,(_r select 1)+(_r select 3)/2];
@@ -37,18 +38,29 @@ private _vehicleObjects = (_tracks select {(_x select 1) == "vehicle"}) apply {_
   };
  };
 } forEach _tracks;
-private _catalog = call fieldlink_fnc_tablet_catalog;
+private _phaseAreas = []; private _activeArea = [];
+private _selection = fieldlink_tablet_opsSelection;
+private _cached = fieldlink_tablet_opsCache getOrDefault [_selection select 0,[]];
+if (!fieldlink_tablet_debrief && {!(_d getVariable ["opsEdit",false])} && {(_selection select 1) != "all"} && {_cached isNotEqualTo []}) then {
+ _phaseAreas = (_cached select 1 select 3) apply {_x select 2}; private _index = _selection select 2;
+ if ((_selection select 1) == "command" && {count fieldlink_tablet_opsState >= 4}) then {
+  private _entry = (fieldlink_tablet_opsState select 3) select {(_x select 0) == (_selection select 0)};
+  if (_entry isNotEqualTo []) then {_index = _entry select 0 select 4;};
+ };
+ _activeArea = _phaseAreas param [_index,[]];
+};
+private _phaseVisible = {
+ params ["_pos"];
+ _phaseAreas isEqualTo [] || {(["inside",_activeArea,_pos] call FIELDLINK_FUNC(tablet,opsArea))} || {(_phaseAreas findIf {["inside",_x,_pos] call FIELDLINK_FUNC(tablet,opsArea)}) < 0}
+};
+private _visibleMarkers = (fieldlink_tablet_data select 1) select {[_x select 2] call _phaseVisible};
+_d setVariable ["visibleMarkers",_visibleMarkers];
 {
  _x params ["_id","_side","_pos","_type","_label","_heading","_uid","_author","_time","_size"];
- private _entry = _catalog select _type;
- private _text = if (_label == "") then {_entry select 0} else {_label};
- if ((_entry select 1) == "b_hq") then {_text = _text+" (map marker)";};
- if (_size > 0) then {_text = _text+" ("+(["","Individual","Team","Squad","Section","Platoon"] select _size)+")";};
- private _color = _entry select 2;
- if (_id == (_d getVariable ["selected",-1])) then {_color = [1,1,.3,1];};
- _m drawIcon [getText (configFile >> "CfgMarkers" >> (_entry select 1) >> "icon"),_color,_pos,24,24,0,["",_text] select _labels,1,.03,"RobotoCondensed"];
- if (_heading >= 0) then {_m drawIcon ["\A3\ui_f\data\map\markers\military\arrow2_CA.paa",_color,_pos,12,12,_heading,"",1,.02,"RobotoCondensed"];};
-} forEach (fieldlink_tablet_data select 1);
+ private _mark = [_pos,_type,_label,_heading,_size,_id,_x param [10,0],_x param [11,-1],_x param [12,1]];
+ private _preview = _d getVariable ["markerDragPreview",[]];if (_preview isNotEqualTo [] && {!(_d getVariable ["opsEdit",false])} && {(_preview select 5) == _id}) then {_mark = _preview;};
+ [_m,_mark,_labels,_id == (_d getVariable ["selected",-1])] call FIELDLINK_FUNC(tablet,markerDraw);
+} forEach _visibleMarkers;
 _m drawIcon ["\A3\ui_f\data\map\markers\military\arrow2_CA.paa",[1,1,1,1],getPosASL player,20,20,getDir player,"YOU",1,.03,"RobotoCondensed"];
 if ((fieldlink_tablet_access select 2) in ["Battlefield Commander","Platoon Leader"]) then {
  {
@@ -76,7 +88,21 @@ private _strokeDraw = {
  for "_i" from 1 to (count _pts-1) do {_m drawLine [_pts select (_i-1),_pts select _i,_color,5];};
 };
 if (diag_tickTime-(missionNamespace getVariable ["fieldlink_tablet_drawingReceived",-100]) < 8 && {(missionNamespace getVariable ["fieldlink_tablet_drawingGroup",grpNull]) == group player} && {fieldlink_tablet_orderSide == str side group player}) then {
- {[_x select 3,[.85,.75,.35,1]] call _strokeDraw;} forEach fieldlink_tablet_drawingsClient;
+ private _key = str [fieldlink_tablet_drawingsClient apply {_x select 0},_phaseAreas,_activeArea];
+ if (_key != (_m getVariable ["phaseLiveKey",""])) then {
+  private _visible = [];
+  {
+   private _stroke = _x select 3;
+   if (_phaseAreas isEqualTo []) then {_visible pushBack _stroke;} else {
+    private _outside = [_stroke];
+    {private _area = _x; private _next = [];{_next append ([_x,_area,true] call FIELDLINK_FUNC(tablet,opsClip));} forEach _outside;_outside = _next;} forEach _phaseAreas;
+    _visible append _outside;
+    if (_activeArea isNotEqualTo []) then {_visible append ([_stroke,_activeArea] call FIELDLINK_FUNC(tablet,opsClip));};
+   };
+  } forEach fieldlink_tablet_drawingsClient;
+  _m setVariable ["phaseLiveKey",_key]; _m setVariable ["phaseLiveDrawings",_visible];
+ };
+ {[_x,[.85,.75,.35,1]] call _strokeDraw;} forEach (_m getVariable ["phaseLiveDrawings",[]]);
 };
 if (_d getVariable ["drawOrder",false]) then {{[_x,[.5,1,.55,1]] call _strokeDraw;} forEach (_d getVariable ["orderDrawings",[]]);};
 private _stroke = _d getVariable ["drawStroke",[]]; if (count _stroke >= 2) then {[_stroke,[1,1,1,1]] call _strokeDraw;};
@@ -97,17 +123,11 @@ private _cursor = _m getVariable ["cursor",getPosATL player];
 _m drawArrow [getPosASL player,_cursor,[.95,.85,.3,.65]];
 private _distance = player distance2D _cursor; private _bearing = player getDir _cursor;
 private _elev = getTerrainHeightASL _cursor;
-private _readout = format ["YOU %1 | %2 m ASL%7CURSOR %3 | %4 m ASL%7%5 m | %6 degrees",[getPosATL player] call fieldlink_fnc_tablet_grid,round ((getPosASL player) select 2),[_cursor] call fieldlink_fnc_tablet_grid,round _elev,round _distance,round _bearing,toString [10]];
-private _selected = _d getVariable ["selected",-1];
-private _i = (fieldlink_tablet_data select 1) findIf {(_x select 0) == _selected};
-private _status = ["WAITING FOR BFT DATA","BFT CONNECTED"] select _fresh;
-if (_i >= 0) then {private _row = (fieldlink_tablet_data select 1) select _i; _status = format ["%1 | %2",_row select 7,_row select 4];};
-// Bound browser traffic to ten updates per second, independent of frame rate.
-if (diag_tickTime >= (_d getVariable ["nextWebReadout",0])) then {
- _d setVariable ["nextWebReadout",diag_tickTime+.1];
- ["readout",[_status,_readout]] call fieldlink_fnc_tablet_web;
-};
-
+private _readout = [
+ format ["YOU %1 | %2 m ASL",[getPosATL player] call fieldlink_fnc_tablet_grid,round ((getPosASL player) select 2)],
+ format ["CURSOR %1 | %2 m ASL",[_cursor] call fieldlink_fnc_tablet_grid,round _elev],
+ format ["%1 m | %2%3",round _distance,round _bearing,toString [176]]
+];
 if (_d getVariable ["supportPicking",false]) then {
  private _draft = _d getVariable ["supportDraft",[]];
  if (_draft isNotEqualTo []) then {private _labels = _d getVariable ["supportPointLabels",[]];
@@ -118,4 +138,20 @@ if (diag_tickTime-fieldlink_tablet_supportReceived < 8) then {
  {private _r = _x; if (!((_r select 9) in ["Completed","Cancelled","Unable"]) && {(_r select 1) == str side group player}) then {
   {_m drawIcon ["\A3\ui_f\data\Map\Markers\Military\dot_CA.paa",[.5,.85,1,1],_x,18,18,0,format ["Support #%1 / %2",_r select 0,_forEachIndex+1],1,.035,"RobotoCondensed"];} forEach (_r select 7);
  };} forEach fieldlink_tablet_supportClient;
+};
+
+// Native screen-space controls do not inherit map zoom or drawIcon text scaling.
+private _panel = _d displayCtrl 17870;
+if (!isNull _panel) then {
+ private _boxW = ((_r select 2)*0.40) min (360*pixelW);
+ private _boxH = 78*pixelH;
+ private _left = (_r select 0)+(_r select 2)-_boxW-pixelW;
+ private _top = (_r select 1)+(_r select 3)-_boxH-pixelH;
+ _panel ctrlSetPosition [_left,_top,_boxW,_boxH]; _panel ctrlCommit 0;
+ {
+  private _text = _d displayCtrl (17871+_forEachIndex);
+  _text ctrlSetPosition [_left+5*pixelW,_top+(2+25*_forEachIndex)*pixelH,_boxW-10*pixelW,25*pixelH];
+  _text ctrlSetFontHeight (20*pixelH);
+  _text ctrlSetText _x; _text ctrlCommit 0;
+ } forEach _readout;
 };

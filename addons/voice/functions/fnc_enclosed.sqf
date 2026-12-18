@@ -14,11 +14,23 @@ private _roofHit = _roof select _roofIndex;
 private _roofObject = _roofHit select 3;
 if (isNull _roofObject) then {_roofObject = _roofHit select 2;};
 private _radius = ((((_roofHit select 0) distance _position) * 2 + 4) max 8) min 20;
-private _sides = 0;
+private _dimensions = (boundingBoxReal _roofObject select 1) vectorDiff (boundingBoxReal _roofObject select 0);
+_radius = (_radius max ((_dimensions select 0) max (_dimensions select 1))) min 60;
+private _directions = [];
 {
     private _end = _position vectorAdd [sin _x * _radius, cos _x * _radius, 0];
     private _hits = lineIntersectsSurfaces [_position, _end, _body, objNull, true, 8, "GEOM", "VIEW"];
+    _hits append (lineIntersectsSurfaces [_end, _position, _body, objNull, true, 8, "GEOM", "VIEW"]);
     // Nearby walls must belong to the roof's structure, not houses across the street.
-    if ((_hits findIf {[_x] call _solid && {(_x select 2) isEqualTo _roofObject || {(_x select 3) isEqualTo _roofObject}}}) >= 0) then {_sides = _sides + 1;};
+    _directions pushBack ((_hits findIf {[_x] call _solid && {(_x select 2) isEqualTo _roofObject || {(_x select 3) isEqualTo _roofObject}}}) >= 0);
 } forEach [0,45,90,135,180,225,270,315];
-_sides >= 6
+// A porch against one facade has clustered wall hits and a wide open side.
+// A doorway can leave one or two directions open without making the room outdoors.
+private _classify = {
+ params ["_walls"];
+ if (({_x} count _walls)<4) exitWith {false};
+ private _open=0;private _maximum=0;
+ {if (_x) then {_open=0;} else {_open=_open+1;_maximum=_maximum max _open;};} forEach (_walls+_walls);
+ _maximum<3
+};
+[_directions] call _classify

@@ -1,4 +1,6 @@
 #include "..\script_component.hpp"
+["fieldlink_jamming_mode","LIST",["Jamming mode","Realism: receiver interference with terrain shielding and signal strength. Arcade: distance and directional coverage without terrain probes."],["Fieldlink Jamming","Reception"],[[0,1],["Arcade","Realism"],1],1] call CBA_fnc_addSetting;
+["fieldlink_jamming_strength","SLIDER",["Jamming strength","Global interference multiplier. Zero disables radio interference without removing jammer objects or hacking."],["Fieldlink Jamming","Reception"],[0,2,1,2],1] call CBA_fnc_addSetting;
 ["fieldlink_jamming_hackTime","SLIDER",["Hack time limit","Seconds to solve the circuit puzzle. Does not change puzzle difficulty."],[FIELDLINK_SETTINGS_HACKING,"Puzzles"],[5,120,15,0],1] call CBA_fnc_addSetting;
 ["fieldlink_jamming_retryDelay","SLIDER",["Hack retry delay","Seconds before retrying a failed or cancelled attempt."],[FIELDLINK_SETTINGS_HACKING,"Puzzles"],[0,30,5,0],1] call CBA_fnc_addSetting;
 ["fieldlink_jamming_hackGrid","SLIDER",["Hacking grid size","Grid width and height, from 3x3 to 6x6. Applies to new attempts."],[FIELDLINK_SETTINGS_HACKING,"Puzzles"],[3,6,4,0],1] call CBA_fnc_addSetting;

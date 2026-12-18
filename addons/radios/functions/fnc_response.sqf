@@ -1,7 +1,9 @@
 #include "..\script_component.hpp"
 if (!hasInterface || {isRemoteExecuted && {remoteExecutedOwner != 2}} || {!isRemoteExecuted && {!isServer}}) exitWith {};
 params ["_assigned","_states",["_base",FIELDLINK_RADIO_BASE],["_notice",""],["_presets",[0,[]]],["_presetRadio",""]];
-if (_assigned != "" && {_base in ((items player) + (assignedItems player))}) then {
+// An allocation requested before opening Arsenal can arrive after it opens.
+// Leave the base item intact; normal allocation retries after Arsenal closes.
+if (_assigned != "" && {!(call FIELDLINK_FUNC(radios,arsenalActive))} && {_base in ((items player) + (assignedItems player))}) then {
     if (_base in assignedItems player) then {
         player unlinkItem _base;
         player linkItem _assigned;
@@ -21,6 +23,13 @@ if (_assigned != "" && {_base in ((items player) + (assignedItems player))}) the
 };
 fieldlink_radios_presetClient = _presets;
 FIELDLINK_VAR(radios,clientStates) = createHashMapFromArray _states;
+// Acknowledge retunes before capturing the active personal slot. A delayed old
+// response must not overwrite a newly selected channel's stored frequencies.
+if (_presetRadio != "") then {
+    private _kind = ["SR","LR"] select (([_presetRadio] call FIELDLINK_FUNC(radios,base)) == FIELDLINK_LR_BASE);
+    private _s = FIELDLINK_VAR(radios,clientStates) getOrDefault [_presetRadio,[]];
+    if (count _s == 10 && {(_s select [0,6]) isEqualTo (missionNamespace getVariable ["fieldlink_channelExpected_"+_kind,[]])}) then {missionNamespace setVariable ["fieldlink_channelPending_"+_kind,0];};
+};
 if (_notice != "") then {systemChat _notice;};
 
 // Refresh shared vehicle settings when another occupant retunes the mounted radio.

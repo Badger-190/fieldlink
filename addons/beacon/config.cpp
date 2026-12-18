@@ -15,6 +15,7 @@ class CfgWeapons {
     class CBA_MiscItem_ItemInfo;
     class fieldlink_personal_green: CBA_MiscItem {
         baseWeapon = "fieldlink_personal_green";
+        ace_arsenal_uniqueBase = "fieldlink_personal_green";
         scope = 2; scopeArsenal = 2;
         displayName = "Fieldlink Personal Rescue Beacon (Green)";
         author = FIELDLINK_AUTHOR;
@@ -23,7 +24,9 @@ class CfgWeapons {
         descriptionShort = "Personal rescue transmitter with red and IR SOS strobes. Retains its original side when captured.";
         fieldlink_personal = 1;
         fieldlink_personal_side = -1;
-        fieldlink_personal_color = "green";
+        fieldlink_personal_object = "fieldlink_personal_beacon";
+        fieldlink_personal_texture = FIELDLINK_QPATH(beacon,personal_green_co.paa);
+        fieldlink_personal_variants[] = {"fieldlink_personal_green_0","fieldlink_personal_green_1","fieldlink_personal_green_2","fieldlink_personal_green_3"};
         class ItemInfo: CBA_MiscItem_ItemInfo {mass = 4;};
     };
     class fieldlink_personal_green_0: fieldlink_personal_green {scope = 1; scopeArsenal = 0; fieldlink_personal_side = 0;};
@@ -32,6 +35,7 @@ class CfgWeapons {
     class fieldlink_personal_green_3: fieldlink_personal_green {scope = 1; scopeArsenal = 0; fieldlink_personal_side = 3;};
     class fieldlink_personal_grey: CBA_MiscItem {
         baseWeapon = "fieldlink_personal_grey";
+        ace_arsenal_uniqueBase = "fieldlink_personal_grey";
         scope = 2; scopeArsenal = 2;
         displayName = "Fieldlink Personal Rescue Beacon (Grey)";
         author = FIELDLINK_AUTHOR;
@@ -40,7 +44,9 @@ class CfgWeapons {
         descriptionShort = "Personal rescue transmitter with red and IR SOS strobes. Retains its original side when captured.";
         fieldlink_personal = 1;
         fieldlink_personal_side = -1;
-        fieldlink_personal_color = "grey";
+        fieldlink_personal_object = "fieldlink_personal_beacon";
+        fieldlink_personal_texture = FIELDLINK_QPATH(beacon,personal_grey_co.paa);
+        fieldlink_personal_variants[] = {"fieldlink_personal_grey_0","fieldlink_personal_grey_1","fieldlink_personal_grey_2","fieldlink_personal_grey_3"};
         class ItemInfo: CBA_MiscItem_ItemInfo {mass = 4;};
     };
     class fieldlink_personal_grey_0: fieldlink_personal_grey {scope = 1; scopeArsenal = 0; fieldlink_personal_side = 0;};
@@ -51,6 +57,7 @@ class CfgWeapons {
 class CfgVehicles {
     class House_F;
     class fieldlink_personal_beacon: House_F {
+        fl_emp_electronic = 1;
         scope = 1; scopeCurator = 0;
         displayName = "Personal rescue beacon";
         model = FIELDLINK_QPATH(beacon,personal_green.p3d);
@@ -68,6 +75,7 @@ class CfgVehicles {
         };
     };
     class fieldlink_rescue_beacon: House_F {
+        fl_emp_electronic = 1;
         scope = 2;
         scopeCurator = 2;
         displayName = "Fieldlink Vehicle Rescue Beacon";
@@ -88,6 +96,7 @@ class CfgVehicles {
 };
 class CfgFunctions {class fieldlink {class beacon {
  FIELDLINK_REGISTER_FUNCTION(beacon,personalBind);
+ FIELDLINK_REGISTER_FUNCTION(beacon,personalVariant);
  FIELDLINK_REGISTER_FUNCTION(beacon,personalServer);
  FIELDLINK_REGISTER_FUNCTION(beacon,personalTick);
  FIELDLINK_REGISTER_FUNCTION(beacon,personalClient);

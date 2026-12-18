@@ -5,9 +5,10 @@ private _m = missionNamespace getVariable ["fieldlink_jamming_moveLocal",[]];
 if (_action == "begin") exitWith {
     _data params ["_obj","_token","_unit"];
     if (_m isNotEqualTo [] || {(missionNamespace getVariable ["fieldlink_beacon_placement",[]]) isNotEqualTo []} || {(missionNamespace getVariable [FIELDLINK_QVAR(radios,placement),[]]) isNotEqualTo []} || {_unit isNotEqualTo player} || {!alive _unit} || {!alive _obj} || {!isNull objectParent _unit}) exitWith {["moveCancel",_obj,[_token]] call fieldlink_fnc_jamming_request;false};
-    // Base class intentionally avoids auto-registering a local preview as a jammer.
-    private _preview = createVehicleLocal ["Land_DataTerminal_01_F",[0,0,0],[],0,"CAN_COLLIDE"];
+    // A model-only preview cannot register as a second live jammer.
+    private _preview = createSimpleObject [getText (configOf _obj >> "model"),[0,0,0],true];
     if (isNull _preview) exitWith {["moveCancel",_obj,[_token]] call fieldlink_fnc_jamming_request;false};
+    {_preview setObjectTexture [_forEachIndex,_x];} forEach getObjectTextures _obj;
     _preview enableSimulation false;_preview disableCollisionWith _unit;_preview hideObject true;
     fieldlink_jamming_moveLocal = [_preview,_obj,_token,_unit,0,[],getDir _unit,0];
     fieldlink_jamming_moveEH = addMissionEventHandler ["Draw3D",{["tick"] call fieldlink_fnc_jamming_move;}];

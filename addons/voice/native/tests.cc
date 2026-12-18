@@ -4,9 +4,108 @@
 static void require(bool pass,const char* message){if(!pass)throw std::runtime_error(message);}
 #include "../../speaker/native/music_tests.hpp"
 int main(int argc,char** argv){
+    if(argc>1 && std::string(argv[1])=="--plans") {
+      auto folder=std::filesystem::temp_directory_path()/("fieldlink-plan-tests-"+std::to_string(GetCurrentProcessId()));
+      try {
+       fieldlink_plans::Store store(folder);
+       require(store.command("planfile_open Absent")=="MISSING","Missing plan not reported");
+       std::string payload(15000,'4');payload.replace(800,9,"[1,2,3,4]");
+       store.command("planfile_begin Test Plan");for(size_t i=0;i<payload.size();i+=3000)store.command("planfile_chunk "+payload.substr(i,3000));store.command("planfile_commit");
+       fieldlink_plans::Store reopened(folder);auto size=std::stoul(reopened.command("planfile_open Test Plan"));std::string loaded;
+       for(size_t i=0;i<size;i+=3000)loaded+=reopened.command("planfile_read "+std::to_string(i));require(loaded==payload,"Portable restart roundtrip failed");
+       std::ifstream f(folder/"Test Plan.flop",std::ios::binary);std::string raw((std::istreambuf_iterator<char>(f)),{});f.close();require(raw==payload,"Export is not portable plaintext");
+       store.command("planfile_list");require(store.command("planfile_read 0").find("Test Plan")!=std::string::npos,"File missing from list");
+       store.command("planfile_begin Test Plan");store.command("planfile_chunk replacement");bool rejected=false;try{store.command("planfile_commit");}catch(...){rejected=true;}require(rejected,"Implicit overwrite accepted");
+       store.command("planfile_open Test Plan");require(store.command("planfile_read 0")==payload.substr(0,3000),"Rejected overwrite damaged file");
+       store.command("planfile_replace Test Plan");store.command("planfile_chunk replacement");store.command("planfile_commit");require(std::filesystem::exists(folder/"Test Plan.flop.bak"),"Replacement backup missing");
+       for(const auto* name:{"../escape","..\\escape","C:escape","CON","NUL","COM1","quote\"","trailing ",""}){rejected=false;try{store.command(std::string("planfile_begin ")+name);}catch(...){rejected=true;}require(rejected,"Unsafe filename accepted");}
+       std::filesystem::create_directory(folder/"Directory.flop");rejected=false;try{store.command("planfile_open Directory");}catch(...){rejected=true;}require(rejected,"Directory accepted as file");
+       store.command("planfile_begin Huge");rejected=false;try{store.command("planfile_chunk "+std::string(8*1024*1024+1,'x'));}catch(...){rejected=true;}require(rejected,"Oversize file accepted");
+       store.command("planfile_open Test Plan");rejected=false;try{store.command("planfile_read 99999999");}catch(...){rejected=true;}require(rejected,"Invalid offset accepted");
+       std::filesystem::remove_all(folder);std::cout<<"PASS: portable plan roundtrip, restart, plaintext, listing, atomic overwrite, backup, unsafe names and bounds\n";return 0;
+      }catch(const std::exception& ex){std::cerr<<ex.what()<<'\n';return 1;}
+    }
+    if(argc>1 && std::string(argv[1])=="--saves") {
+      auto folder=std::filesystem::temp_directory_path()/("fieldlink-save-tests-"+std::to_string(GetCurrentProcessId()));
+      try {
+       fieldlink_save::Store store(folder);
+       require(store.command("save_open settings")=="MISSING","Missing file not reported");
+       std::string payload(12000,'7');payload.replace(500,8,"[1,2,3]");
+       store.command("save_begin settings");for(size_t i=0;i<payload.size();i+=3000)store.command("save_chunk "+payload.substr(i,3000));
+       require(store.command("save_commit")=="OK","Save failed");
+       auto length=std::stoul(store.command("save_open settings"));std::string loaded;
+       for(size_t i=0;i<length;i+=3000)loaded+=store.command("save_read "+std::to_string(i));
+       require(loaded==payload,"Chunked roundtrip failed");
+       auto file=folder/"73657474696e6773.flsave";
+       std::ifstream raw(file,std::ios::binary);std::string encrypted((std::istreambuf_iterator<char>(raw)),{});raw.close();
+       require(encrypted.find(payload)==std::string::npos,"Plaintext saved");
+       store.command("save_begin settings");store.command("save_chunk replacement");store.command("save_commit");
+       require(std::filesystem::exists(folder/"73657474696e6773.flsave.bak"),"Backup missing");
+       fieldlink_save::Store reopened(folder);require(reopened.command("save_open settings")=="11","Fresh instance load failed");
+       require(reopened.command("save_read 0")=="replacement","Replacement mismatch");
+       store.command("save_begin ../outside");store.command("save_chunk safe");store.command("save_commit");
+       require(std::filesystem::exists(folder/"2e2e2f6f757473696465.flsave"),"Name escaped save directory");
+       {std::ofstream bad(file,std::ios::binary|std::ios::trunc);bad<<"corrupt";}
+       bool rejected=false;try{store.command("save_open settings");}catch(...){rejected=true;}require(rejected,"Corrupt save accepted");
+       require(std::filesystem::exists(folder/"73657474696e6773.flsave.bak"),"Read failure destroyed backup");
+       rejected=false;try{store.command("save_begin "+std::string(97,'x'));}catch(...){rejected=true;}require(rejected,"Unbounded save name");
+       store.command("save_begin large");rejected=false;try{store.command("save_chunk "+std::string(1048577,'x'));}catch(...){rejected=true;}require(rejected,"Unbounded payload");
+       std::filesystem::remove_all(folder);std::cout<<"PASS: encrypted save roundtrip, chunking, restart, atomic replacement, backup, path isolation, corruption and bounds\n";return 0;
+      }catch(const std::exception& ex){std::cerr<<ex.what()<<'\n';return 1;}
+    }
     using namespace fieldlink;
     try {
         runtime();
+        {
+            RadioPath spectrum;spectrum.update(500,1000,2500);
+            require(spectrum.sample(1000,300)==500&&spectrum.sample(1000,5120)==2500,"Frequency endpoint calibration failed");
+            require(spectrum.sample(1000,1000)>500&&spectrum.sample(1000,1000)<2500,"Tuned frequency interpolation failed");
+            require(spectrum.targetAt(5120)==2500,"Tower frequency policy failed");
+            spectrum.update(1000,1100,3000);float low=spectrum.sample(1450,300),high=spectrum.sample(1450,5120);
+            require(std::abs(high-low-2000)<.01f,"Simultaneous channels share smoothing incorrectly");
+            spectrum.update(0,6000,0);require(spectrum.sample(6000,5120)==0,"Stale high-frequency penalty survived refresh");
+            RadioPath slow,fast;
+            slow.update(0,1000);fast.update(0,1000);
+            slow.update(6000,1100);fast.update(6000,1100);
+            for(uint64_t t=1120;t<=2100;t+=20)fast.sample(t);
+            float sparse=slow.sample(2100),dense=fast.sample(2100);
+            require(std::abs(sparse-dense)<.02f,"Radio fade depends on packet cadence");
+            for(int n=0;n<100;n++)require(fast.sample(2100)==dense,"Repeated receiver advanced path fade");
+            require(sparse>5600&&sparse<6000,"Radio obstruction failed to settle smoothly");
+            slow.update(0,2100);float recovered=slow.sample(2450);
+            require(recovered>0&&recovered<sparse,"Clear radio path did not recover gradually");
+            slow.update(7000,6000);require(slow.sample(6000)==7000,"Stale path reused old clear signal");
+            RadioPath first;first.update(8000,1000);require(first.sample(1000)==8000,"Initial blocked radio path leaked clear audio");
+            std::cout<<"PASS: elapsed-time radio fades, duplicate listeners, recovery and stale/initial paths.\n";
+        }
+
+        require(resolveServerAddress("127.0.0.1").s_addr==htonl(INADDR_LOOPBACK),"Literal IPv4 resolution failed");
+        require(resolveServerAddress("localhost").s_addr==htonl(INADDR_LOOPBACK),"Hostname IPv4 resolution failed");
+        for(auto invalid:{"", "https://voice.example.com", "host:9988", "bad host", "voice\\example.com"}){
+            bool rejected=false;try{resolveServerAddress(invalid);}catch(const std::exception&){rejected=true;}
+            require(rejected,"Malformed server address accepted");
+        }
+        if(argc>1&&std::string(argv[1])=="--game-capture-probe"){
+            ComScope com;Playback remote;remote.open("default");
+            require(audio_host::remoteStreams==1&&audio_host::localStreams==0,"Automatic audio helper did not establish separated playback");
+            Playback music;music.open("default",48000);require(audio_host::remoteStreams==2,"Music did not use separated playback");
+            GameAudioCapture capture;capture.open();LocalPlayback game;game.open("default");
+            double totals[2]{};uint64_t position=0;
+            for(int phase=0;phase<2;phase++){
+                auto start=now(),next=start;
+                while(now()-start<1000){
+                    while(remote.queued()<6){std::array<int16_t,samples*2> block{};for(int i=0;i<samples;i++){auto value=int16_t(500*std::sin(6.283185307*1000*double(position++)/sampleRate));block[i*2]=block[i*2+1]=value;}remote.append(block);}
+                    while(game.queued()<6){std::array<int16_t,samples*2> block{};if(phase)for(int i=0;i<samples;i++){auto value=int16_t(500*std::sin(6.283185307*600*double(position++)/sampleRate));block[i*2]=block[i*2+1]=value;}game.append(block);}
+                    remote.pump();game.pump();capture.drain(true);
+                    while(music.queued()<6){std::array<int16_t,1920> block{};for(int i=0;i<960;i++){auto value=int16_t(500*std::sin(6.283185307*1400*double(position++)/48000));block[i*2]=block[i*2+1]=value;}music.append(block);}music.pump();
+                    if(now()>=next){next+=20;std::array<int16_t,samples> block{};capture.mix(block,1);if(now()-start>250)for(auto v:block)totals[phase]+=double(v)*v;}
+                    Sleep(2);
+                }
+            }
+            require(totals[1]>100000,"Actual process audio was not captured");
+            require(totals[0]<totals[1]*.01,"Separated Fieldlink playback leaked into process capture");
+            std::cout<<"PASS: automatic helper, real process audio capture and playback exclusion. Energies "<<totals[0]<<" / "<<totals[1]<<'\n';return 0;
+        }
         if(argc>2&&std::string(argv[1])=="--music"){testMusic(argv[2]);return 0;}
         if(argc>1&&std::string(argv[1])=="--playback-probe"){
             ComScope com;Playback playback;playback.open("default");
@@ -38,6 +137,24 @@ int main(int argc,char** argv){
             std::cout<<"PASS: intel recording opt-in, 30-second cap, bounded chunk transfer, invalid encoding/order rejection, radio playback and stop. No microphone opened.\n";
         }
         {
+            State s;s.active=true;
+            require(mouthActivity(s,true,true,false,false,false),"Proximity speech did not animate mouth");
+            s.proximityTransmit=false;
+            require(mouthActivity(s,true,true,true,false,false),"Radio-only speech did not animate mouth");
+            require(mouthActivity(s,true,true,false,true,false),"Phone-only speech did not animate mouth");
+            require(!mouthActivity(s,true,false,true,true,false),"Silent PTT animated mouth");
+            require(!mouthActivity(s,true,true,false,false,false),"No transmit route animated mouth");
+            s.proximityTransmit=true;s.intercomAll=true;
+            require(mouthActivity(s,true,true,false,false,false),"Intercom speech did not animate mouth");
+            require(!mouthActivity(s,true,false,false,false,false),"Silent all-call animated mouth");
+            require(!mouthActivity(s,true,true,true,true,true),"Diagnostic playback animated mouth");
+            s.microphone=false;require(!mouthActivity(s,true,true,true,true,false),"Muted microphone animated mouth");
+            s.microphone=true;s.active=false;require(!mouthActivity(s,true,true,true,true,false),"Inactive player animated mouth");
+            s.active=true;require(!mouthActivity(s,false,true,true,true,false),"Disconnected voice animated mouth");
+            s.proximityTransmit=s.radioTransmit=false;require(!mouthActivity(s,true,true,true,true,false),"Denied voice policy animated mouth");
+            std::cout<<"PASS: microphone-only mouth activity across proximity/intercom, radio and phone, silence, mute, policy and diagnostics.\n";
+        }
+        {
             State foot,car,armor,air;car.vehicle="1:2";car.cabin=1;car.exposed=false;
             armor=car;armor.cabin=2;air=car;air.cabin=3;
             require(vehiclePath(armor,foot).blocked&&vehiclePath(foot,armor).blocked,"Armor boundary leaked");
@@ -47,6 +164,13 @@ int main(int argc,char** argv){
             State openMate=air;require(vehiclePath(air,openMate).intercom,"Open helicopter lost intercom");
             State mate=armor;mate.x=50;require(vehiclePath(armor,mate).intercom,"Shared armor lacks intercom");
             mate.vehicle="1:3";mate.exposed=false;require(vehiclePath(armor,mate).blocked,"Separate armor cabins connected");
+            State handset=foot;handset.vehicle=armor.vehicle;handset.cabin=2;handset.exposed=true;
+            State crew=armor;crew.exposed=false;
+            require(vehiclePath(handset,crew).intercom&&vehiclePath(crew,handset).intercom,"Infantry handset must join intercom in both directions");
+            require(!vehiclePath(handset,foot).blocked&&!vehiclePath(handset,foot).intercom,"Handset physical speech must remain proximity outside");
+            State otherCrew=crew;otherCrew.vehicle="different";
+            require(vehiclePath(handset,otherCrew).blocked,"Handset leaked into other armor");
+            handset=foot;require(vehiclePath(handset,crew).blocked,"Hangup retained intercom membership");
             mate=car;require(vehiclePath(car,mate).shared&&!vehiclePath(car,mate).intercom,"Car cabin is not clear");
             foot.x=1;require(vehiclePath(car,foot).loss==0,"Near-seat speech muffled");
             foot.x=2.25f;require(std::abs(vehiclePath(car,foot).loss-.5f)<.001f,"Doorway fade not gradual");
@@ -54,41 +178,78 @@ int main(int argc,char** argv){
             car.cabin=0;require(vehiclePath(car,foot).loss==0,"Open buggy muffled");
             std::istringstream input("0 0 0 20 1 1 1 1 1:2 2 0");auto parsed=readState(input,false);
             require(parsed.vehicle=="1:2"&&parsed.cabin==2&&!parsed.exposed,"Vehicle state bridge parsing failed");
+            State driver=crew,passenger=crew;passenger.intercomGroup=1;
+            require(!vehiclePath(driver,passenger).intercom,"Crew leaked into passenger headset");
+            require(vehiclePath(passenger,passenger).intercom,"Passenger network silent");
+            driver.intercomAll=true;require(vehiclePath(driver,passenger).intercom,"All-call did not bridge networks");
+            require(!vehiclePath(passenger,driver).intercom,"All-call changed receive membership");
+            passenger.intercomConnected=false;require(!vehiclePath(driver,passenger).intercom,"Disconnected headset received all-call");
+            passenger.intercomConnected=true;driver.intercomConnected=false;require(!vehiclePath(driver,crew).intercom,"Disconnected headset transmitted");
+            State phone=crew;phone.intercomPhone=true;
+            require(vehiclePath(phone,crew).intercom,"Phone lost crew link");
+            require(vehiclePath(phone,passenger).blocked,"Phone entered passenger proximity path");
+            State monitor=passenger;monitor.intercomGroup=2;require(vehiclePath(crew,monitor).intercom,"Zeus vehicle monitor missed crew");
+            require(vehiclePath(passenger,monitor).intercom,"Zeus vehicle monitor missed passengers");
+            std::istringstream extended("0 0 0 20 1 1 1 1 1:2 2 0 1 0 0 0.4 0");auto ic=readState(extended,false);
+            require(ic.intercomGroup==1&&!ic.intercomConnected&&std::abs(ic.intercomGain-.4f)<.001f,"Intercom bridge fields failed");
+            std::istringstream invalid("0 0 0 20 1 1 1 1 1:2 2 0 3 1 0 1 0");bool rejected=false;try{readState(invalid,false);}catch(...){rejected=true;}
+            require(rejected,"Invalid intercom group accepted");
+            Frame queued;queued.vehicle=vehicleToken(crew);queued.emitter=0;
+            require(!receiveIntercom(passenger,queued),"Queued crew packet crossed networks");queued.emitter=2;
+            require(receiveIntercom(passenger,queued),"All-call queue rejected");passenger.intercomConnected=false;
+            require(!receiveIntercom(passenger,queued),"Queued audio survived disconnect");
             IntercomFilter filter;Frame f;std::array<float,samples*2> out{};
             for(int i=0;i<samples;i++)f.pcm[i]=int16_t(6000*std::sin(i*.2));filter.mix(f,out);
             float energy=0;for(int i=0;i<samples;i++){require(std::isfinite(out[i*2])&&out[i*2]==out[i*2+1],"Intercom stereo/filter invalid");energy+=std::abs(out[i*2]);}
             require(energy>1000,"Intercom silent");
+            out.fill(0);filter.mix(f,out,0);require(std::all_of(out.begin(),out.end(),[](float v){return v==0;}),"Intercom gain zero not silent");
+            std::cout<<"PASS: intercom crew/passenger groups, all-call, disconnect, phone, Zeus, bridge validation and gain.\n";
         }
         {
             Jammer j;j.warmup=1;j.range=5000;
-            require(jammerLoss(j,-6000,0,6000,0,1110)==1,"Omni failed to block crossing path");
-            require(jammerLoss(j,0,5001,100,5001,1110)==0,"Omni exceeded selected radius");
-            require(jammerLoss(j,0,5000,0,5000,1110)==1,"Omni core boundary faded early");
-            j.low=300;j.high=999;require(jammerLoss(j,0,0,100,0,1110)==0,"LR preset jammed short band");
-            require(jammerLoss(j,0,0,100,0,999)==1,"LR upper endpoint escaped jamming");
-            j.high=5120;j.range=10000;
-            require(std::abs(jammerLoss(j,7500,0,8000,0,1110)-.5f)<.001f,"Omni outer falloff wrong");
-            j.range=500;j.warmup=.5f;
-            require(jammerLoss(j,251,0,300,0,1110)==0,"Warmup field expanded too far");
-            require(jammerLoss(j,100,0,200,0,1110)==.5f,"Warmup strength failed");
-            j.warmup=1;j.range=20000;j.directional=true;
-            require(jammerLoss(j,0,100,0,9000,1110)==1,"Directional core failed");
-            require(jammerLoss(j,0,-100,0,-50,1110)==0,"Directional cone leaked behind jammer");
-            require(jammerLoss(j,1200,100,1200,19000,1110)==0,"Directional cone exceeded width");
-            require(jammerLoss(j,-2000,5000,2000,5000,1110)==0,"Perpendicular crossing was blocked");
-            require(std::abs(jammerLoss(j,0,15000,0,17000,1110)-.5f)<.001f,"Directional outer falloff wrong");
-            for(float angle:{75.f,90.f,105.f}){
-                float dx=2000*std::sin(angle*3.14159265359f/180),dy=2000*std::cos(angle*3.14159265359f/180);
-                require(jammerLoss(j,-dx,5000-dy,dx,5000+dy,1110)<.0001f,"Perpendicular tolerance failed");
-            }
-            j.bearing=90;require(jammerLoss(j,100,0,9000,0,1110)==1,"Rotated directional cone failed");
-            j.warmup=0;require(jammerLoss(j,100,0,9000,0,1110)==0,"Stopped jammer stayed active");
-            for(const auto* invalid:{"jammer 1 0 0 499 0 300 5120 0 1","jammer 1 0 0 10001 0 300 5120 0 1","jammer 1 0 0 20001 0 300 5120 1 1","jammer 1 0 0 5000 0 5120 300 0 1","jammer 1 0 0 5000 0 300 5120 0 2"}){
-                bool refused=false;try{command(invalid);}catch(...){refused=true;}require(refused,"Malformed jammer bridge accepted");
+            require(jammerPressure(j,6000,0,0,1110,false)==0,"Receiver outside area was jammed");
+            require(jammerPressure(j,0,0,0,1110,false)==1,"Arcade core missing");
+            require(std::abs(jammerPressure(j,3750,0,0,1110,false)-.5f)<.001f,"Arcade edge missing");
+            require(jammerPressure(j,0,0,6000,1110,true)==0,"Realism ignored height");
+            require(jammerPressure(j,0,0,0,1110,true,5000)==0,"Shielding ignored");
+            require(jammedQuality(1,.8f,true)>jammedQuality(.3f,.8f,true),"Strong signal has no headroom");
+            require(jammedQuality(.7f,0,true)==.7f,"Unjammed audio changed");
+            j.low=300;j.high=999;require(jammerPressure(j,0,0,0,1110,false)==0,"Band isolation failed");
+            require(jammerPressure(j,0,0,0,999,false)==1,"Band endpoint failed");
+            j.high=5120;j.directional=true;
+            require(jammerPressure(j,0,1000,0,1110,false)==1,"Directional forward failed");
+            require(jammerPressure(j,0,-1000,0,1110,false)==0,"Directional rear leaked");
+            require(jammerPressure(j,1200,1000,0,1110,false)==0,"Directional width leaked");
+            j.bearing=90;require(jammerPressure(j,1000,0,0,1110,false)==1,"Rotated direction failed");
+            j.warmup=.5f;require(jammerPressure(j,1000,0,0,1110,false)==.5f,"Warmup failed");
+            j.warmup=0;require(jammerPressure(j,1000,0,0,1110,false)==0,"Stopped jammer active");
+            JammingEnvelope slow,fast;slow.sample(0,1000);fast.sample(0,1000);
+            float smooth=slow.sample(1,1350);for(uint64_t t=1050;t<=1350;t+=50)fast.sample(1,t);
+            require(smooth>0&&smooth<1&&std::abs(smooth-fast.value)<.001f,"Smoothing depends on packet rate");
+            JammingPath spectrum;spectrum.low=100;spectrum.high=1000;
+            require(spectrum.at(300)==100&&std::abs(spectrum.at(5120)-1000)<.01f,"Jamming spectrum wrong");
+            for(const auto* invalid:{"jammer 1 0 0 0 499 0 300 5120 0 1","jammer 1 0 0 0 10001 0 300 5120 0 1","jammer 1 0 0 0 5000 0 5120 300 0 1","jamming_policy 2 1","jamming_policy 0 -1","jamming_policy 1 3"}){
+                bool refused=false;try{command(invalid);}catch(...){refused=true;}require(refused,"Malformed jamming bridge accepted");
             }
             for(const auto* invalid:{"999 -1 1110 -1 0.7 1 5000 5120","1000 -1 999 -1 0.7 1 5000 5120"}){
                 bool refused=false;try{std::istringstream input(invalid);readRadio(input,false);}catch(...){refused=true;}require(refused,"Short-range lower limit bypassed");
             }
+        }
+        // Zeus receive routes never mutate the character/transmit state.
+        {
+            State body;body.active=true;body.x=1000;State talker;talker.x=5;
+            ZeusListening z;z.mode=1;z.updated=now();z.camera.x=0;
+            auto route=chooseListening(talker,20,body,z,now());
+            require(route.audible&&route.index==1&&body.x==1000,"Camera listener moved body or missed local speech");
+            talker.x=1005;require(!chooseListening(talker,20,body,z,now()).audible,"Camera-only heard body proximity");
+            z.mode=2;z.hasSecondary=true;z.secondary=body;
+            require(chooseListening(talker,20,body,z,now()).index==2,"Dual listener missed body speech");
+            z.secondary.x=0;talker.x=5;require(chooseListening(talker,20,body,z,now()).index==1,"Overlap did not select one route");
+            z.mode=3;z.secondary.vehicle="tank";z.secondary.cabin=2;talker.vehicle="tank";talker.cabin=2;
+            route=chooseListening(talker,20,body,z,now());require(route.audible&&route.cabin.intercom&&route.index==2,"Selected vehicle intercom missing");
+            z.updated=now()-1100;talker.vehicle="-";talker.cabin=0;talker.x=1005;
+            require(chooseListening(talker,20,body,z,now()).index==0,"Expired observer did not restore body");
+            z.mode=0;talker.x=5;require(!chooseListening(talker,20,body,z,now()).audible,"Disabled observer still heard camera");
         }
         ClipBuffer clip;
         // Simulate coalesced capture/UDP batches: every frame must keep its own sample slot.
@@ -128,6 +289,16 @@ int main(int argc,char** argv){
             require(acousticGain(90,90,barrier)==0&&acousticGain(91,90,barrier)==0,"Maximum voice range was bypassed");
         }
         require(acousticGain(20,90,3)>.05f,"Nearby shouting was lost behind multiple surfaces");
+        {
+            State body;body.active=true;body.range=90;State emitter=body;ZeusListening dual;dual.mode=2;dual.updated=now();dual.hasSecondary=true;dual.camera=body;dual.camera.x=5;dual.secondary=body;dual.secondary.x=20;
+            RouteHint hint;hint.updated=now();hint.strength={3,0};hint.volume={.5f,1};hint.preferred=1;
+            require(chooseListening(emitter,90,body,dual,now(),&hint).index==2,"Zeus ignored clearer farther path");
+            hint.updated=now()-2100;require(chooseListening(emitter,90,body,dual,now(),&hint).index==1,"Expired route hint remained active");
+            dual.secondary.x=100;hint.updated=now();require(chooseListening(emitter,90,body,dual,now(),&hint).index==1,"Route hint bypassed authoritative range");
+            dual.secondary.x=20;dual.secondary.cabin=2;dual.secondary.exposed=false;dual.secondary.vehicle="sealed";
+            require(chooseListening(emitter,90,body,dual,now(),&hint).index==1,"Route hint bypassed sealed vehicle policy");
+            std::cout<<"PASS: obstruction-aware Zeus paths.\n";
+        }
         auto radioEnergy=[](float frequency){
             RadioFilter filter;double energy=0;
             for(int i=0;i<sampleRate;i++){
@@ -148,6 +319,19 @@ int main(int argc,char** argv){
         RadioFilter silentRadio;Frame silentFrame;silentFrame.pcm.fill(0);std::array<float,samples*2> silentMix{};
         silentRadio.mix(silentFrame,1,silentMix);
         require(std::all_of(silentMix.begin(),silentMix.end(),[](float v){return v==0;}),"Radio filter adds noise to silence");
+        {
+            RadioFilter hiss;std::array<float,samples*2> output{};
+            hiss.mix(silentFrame,1,output,true,1,1);
+            double energy=0;for(int i=0;i<samples;i++){energy+=output[i*2]*output[i*2];require(output[i*2+1]==0,"Radio hiss ignored ear routing");}
+            require(energy>0,"Enabled radio background hiss was silent");
+            output.fill(0);hiss.mix(silentFrame,0,output,true,0,1);
+            require(std::all_of(output.begin(),output.end(),[](float v){return v==0;}),"Radio hiss ignored volume mute");
+            for(int n=0;n<10;n++){output.fill(0);hiss.mix(silentFrame,1,output,true,0,0);}
+            require(std::all_of(output.begin(),output.end(),[](float v){return v==0;}),"Disabling hiss did not restore silence");
+            Client offline;require(offline.radioStatus()=="DISCONNECTED","Offline radio reports ready");
+            bool rejected=false;try{offline.setRadioHiss(2);}catch(...){rejected=true;}require(rejected,"Invalid hiss gain accepted");
+            require(!audio_host::separateProcess(GetCurrentProcessId()),"Capture allowed its own playback process");
+        }
         for(bool remoteCue:{false,true})for(bool startCue:{false,true}){
             RadioCues cues;cues.push(startCue,remoteCue);double energy=0;
             require(cues.pending.front().data==(remoteCue?(startCue?radio_cues::receiverStart.data():radio_cues::receiverEnd.data()):(startCue?radio_cues::senderStart.data():radio_cues::senderEnd.data())),"Incorrect sender/receiver cue selection");
@@ -215,6 +399,20 @@ int main(int argc,char** argv){
             require(refused,"Out-of-band radio tuning accepted");
         }
         RadioState radioA,radioB;radioA.active=radioB.active=true;
+        {
+            RadioState sr,lr;sr.active=lr.active=true;sr.updated=lr.updated=100;
+            RadioScanner scanner;scanner.configure({{1200,-1,0},{400,1234,1}},100);
+            require(scanner.receive(1200,-1,sr,lr,101),"Scanner failed first primary");
+            require(!scanner.receive(400,1234,sr,lr,102),"Scanner mixed two frequencies");
+            scanner.active(103);
+            require(!scanner.receive(1200,-1,sr,lr,104),"Active receiver did not preempt scanner");
+            require(scanner.receive(400,1234,sr,lr,804),"Scanner did not resume after quiet interval");
+            require(!scanner.contains(400,-1,sr,lr,805),"Scanner bypassed encryption");
+            require(!scanner.contains(1201,-1,sr,lr,805),"Scanner received unmonitored additional frequency");
+            lr.active=false;require(!scanner.contains(400,1234,sr,lr,805),"Scanner used an unequipped LR");
+            require(!scanner.contains(1200,-1,sr,lr,1700),"Expired scanner remained active");
+            scanner.configure({},806);require(!scanner.contains(1200,-1,sr,lr,807),"Disabled scanner remained active");
+        }
         require(radioMatch(radioA,radioB,1)&&radioMatch(radioA,radioB,2),"Primary/additional matching failed");
         radioB.primary=5000;radioB.additional=5001;
         require(!radioMatch(radioA,radioB,1),"Unrelated channel received radio audio");
@@ -276,6 +474,74 @@ int main(int argc,char** argv){
         Header hello;hello.id=10;hello.sequence=1;send(a,endpoint,first.seal(hello,Frame{}));hello.id=20;send(b,endpoint,second.seal(hello,Frame{}));
         auto waitPacket=[&](SOCKET socket,Key& k,uint32_t type,int timeout){auto end=now()+timeout;while(now()<end){Bytes bytes;sockaddr_in from{};Header got;Frame body;if(receive(socket,bytes,from)&&k.open(bytes,got,body)&&got.type==type)return true;std::this_thread::sleep_for(std::chrono::milliseconds(2));}return false;};
         require(waitPacket(a,first,2,1000)&&waitPacket(b,second,2,1000),"Authenticated registration failed");
+        one.active=two.active=false;relay.update(10,one);relay.update(20,two);
+        // All four active receivers coexist; scanner is one extra receive-only stream.
+        {
+            Key sourceKey(unhex(relay.grant(300))),listenerKey(unhex(relay.grant(301)));
+            SOCKET sourceSocket=socketAt(0),listenerSocket=socketAt(0);
+            Header hi;hi.sequence=1;hi.id=300;send(sourceSocket,endpoint,sourceKey.seal(hi,Frame{}));hi.id=301;send(listenerSocket,endpoint,listenerKey.seal(hi,Frame{}));
+            require(waitPacket(sourceSocket,sourceKey,2,500)&&waitPacket(listenerSocket,listenerKey,2,500),"Scanner handshake failed");
+            State sourceState;sourceState.active=true;State listenerState=sourceState;listenerState.x=10;
+            RadioState sr,lr;sr.active=lr.active=true;sr.primary=1200;sr.additional=1201;lr.primary=400;lr.additional=401;
+            auto refresh=[&]{sourceState.updated=listenerState.updated=sr.updated=lr.updated=now();relay.update(300,sourceState);relay.update(301,listenerState);relay.updateRadio(300,sr);relay.updateRadio(300,lr,1);relay.updateRadio(301,sr);relay.updateRadio(301,lr,1);relay.scan(301,{{1300,-1,0},{1400,-1,0}});};
+            refresh();Header tx;tx.id=300;tx.sequence=1;Frame speech;speech.pcm.fill(3000);
+            for(auto type:{4u,5u,7u,8u}){tx.type=type;++tx.sequence;send(sourceSocket,endpoint,sourceKey.seal(tx,speech));}
+            std::set<int> slots;auto end=now()+500;
+            while(now()<end&&slots.size()<4){Bytes bytes;sockaddr_in from{};Header got;Frame receivedSlot;if(receive(listenerSocket,bytes,from)&&listenerKey.open(bytes,got,receivedSlot)&&got.type==4)slots.insert(receivedSlot.radioIndex*2+receivedSlot.slot);std::this_thread::sleep_for(std::chrono::milliseconds(2));}
+            require(slots==std::set<int>({1,2,3,4}),"Active SR PRI/ADD and LR PRI/ADD did not coexist");
+            RadioState scanTx=sr;scanTx.primary=1300;scanTx.updated=now();relay.updateRadio(300,scanTx);
+            tx.type=4;++tx.sequence;send(sourceSocket,endpoint,sourceKey.seal(tx,speech));
+            require(!waitPacket(listenerSocket,listenerKey,4,100),"Scanner ignored active-frequency priority");
+            std::this_thread::sleep_for(std::chrono::milliseconds(650));refresh();scanTx.updated=now();relay.updateRadio(300,scanTx);
+            ++tx.sequence;send(sourceSocket,endpoint,sourceKey.seal(tx,speech));
+            require(waitPacket(listenerSocket,listenerKey,4,300),"Scanner failed to resume monitored primary");
+            scanTx.primary=1400;scanTx.updated=now();relay.updateRadio(300,scanTx);++tx.sequence;send(sourceSocket,endpoint,sourceKey.seal(tx,speech));
+            require(!waitPacket(listenerSocket,listenerKey,4,100),"Scanner played a second monitored frequency during hold");
+            refresh();++tx.sequence;send(sourceSocket,endpoint,sourceKey.seal(tx,speech));
+            require(waitPacket(listenerSocket,listenerKey,4,300),"Active PRI did not interrupt scanner");
+            relay.revoke(300);relay.revoke(301);closesocket(sourceSocket);closesocket(listenerSocket);
+            std::cout<<"PASS: four active SR/LR slots, single scanned primary, preemption and quiet-period resumption over authenticated UDP.\n";
+        }
+        // Authenticated observer routing, separate body position and receiver-specific radio copies.
+        {
+            Key talkKey(unhex(relay.grant(140))),watchKey(unhex(relay.grant(141))),targetKey(unhex(relay.grant(142)));
+            SOCKET talk=socketAt(0),watch=socketAt(0),target=socketAt(0);
+            Header hi;hi.sequence=1;hi.id=140;send(talk,endpoint,talkKey.seal(hi,Frame{}));hi.id=141;send(watch,endpoint,watchKey.seal(hi,Frame{}));hi.id=142;send(target,endpoint,targetKey.seal(hi,Frame{}));
+            require(waitPacket(talk,talkKey,2,500)&&waitPacket(watch,watchKey,2,500)&&waitPacket(target,targetKey,2,500),"Zeus handshake failed");
+            State speaker;speaker.active=true;speaker.range=20;State body=speaker;body.x=1000;State watched=speaker;watched.x=10;
+            ZeusListening z;z.mode=1;z.camera.x=3;
+            RadioState tx;tx.active=true;tx.primary=1000;tx.volume=1;RadioState rx=tx;
+            auto sync=[&]{speaker.updated=body.updated=watched.updated=tx.updated=rx.updated=z.updated=now();relay.update(140,speaker);relay.update(141,body);relay.update(142,watched);relay.updateRadio(140,tx);relay.updateRadio(142,rx);relay.zeus(141,z);};
+            Header packet;packet.id=140;packet.sequence=1;Frame pcm;pcm.pcm.fill(2000);
+            auto transmit=[&](uint32_t type){sync();packet.type=type;packet.sequence++;pcm.audioSequence=packet.sequence;send(talk,endpoint,talkKey.seal(packet,pcm));};
+            transmit(1);require(waitPacket(watch,watchKey,1,500),"Camera did not hear nearby voice while body distant");
+            z.camera.x=2000;transmit(1);require(!waitPacket(watch,watchKey,1,60),"Camera-only heard outside camera range");
+            z.mode=2;z.secondary=speaker;z.hasSecondary=true;transmit(1);require(waitPacket(watch,watchKey,1,500),"Second listening point failed");
+            z.mode=2;z.camera.x=5;z.secondary.x=12;sync();waitPacket(watch,watchKey,99,20);
+            Header hintPacket;hintPacket.id=141;hintPacket.type=13;hintPacket.sequence=2;Frame hintData;hintData.emitter=140;hintData.x=3;hintData.y=.5f;hintData.z=0;hintData.range=1;hintData.slot=1;
+            send(watch,endpoint,watchKey.seal(hintPacket,hintData));std::this_thread::sleep_for(std::chrono::milliseconds(15));transmit(1);
+            bool clearer=false;auto hintDeadline=now()+500;while(now()<hintDeadline){Bytes bytes;sockaddr_in from{};Header got;Frame observed;if(receive(watch,bytes,from)&&watchKey.open(bytes,got,observed)&&got.type==1){clearer=observed.slot==2;break;}std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+            require(clearer,"Authenticated obstruction feedback did not select clearer listener");
+            z.mode=3;z.monitorPeer=142;transmit(4);require(waitPacket(watch,watchKey,12,500),"Selected receiver radio monitoring failed");
+            // Own and selected reception of the same radio frame must not double-play.
+            tx.updated=now();relay.updateRadio(141,tx);transmit(4);
+            int copies=0;auto until=now()+80;while(now()<until){Bytes bytes;sockaddr_in from{};Header got;Frame observed;if(receive(watch,bytes,from)&&watchKey.open(bytes,got,observed)&&(got.type==4||got.type==12))copies++;std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+            require(copies==1,"Own and monitored radio duplicated a frame");
+            RadioState off;off.updated=now();relay.updateRadio(141,off);
+            State vehicle=watched;vehicle.vehicle="zeus-vehicle";vehicle.cabin=2;vehicle.exposed=false;vehicle.updated=now();rx.updated=now();relay.vehicleRadio(1000142,vehicle,rx);
+            z.monitorPeer=0;z.monitorVehicle="zeus-vehicle";transmit(4);require(waitPacket(watch,watchKey,12,500),"Selected vehicle radio monitoring failed");
+            relay.revoke(1000142);z.monitorPeer=142;z.monitorVehicle="-";
+            rx.primaryCode=42;transmit(4);require(!waitPacket(watch,watchKey,12,60),"Monitoring bypassed selected receiver code");
+            rx.primaryCode=-1;rx.volume=0;transmit(4);require(!waitPacket(watch,watchKey,12,60),"Muted selected receiver leaked monitoring audio");
+            rx.volume=1;z.mode=1;transmit(4);require(!waitPacket(watch,watchKey,12,60),"Camera-only mode received selected radio");
+            z.mode=3;z.monitorPeer=142;sync();z.updated=now()-1100;relay.zeus(141,z);packet.type=4;packet.sequence++;pcm.audioSequence=packet.sequence;send(talk,endpoint,talkKey.seal(packet,pcm));require(!waitPacket(watch,watchKey,12,60),"Expired observer retained radio monitoring");
+            // An observer speaking must still originate at their body, not their camera.
+            z.mode=1;z.camera.x=3;sync();Header own;own.id=141;own.type=1;own.sequence=3;send(watch,endpoint,watchKey.seal(own,pcm));
+            require(!waitPacket(talk,talkKey,1,60),"Observer transmission moved to camera");
+            relay.revoke(140);relay.revoke(141);relay.revoke(142);closesocket(talk);closesocket(watch);closesocket(target);
+            std::cout<<"PASS: Zeus authenticated camera/secondary routing, body transmission, selected radio code/mute checks and stale access cleanup.\n";
+        }
+        one.active=two.active=true;one.updated=two.updated=now();relay.update(10,one);relay.update(20,two);
         Header voice;voice.id=10;voice.type=1;voice.sequence=2;Frame speech;speech.pcm.fill(2000);
         auto voicePacket=first.seal(voice,speech);send(a,endpoint,voicePacket);
         require(waitPacket(b,second,1,1000),"In-range voice relay failed");
@@ -293,7 +559,7 @@ int main(int argc,char** argv){
         two.active=true;two.updated=now();relay.update(20,two);relay.revoke(10);voice.sequence=7;send(a,endpoint,first.seal(voice,speech));
         require(!waitPacket(b,second,1,80),"Revoked sender received access");
         Client nativeClient;auto clientSecret=relay.grant(30);
-        nativeClient.start("127.0.0.1",port,30,clientSecret,false);
+        nativeClient.start("localhost",port,30,clientSecret,false);
         State listenerState;listenerState.active=true;listenerState.x=6;listenerState.updated=now();
         nativeClient.update(listenerState);relay.update(30,listenerState);
         auto deadline=now()+1000;while(!nativeClient.connected()&&now()<deadline)std::this_thread::sleep_for(std::chrono::milliseconds(2));
@@ -302,7 +568,7 @@ int main(int argc,char** argv){
         voice.id=20;voice.sequence=2;send(b,endpoint,second.seal(voice,speech));
         deadline=now()+500;while(!nativeClient.rx()&&now()<deadline)std::this_thread::sleep_for(std::chrono::milliseconds(2));
         require(nativeClient.rx()==1,"Native client receive failed");
-        require(nativeClient.sourceList().find("[\"20\",5,0,0,false,\"20\"]")!=std::string::npos,"Authenticated source was not exposed for geometry checks");
+        require(nativeClient.sourceList().find("[\"20\",5,0,0,false,\"20\",0]")!=std::string::npos,"Authenticated source was not exposed for geometry checks");
         require(nativeClient.obstruction(20)<0,"Unchecked source could play without geometry");
         nativeClient.occlusion(20,1);require(nativeClient.obstruction(20)==1,"Geometry result did not reach native playback");
         nativeClient.occlusion(20,.35f,1,.55f);
@@ -332,12 +598,22 @@ int main(int argc,char** argv){
         auto sendRadio=[&](uint32_t type){refreshRadio();radioVoice.type=type;radioVoice.sequence++;send(radioSocketA,endpoint,radioSender.seal(radioVoice,speech));};
         sendRadio(4);require(!waitPacket(radioSocketB,radioReceiver,4,60),"Primary audio reached an additional-only channel match");
         sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Additional channel failed at four kilometres");
-        Jammer liveJam;liveJam.x=2000;liveJam.range=500;liveJam.warmup=1;liveJam.updated=now();relay.jammer(1,liveJam);
+        relay.jammingPolicy(0,1);Jammer liveJam;liveJam.x=4000;liveJam.range=500;liveJam.warmup=1;liveJam.updated=now();relay.jammer(1,liveJam);
         sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,80),"Live jammer failed to block authenticated radio");
         liveJam.high=999;liveJam.updated=now();relay.jammer(1,liveJam);
         sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Band selection blocked unrelated channel");
         liveJam.high=5120;liveJam.warmup=0;relay.jammer(1,liveJam);
         sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Stopping jammer did not restore radio");
+        relay.jammingPolicy(1,1);liveJam.warmup=1;liveJam.updated=now();relay.jammer(1,liveJam);
+        require(relay.requestedJammingPaths().find("\"61\"")!=std::string::npos,"Receiver shielding was not requested");
+        JammingPath shield;shield.from={liveJam.x,liveJam.y,liveJam.z};shield.to={radioPositionB.x,radioPositionB.y,radioPositionB.z};shield.low=shield.high=1000;shield.updated=now();
+        relay.jammingPath(1,61,shield);
+        sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Terrain shielding failed to protect receiver");
+        require(relay.requestedJammingPaths().find("\"61\"")==std::string::npos,"Fresh shielding cache repeated probes");
+        relay.jammingPolicy(0,1);require(relay.requestedJammingPaths()=="[]","Arcade requested terrain probes");
+        relay.jammingPolicy(1,1);sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,80),"Unshielded realism receiver escaped jammer");
+        relay.jammingPolicy(1,0);sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Zero strength did not bypass jamming");
+        relay.jammingPolicy(0,1);liveJam.warmup=0;relay.jammer(1,liveJam);
         rxRadio.primaryCode=42;sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,60),"Code protection was bypassed");
         txRadio.additionalCode=42;sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Matching protected channel failed");
         radioPositionA.radioTransmit=false;sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,60),"Medic call window allowed radio transmission");
@@ -346,6 +622,16 @@ int main(int argc,char** argv){
         require(relay.requestedPaths().find("\"60\",\"61\"")!=std::string::npos,"Terrain path was not requested");
         relay.path(60,61,2000);sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,60),"Blocked radio path leaked audio");
         relay.model(1,5000,"clear");relay.path(60,61,0);sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Clear terrain path failed");
+        // One measured geometry supports immediate retuning without stale frequency-specific loss.
+        const int savedTx=txRadio.additional,savedRx=rxRadio.primary;
+        relay.model(1,5000,"spectrum");relay.path(60,61,0,2000);
+        txRadio.additional=rxRadio.primary=300;sendRadio(5);
+        require(waitPacket(radioSocketB,radioReceiver,4,500),"Low-frequency profile did not pass");
+        txRadio.additional=rxRadio.primary=5120;sendRadio(5);
+        require(!waitPacket(radioSocketB,radioReceiver,4,80),"Retuning reused low-frequency penalty");
+        relay.model(0,5000);sendRadio(5);
+        require(waitPacket(radioSocketB,radioReceiver,4,500),"Arcade did not bypass frequency penalty");
+        txRadio.additional=savedTx;rxRadio.primary=savedRx;
         relay.model(0,5000);sendRadio(5);require(waitPacket(radioSocketB,radioReceiver,4,500),"Arcade mode failed to bypass environmental path checks");
         radioPositionB.x=5000;sendRadio(5);require(!waitPacket(radioSocketB,radioReceiver,4,60),"Five-kilometre radio boundary failed");
         txRadio.nominalRange=20000;radioPositionB.x=15000;sendRadio(5);
@@ -438,7 +724,7 @@ int main(int argc,char** argv){
             auto readyDeadline=now()+1000;while(!nativeClient.connected()&&now()<readyDeadline)std::this_thread::sleep_for(std::chrono::milliseconds(2));
             require(nativeClient.connected(),"Speaker monitor handshake failed");
             sendDual(7);auto soundDeadline=now()+500;while(!nativeClient.rx()&&now()<soundDeadline)std::this_thread::sleep_for(std::chrono::milliseconds(2));
-            require(nativeClient.rx()>0&&nativeClient.sourceList().find(",false,\"71\"]")!=std::string::npos,"Speaker source did not reach client geometry path at the receiver position");
+            require(nativeClient.rx()>0&&nativeClient.sourceList().find(",false,\"71\",0]")!=std::string::npos,"Speaker source did not reach client geometry path at the receiver position");
             nativeClient.stop();relay.revoke(73);
             // Drain the nearby listener's packet from that additional monitor probe.
             waitPacket(nearSock,nearKey,9,100);
@@ -545,6 +831,15 @@ int main(int argc,char** argv){
             auto sync=[&](){driver.updated=passenger.updated=now();relay.update(81,driver);relay.update(82,passenger);};sync();
             cabinHeader.id=81;cabinHeader.sequence=2;cabinHeader.type=1;send(sa,endpoint,ka.seal(cabinHeader,speech));
             require(waitPacket(sb,kb,10,500),"Intercom did not bypass proximity range");
+            passenger.intercomGroup=1;sync();cabinHeader.sequence++;send(sa,endpoint,ka.seal(cabinHeader,speech));
+            require(!waitPacket(sb,kb,10,100),"Crew traffic leaked into passenger network over UDP");
+            driver.intercomAll=true;sync();cabinHeader.sequence++;send(sa,endpoint,ka.seal(cabinHeader,speech));
+            require(waitPacket(sb,kb,10,500),"All-call failed over UDP");
+            require(!waitPacket(sb,kb,10,80),"All-call duplicated delivery");
+            passenger.intercomConnected=false;sync();cabinHeader.sequence++;send(sa,endpoint,ka.seal(cabinHeader,speech));
+            require(!waitPacket(sb,kb,10,100),"Disconnected headset received UDP intercom");
+            passenger.intercomConnected=true;passenger.intercomGroup=0;driver.intercomAll=false;
+
             passenger.vehicle="-";passenger.cabin=0;passenger.x=2;sync();cabinHeader.sequence++;send(sa,endpoint,ka.seal(cabinHeader,speech));
             require(!waitPacket(sb,kb,1,80),"Enclosed armor leaked outside");
             driver.exposed=true;sync();cabinHeader.sequence++;send(sa,endpoint,ka.seal(cabinHeader,speech));
@@ -629,17 +924,17 @@ int main(int argc,char** argv){
             auto requests=relay.requestedPaths();require(requests.find("10000001")!=std::string::npos&&requests.find("10000003")!=std::string::npos,"Out-of-direct-range links were not requested");
             pathsTowers();sendTowerA();require(waitPacket(bb,bk,4,500),"Three-tower forward relay failed");
             require(!waitPacket(bb,bk,4,80),"Cyclic tower route duplicated audio");
-            Jammer towerJam;towerJam.x=4750;towerJam.range=500;towerJam.warmup=1;towerJam.updated=now();relay.jammer(8,towerJam);
+            relay.jammingPolicy(1,1);relay.jammingPolicy(0,1);Jammer towerJam;towerJam.x=4000;towerJam.range=500;towerJam.warmup=1;towerJam.updated=now();relay.jammer(8,towerJam);
             syncTowers();sendTowerA();require(!waitPacket(bb,bk,4,80),"Clean relay regenerated fully jammed tower hop");
-            State alternate=t1;alternate.x=4750;alternate.y=1500;alternate.updated=now();relay.tower(10000004,alternate);
-            relay.path(10000001,10000004,0);relay.path(10000004,10000002,0);
+            State alternate=t1;alternate.x=4000;alternate.y=1000;alternate.updated=now();relay.tower(10000004,alternate);
+            relay.path(111,10000004,0);relay.path(10000004,10000002,0);
             syncTowers();sendTowerA();require(waitPacket(bb,bk,4,500),"Unjammed alternate tower route was blocked");
             alternate.active=false;relay.tower(10000004,alternate);
             towerJam.high=999;towerJam.updated=now();relay.jammer(8,towerJam);
             syncTowers();sendTowerA();require(waitPacket(bb,bk,4,500),"Tower route cache ignored jammer frequency band");
-            towerJam.high=5120;towerJam.x=8000;towerJam.updated=now();relay.jammer(8,towerJam);
+            relay.jammingPolicy(1,1);relay.jammingPolicy(0,1);towerJam.high=5120;towerJam.x=8500;towerJam.updated=now();relay.jammer(8,towerJam);
             syncTowers();sendTowerA();require(!waitPacket(bb,bk,4,80),"Tower listener leg bypassed jammer");
-            towerJam.x=2000;towerJam.updated=now();relay.jammer(8,towerJam);
+            relay.jammingPolicy(1,1);relay.jammingPolicy(0,1);towerJam.x=4000;towerJam.updated=now();relay.jammer(8,towerJam);
             syncTowers();sendTowerA();require(!waitPacket(bb,bk,4,80),"First tower uplink bypassed jammer");
             towerJam.warmup=0;relay.jammer(8,towerJam);
             syncTowers();pathsTowers();sendTowerA();require(waitPacket(bb,bk,4,500),"Tower network failed to recover after jammer shutdown");
@@ -703,8 +998,56 @@ int main(int argc,char** argv){
             relay.revoke(121);relay.revoke(122);closesocket(sender);closesocket(receiver);
         }
         closesocket(c);
+        // Physical radio lifecycle and handset arbitration over authenticated UDP.
+        relay.model(0,5000);relay.towerPolicy(false,true,2000);
+        for(int band=0;band<2;band++){
+            constexpr uint32_t stationId=6000001;
+            Key remoteKey(unhex(relay.grant(310))),ownerKey(unhex(relay.grant(311))),handKey(unhex(relay.grant(312)));
+            SOCKET remoteSocket=socketAt(0),ownerSocket=socketAt(0),handSocket=socketAt(0);
+            Header hi;hi.sequence=1;
+            for(auto pair:{std::pair<uint32_t,SOCKET>{310,remoteSocket},{311,ownerSocket},{312,handSocket}}){hi.id=pair.first;auto& handshakeKey=pair.first==310?remoteKey:(pair.first==311?ownerKey:handKey);send(pair.second,endpoint,handshakeKey.seal(hi,Frame{}));require(waitPacket(pair.second,handshakeKey,2,500),"Field radio handshake failed");}
+            State station;station.active=true;State owner=station,hand=station,remote=station;hand.x=2;remote.x=100;
+            RadioState tuning;tuning.active=true;tuning.primary=band?300:1200;tuning.additional=tuning.primary+1;
+            RadioState remoteTuning=tuning;uint64_t remoteSeq=1,ownerSeq=1,handSeq=1;
+            bool speaker=true;
+            auto refreshField=[&]{station.updated=owner.updated=hand.updated=remote.updated=tuning.updated=remoteTuning.updated=now();relay.update(310,remote);relay.update(311,owner);relay.update(312,hand);relay.updateRadio(310,remoteTuning,band);relay.updateRadio(311,tuning,band);relay.updateRadio(312,tuning,band);relay.fieldRadio(stationId,station,tuning,speaker);relay.fieldBind(311,band?0:stationId,band?stationId:0,0);relay.fieldBind(312,0,0,stationId);relay.scan(stationId,{{tuning.primary+10,-1,band},{tuning.primary+20,-1,band}});};
+            auto packet=[&](SOCKET socket,Key& key,uint32_t id,uint64_t& seq){Header tx;tx.id=id;tx.sequence=++seq;tx.type=band?7:4;Frame pcm;pcm.pcm.fill(3000);pcm.audioSequence=seq;pcm.x=9999;send(socket,endpoint,key.seal(tx,pcm));};
+            auto body=[&](SOCKET socket,Key& key,uint32_t type,int timeout){auto end=now()+timeout;while(now()<end){Bytes bytes;sockaddr_in from{};Header got;Frame frame;if(receive(socket,bytes,from)&&key.open(bytes,got,frame)&&got.type==type)return std::optional<Frame>(frame);std::this_thread::sleep_for(std::chrono::milliseconds(2));}return std::optional<Frame>{};};
+            // Actual game frames contain the authenticated source position; packet deliberately uses 9999 for handset origin tests only.
+            auto remotePacket=[&]{Header tx;tx.id=310;tx.sequence=++remoteSeq;tx.type=band?7:4;Frame pcm;pcm.pcm.fill(3000);pcm.audioSequence=remoteSeq;pcm.x=100;send(remoteSocket,endpoint,remoteKey.seal(tx,pcm));};
+            // A carried radio must be audible to its transmitter through a DIFFERENT placed speaker.
+            remote.x=3;refreshField();relay.fieldRadio(6000002,remote,remoteTuning,false);
+            relay.fieldBind(310,band?0:6000002,band?6000002:0,0);
+            relay.model(1,5000,"placed speaker self-listen");remotePacket();
+            std::this_thread::sleep_for(std::chrono::milliseconds(40));
+            require(relay.requestedPaths().find("\"6000002\",\"6000001\"")!=std::string::npos,"Physical transmitter-to-station propagation not requested");
+            relay.path(6000002,stationId,0);remotePacket();
+            auto ownSpeaker=body(remoteSocket,remoteKey,9,300);
+            require(ownSpeaker&&ownSpeaker->emitter==stationId&&ownSpeaker->channel==tuning.primary,"Separate placed speaker suppressed original talker");
+            relay.fieldBind(310,0,0,0);relay.revoke(6000002);relay.model(0,5000);remote.x=100;
+            body(ownerSocket,ownerKey,99,20);body(handSocket,handKey,99,20);
+            tuning.speaker=true;refreshField();remotePacket();
+            require(body(ownerSocket,ownerKey,9,300).has_value(),"Physical speaker was not audible to owner");
+            auto heard=body(handSocket,handKey,4,300);require(heard&&heard->radioIndex==band&&heard->channel==tuning.primary,"Handset did not receive configured primary");
+            require(!body(handSocket,handKey,9,50),"Handset heard duplicate speaker copy");
+            require(!body(ownerSocket,ownerKey,9,50),"Owner heard duplicate carried and physical speaker copies");
+            remoteTuning.primary=tuning.additional;refreshField();remotePacket();heard=body(handSocket,handKey,4,300);require(heard&&heard->slot==2,"Handset did not receive ADD");
+            owner.active=false;refreshField();remotePacket();require(body(handSocket,handKey,4,300).has_value(),"Radio stopped receiving after carrier death");
+            std::this_thread::sleep_for(std::chrono::milliseconds(720));remoteTuning.primary=tuning.primary+10;refreshField();remotePacket();heard=body(handSocket,handKey,4,300);require(heard&&heard->radioIndex==2,"Physical radio primary scanning failed");
+            remoteTuning.primary=tuning.primary+20;refreshField();remotePacket();require(!body(handSocket,handKey,4,70),"Physical scanner received two monitored nets at once");
+            remoteTuning.primary=tuning.primary;refreshField();remotePacket();heard=body(handSocket,handKey,4,300);require(heard&&heard->radioIndex==band,"Default tuning did not preempt physical scanner");
+            // Shared transmitter uses the station position and server tuning, not submitted client frame position.
+            owner.active=true;tuning.speaker=false;speaker=false;refreshField();packet(handSocket,handKey,312,handSeq);
+            heard=body(remoteSocket,remoteKey,4,300);require(heard&&heard->x==0&&heard->channel==tuning.primary,"Handset transmission used body/spoofed position or tuning");
+            packet(ownerSocket,ownerKey,311,ownerSeq);require(!body(remoteSocket,remoteKey,4,70),"Two people transmitted on one physical set");
+            std::this_thread::sleep_for(std::chrono::milliseconds(260));refreshField();packet(ownerSocket,ownerKey,311,ownerSeq);require(body(remoteSocket,remoteKey,4,300).has_value(),"Owner did not regain transmitter after handset released PTT");
+            hand.x=7;refreshField();packet(handSocket,handKey,312,handSeq);require(!body(remoteSocket,remoteKey,4,70),"Out-of-range handset transmitted");
+            relay.revoke(stationId);packet(handSocket,handKey,312,handSeq);require(!body(remoteSocket,remoteKey,4,70),"Deleted physical radio still transmitted");
+            relay.revoke(310);relay.revoke(311);relay.revoke(312);closesocket(remoteSocket);closesocket(ownerSocket);closesocket(handSocket);
+        }
+        std::cout<<"PASS: SR/LR physical speakers, shared handset PRI/ADD, death persistence, scan preemption, single transmitter, origin enforcement, range and deletion.\n";
         closesocket(a);closesocket(b);relay.stop();
-        std::cout<<"PASS: jammer geometry, warmup, band presets, angle tolerance, authenticated direct blocking and tower uplink/hop/downlink blocking; directed multi-hop tower relay, one-way reach, cycle deduplication, terrain loss, destroyed towers, tower hop limits, full-strength radius, fixed listener fade, occlusion cache refresh, code matching, server toggle, independent modes, clean regeneration and live zero/half/double/quadruple range; unoccupied vehicle speaker reception, ten-metre cap, code matching, shutdown, AI activity, no mounted self-echo; vehicle cabin policy, authenticated intercom routing, turned-out exception, aircraft isolation, intercom DSP; obstruction frequency filtering, reduced ranges, clear-path fidelity, smooth transitions, geometry handoff and cleanup; waveform-preserving batched capture, jittered replay clock, crypto authentication, stereo direction, range, UDP relay, replay rejection, inactive listener, revocation, native client handshake/receive/stop, private diagnostic capture and encrypted playback, fixed source, diagnostic range and stop, live device selection and failure without reconnect. No microphone opened.\n";
+        std::cout<<"PASS: receiver jamming, shielding cache, Realism/Arcade, warmup, band presets, smoothing, authenticated direct blocking and tower uplink/hop/downlink blocking; directed multi-hop tower relay, one-way reach, cycle deduplication, terrain loss, destroyed towers, tower hop limits, full-strength radius, fixed listener fade, occlusion cache refresh, code matching, server toggle, independent modes, clean regeneration and live zero/half/double/quadruple range; unoccupied vehicle speaker reception, ten-metre cap, code matching, shutdown, AI activity, no mounted self-echo; vehicle cabin policy, authenticated intercom routing, turned-out exception, aircraft isolation, intercom DSP; obstruction frequency filtering, reduced ranges, clear-path fidelity, smooth transitions, geometry handoff and cleanup; waveform-preserving batched capture, jittered replay clock, crypto authentication, stereo direction, range, UDP relay, replay rejection, inactive listener, revocation, native client handshake/receive/stop, private diagnostic capture and encrypted playback, fixed source, diagnostic range and stop, live device selection and failure without reconnect. No microphone opened.\n";
         return 0;
     }catch(const std::exception& ex){std::cerr<<"FAIL: "<<ex.what()<<'\n';return 1;}
 }

@@ -2,7 +2,7 @@
 disableSerialization;
 params ["_mode",["_value",[]]];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
-if (isNull _d || {!("bft" in (fieldlink_tablet_access select 3))}) exitWith {};
+if (isNull _d || {!(_d getVariable ["planner",false]) && {!("bft" in (fieldlink_tablet_access select 3))}}) exitWith {};
 if (_mode == "tool") exitWith {
  if (!(_value in ["pan","free","line"])) exitWith {};
  if (!(fieldlink_tablet_role in ["Battlefield Commander","Platoon Leader"])) then {_d setVariable ["drawScope","squad"];};
@@ -19,7 +19,7 @@ if (_mode == "undo") exitWith {
   private _mine = (fieldlink_tablet_drawingsClient select {(_x select 1) == getPlayerUID player}) apply {_x select 0}; _mine sort true;
   if (_mine isNotEqualTo []) then {["drawingUndo",[_mine param [count _mine-1]]] call FIELDLINK_FUNC(tablet,request);};
  };
- [] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0}]] call FIELDLINK_FUNC(tablet,request);};
+ [] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0},fieldlink_tablet_debrief]] call FIELDLINK_FUNC(tablet,request);};
 };
 // Events pass a map control plus normalized screen coordinates.
 _value params ["_m","_x","_y"];
@@ -46,6 +46,6 @@ if (_mode == "up") then {
   _routes pushBack _stroke; _d setVariable ["orderDrawings",_routes];
  } else {
   ["drawingAdd",[_d getVariable ["drawScope","squad"],_stroke,format ["%1:%2:%3",clientOwner,diag_tickTime,random 1e6]]] call FIELDLINK_FUNC(tablet,request);
-  [] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0}]] call FIELDLINK_FUNC(tablet,request);};
+  [] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0},fieldlink_tablet_debrief]] call FIELDLINK_FUNC(tablet,request);};
  };
 };

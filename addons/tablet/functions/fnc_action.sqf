@@ -5,17 +5,28 @@ private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
 if (isNull _d) exitWith {};
 if (_d getVariable ["busy",false]) exitWith {};
 switch (_action) do {
+ case "back": {
+  private _nav = ["back",_d getVariable ["pageHistory",[]],_d getVariable ["page","home"],"",fieldlink_tablet_access select 3] call FIELDLINK_FUNC(tablet,history);
+  _d setVariable ["pageHistory",_nav select 0];
+  if ((_nav select 1) != (_d getVariable ["page","home"])) then {
+   _d setVariable ["backNavigation",true];
+   if ((_nav select 1) == "opboard") then {_d setVariable ["opsReturnDraft",(_d getVariable ["opsEdit",false]) || {(_d getVariable ["opsPreviewDraft",-1]) >= 0}];};
+   ["page",_nav select 1] call FIELDLINK_FUNC(tablet,action);
+  };
+ };
+
  case "page": {if (_value in ["home","settings"]) then {fieldlink_tablet_branch = fieldlink_tablet_access select 1; fieldlink_tablet_roles = [fieldlink_tablet_branch] call fieldlink_fnc_tablet_branchRoles;}; ["page",_value] call fieldlink_fnc_tablet_ui;};
  case "close": {_d closeDisplay 2;};
- case "pref": {fieldlink_tablet_prefs set [_value,!(fieldlink_tablet_prefs select _value)]; if ((_d getVariable ["page",""]) == "bft" && {_value == 5}) then {["refresh"] call fieldlink_fnc_tablet_ui;} else {["prefs"] call fieldlink_fnc_tablet_web;};};
+ case "pref": {fieldlink_tablet_prefs set [_value,!(fieldlink_tablet_prefs select _value)]; if ((_d getVariable ["page",""]) == "bft" && {_value == 5}) then {["toggle",_d] call FIELDLINK_FUNC(tablet,view);};["prefs"] call fieldlink_fnc_tablet_web;};
  case "save": {
   private _profile = [[2,fieldlink_tablet_role,fieldlink_tablet_prefs,fieldlink_tablet_access select 1,fieldlink_tablet_access select 3]] call fieldlink_fnc_tablet_profile;
-  profileNamespace setVariable ["fieldlink_tablet_profile",_profile];
-  profileNamespace setVariable ["fieldlink_tablet_squadProfile_"+fieldlink_tablet_role,[fieldlink_tablet_squadDraft] call fieldlink_fnc_tablet_squadValidate]; saveProfileNamespace;
-  ["status","Role and tablet settings saved."] call fieldlink_fnc_tablet_web;
+  if (_profile isEqualTo []) exitWith {["status","Invalid tablet settings. Existing save preserved."] call FIELDLINK_FUNC(tablet,web);};
+  (call FIELDLINK_FUNC(main,storageNamespace)) setVariable ["fieldlink_tablet_profile",_profile];
+  (call FIELDLINK_FUNC(main,storageNamespace)) setVariable ["fieldlink_tablet_squadProfile_"+fieldlink_tablet_role,[fieldlink_tablet_squadDraft] call fieldlink_fnc_tablet_squadValidate]; if !(call FIELDLINK_FUNC(main,storageFlush)) exitWith {["status","Save failed. Existing file preserved."] call fieldlink_fnc_tablet_web;};
+  ["status","Role and tablet settings saved to the Fieldlink saves folder."] call fieldlink_fnc_tablet_web;
  };
  case "restore": {
-  private _profile = [profileNamespace getVariable ["fieldlink_tablet_profile",[]]] call fieldlink_fnc_tablet_profile;
+  private _profile = [(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_tablet_profile",[]]] call fieldlink_fnc_tablet_profile;
   if (_profile isEqualTo []) exitWith {["status","No valid saved tablet profile found."] call fieldlink_fnc_tablet_web;};
   _d setVariable ["restoreProfile",_profile];
   ["restoreCheck",[_profile select 1,_profile select 3]] call fieldlink_fnc_tablet_request;
@@ -57,18 +68,14 @@ switch (_action) do {
   };
  };
  case "centre": {
-  private _m = _d displayCtrl 17810; if (!isNull _m) then {_m ctrlMapAnimAdd [.15,ctrlMapScale _m,getPosATL player]; ctrlMapAnimCommit _m;};
+  private _m = _d getVariable ["mapControl",controlNull]; if (!isNull _m) then {_m ctrlMapAnimAdd [.15,ctrlMapScale _m,getPosATL player]; ctrlMapAnimCommit _m;};
  };
  case "zoomIn";
  case "zoomOut": {
-  private _m = _d displayCtrl 17810;
+  private _m = _d getVariable ["mapControl",controlNull];
   if (!isNull _m) then {
    private _r = ctrlPosition _m; private _centre = _m ctrlMapScreenToWorld [(_r select 0)+(_r select 2)/2,(_r select 1)+(_r select 3)/2];
    _m ctrlMapAnimAdd [.1,(ctrlMapScale _m)*([1.35,.74] select (_action == "zoomIn")),_centre]; ctrlMapAnimCommit _m;
   };
- };
- case "edit": {["edit"] call fieldlink_fnc_tablet_marker;};
- case "delete": {
-  private _id = _d getVariable ["selected",-1]; if (_id >= 0) then {["delete",[_id]] call fieldlink_fnc_tablet_request;};
  };
 };

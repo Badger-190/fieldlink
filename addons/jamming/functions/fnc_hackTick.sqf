@@ -7,7 +7,7 @@ if (!isServer) exitWith {};
  private _h = _unit getVariable ["fieldlink_jamming_hack",[]];
  if (count _h >= 9) then {
   private _obj = _h select 0;
-  if (!alive _unit || {!alive _obj && {(_obj getVariable ["fieldlink_hacking_kind",""]) != "tower"}} || {!([_unit,_obj,5] call fieldlink_fnc_jamming_near)} || {!isNull objectParent _unit} || {!("fieldlink_signal_detector" in items _unit)} || {!(([_unit,1] call FIELDLINK_FUNC(voice,communication)) select 3)} || {side group _unit != (_h select 6)} || {!([_unit,_obj] call fieldlink_fnc_jamming_hackEligible) || {([_unit,_obj] call fieldlink_fnc_jamming_hackGoal) != (_h select 5)}} || {(_obj getVariable ["fieldlink_hacking_revision",0]) != (_h select 7)}) then {
+  if (!alive _unit || {!alive _obj && {(_obj getVariable ["fieldlink_hacking_kind",""]) != "tower"}} || {!([_unit,_obj,5] call fieldlink_fnc_jamming_near)} || {!isNull objectParent _unit} || {([_unit,"SignalTool"] call FIELDLINK_FUNC(main,deviceItem) == "")} || {!(([_unit,1] call FIELDLINK_FUNC(voice,communication)) select 3)} || {side group _unit != (_h select 6)} || {!([_unit,_obj] call fieldlink_fnc_jamming_hackEligible) || {([_unit,_obj] call fieldlink_fnc_jamming_hackGoal) != (_h select 5)}} || {(_obj getVariable ["fieldlink_hacking_revision",0]) != (_h select 7)}) then {
    [_unit,"cancel","interrupted"] call fieldlink_fnc_jamming_hackFinish;
   } else {
    if (serverTime >= (_h select 2)) then {[_unit,"failure","timeout"] call fieldlink_fnc_jamming_hackFinish;} else {

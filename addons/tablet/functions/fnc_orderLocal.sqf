@@ -9,10 +9,15 @@ if (_mode == "open") exitWith {
  ["orders"] call FIELDLINK_FUNC(tablet,web); ["orderSync",[fieldlink_tablet_orderCursor,true]] call FIELDLINK_FUNC(tablet,request);
 };
 if (_mode == "debrief") exitWith {
- fieldlink_tablet_debrief = !fieldlink_tablet_debrief; fieldlink_tablet_replay = [];
+ fieldlink_tablet_debrief = true; fieldlink_tablet_replay = [];
+ ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0},true]] call FIELDLINK_FUNC(tablet,request);
  ["page","bft"] call FIELDLINK_FUNC(tablet,ui); ["drawingState"] call FIELDLINK_FUNC(tablet,web);
 };
-if (_mode == "live") exitWith {fieldlink_tablet_debrief = false; fieldlink_tablet_replay = []; ["drawingState"] call FIELDLINK_FUNC(tablet,web);};
+if (_mode == "live") exitWith {
+ fieldlink_tablet_debrief = false; fieldlink_tablet_replay = [];
+ ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0},false]] call FIELDLINK_FUNC(tablet,request);
+ ["drawingState"] call FIELDLINK_FUNC(tablet,web);
+};
 if (_mode == "pickCancel") exitWith {_d setVariable ["orderPicking",false]; ["page","orders"] call FIELDLINK_FUNC(tablet,ui);};
 if (_mode == "picked") exitWith {
  if (!(_d getVariable ["orderPicking",false])) exitWith {};

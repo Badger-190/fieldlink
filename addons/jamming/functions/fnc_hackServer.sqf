@@ -8,7 +8,7 @@ private _state = _unit getVariable ["fieldlink_jamming_hack",[]];
 if (_action == "hackCancel") exitWith {
  if (count _state >= 9 && {(_state select 0) isEqualTo _obj}) then {[_unit,"cancel","closed"] call fieldlink_fnc_jamming_hackFinish;};
 };
-if (isNull _obj || {!alive _obj && {(_obj getVariable ["fieldlink_hacking_kind",""]) != "tower"}} || {!([_unit,_obj,5] call fieldlink_fnc_jamming_near)} || {!isNull objectParent _unit} || {!("fieldlink_signal_detector" in items _unit)} || {isObjectHidden _obj}) exitWith {call _deny;};
+if (isNull _obj || {!alive _obj && {(_obj getVariable ["fieldlink_hacking_kind",""]) != "tower"}} || {!([_unit,_obj,5] call fieldlink_fnc_jamming_near)} || {!isNull objectParent _unit} || {([_unit,"SignalTool"] call FIELDLINK_FUNC(main,deviceItem) == "")} || {isObjectHidden _obj}) exitWith {call _deny;};
 private _registered = ((missionNamespace getVariable ["fieldlink_jamming_registry",createHashMap]) getOrDefault [_obj getVariable ["fieldlink_jamming_id",-1],objNull]) isEqualTo _obj;
 if (!_registered && {!(_obj in (missionNamespace getVariable ["fieldlink_hacking_targets",[]]))}) exitWith {call _deny;};
 private _goal = [_unit,_obj] call fieldlink_fnc_jamming_hackGoal;

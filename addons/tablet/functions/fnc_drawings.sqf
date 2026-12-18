@@ -7,9 +7,10 @@ if (!isServer || {!isRemoteExecuted} || {remoteExecutedOwner != owner _unit} || 
 private _reply = {params ["_kind","_data"]; [_kind,_data] remoteExecCall ["fieldlink_fnc_tablet_response",owner _unit];};
 if (_action == "drawingSync") exitWith {
  private _known = _payload param [0,[],[[]]]; if (count _known > 1024) exitWith {};
- private _visible = fieldlink_tablet_drawings select {[_x,_side,group _unit] call FIELDLINK_FUNC(tablet,drawingVisible)};
+ private _debrief = _payload param [1,false,[true]]; _unit setVariable ["fieldlink_tablet_mapDebrief",_debrief];
+ private _visible = fieldlink_tablet_drawings select {if (_debrief) then {(_x select 1) == _side && {!(_x select 7)}} else {[_x,_side,group _unit] call FIELDLINK_FUNC(tablet,drawingVisible)}};
  private _rows = (_visible select {!((_x select 0) in _known)} select [0,8]) apply {[_x select 0,_x select 4,_x select 5,_x select 6,_x select 3]};
- ["drawings",[str _side,group _unit,_rows,_visible apply {_x select 0},count (_visible select {!((_x select 0) in _known)}) > 8]] call _reply;
+ ["drawings",[str _side,group _unit,_rows,_visible apply {_x select 0},count (_visible select {!((_x select 0) in _known)}) > 8,_debrief]] call _reply;
 };
 if (_action == "drawingAdd") exitWith {
  _payload params [["_scope","squad",[""]],["_stroke",[],[[]]],["_token","",[""]]];

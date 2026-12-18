@@ -11,21 +11,15 @@ private _root = ["fieldlink_personal_menu","Personal Rescue Beacon","",{}, {
 }] call ace_interact_menu_fnc_createAction;
 ["CAManBase",1,["ACE_SelfActions"],_root,true] call ace_interact_menu_fnc_addActionToClass;
 {
- private _color = _x;
- private _base = "fieldlink_personal_"+_color;
- private _classes = [_base];
- for "_i" from 0 to 3 do {_classes pushBack format ["%1_%2",_base,_i];};
- {
   private _class = _x;
   {
    _x params ["_verb","_prefix"];
    private _statement = compile format ["[_player,'%1',objNull,'%2'] remoteExecCall ['fieldlink_fnc_beacon_personalServer',2];",_verb,_class];
    private _condition = compile format ["alive _player && {!(_player getVariable ['ACE_isUnconscious',false])} && {isNull objectParent _player} && {'%1' in items _player}%2",_class," && {isNull (_player getVariable ['fieldlink_personal_belt',objNull])}"];
-   private _action = ["fieldlink_personal_"+_verb+"_"+_class,_prefix,getText (configFile >> "CfgWeapons" >> _class >> "picture"),_statement,_condition] call ace_interact_menu_fnc_createAction;
+   private _action = ["fieldlink_personal_"+_verb+"_"+_class,_prefix+": "+getText (configFile >> "CfgWeapons" >> _class >> "displayName"),getText (configFile >> "CfgWeapons" >> _class >> "picture"),_statement,_condition] call ace_interact_menu_fnc_createAction;
    ["CAManBase",1,["ACE_SelfActions","fieldlink_personal_menu"],_action,true] call ace_interact_menu_fnc_addActionToClass;
   } forEach [["ground","Place on ground"],["belt","Attach to belt"]];
- } forEach _classes;
-} forEach ["green","grey"];
+} forEach (("getNumber (_x >> 'fieldlink_personal') == 1" configClasses (configFile >> "CfgWeapons")) apply {configName _x});
 {
  _x params ["_verb","_label","_extra"];
  // Directly under Main Actions for deployed objects, not Equipment.

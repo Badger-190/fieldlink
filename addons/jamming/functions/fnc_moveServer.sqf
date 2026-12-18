@@ -19,7 +19,7 @@ if (_action == "moveBegin") exitWith {
     _obj setVariable ["fieldlink_jamming_state",_s,true];
     // Snap the hidden terminal shut before measuring its placement bounds.
     {_obj animateSource [_x,0,true];} forEach ["Lock_source","Sesame_source","Antenna_source"];
-    FIELDLINK_EXTENSION callExtension format ["jammer %1 0 0 %2 %3 %4 %5 %6 0",_obj getVariable "fieldlink_jamming_id",_s select 2,_s select 3,_s select 4,_s select 5,parseNumber (_s select 7)];
+    FIELDLINK_EXTENSION callExtension format ["jammer %1 0 0 0 %2 %3 %4 %5 %6 0",_obj getVariable "fieldlink_jamming_id",_s select 2,_s select 3,_s select 4,_s select 5,parseNumber (_s select 7)];
     _obj enableSimulationGlobal false;_obj hideObjectGlobal true;
     ["moveBegin",[_obj,_token,_unit]] remoteExecCall ["fieldlink_fnc_jamming_response",owner _unit];
 };

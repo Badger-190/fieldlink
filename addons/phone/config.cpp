@@ -12,6 +12,7 @@ class CfgWeapons {
     class CBA_MiscItem;
     class CBA_MiscItem_ItemInfo;
     class fieldlink_phone: CBA_MiscItem {
+        fieldlink_deviceType = "Phone";
         scope = 2; scopeArsenal = 2;
         displayName = "Fieldlink Phone";
         descriptionShort = "Phone directory, private voice calls and Snake. Open with Ctrl+Shift+P (rebindable).";

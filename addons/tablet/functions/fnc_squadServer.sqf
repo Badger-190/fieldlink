@@ -8,6 +8,7 @@ private _permissions = ([_unit] call FIELDLINK_FUNC(tablet,access)) select 3;
 if (!("squad" in _permissions) || {(_session param [0,objNull]) != _unit}) exitWith {};
 if ("unassigned" in _permissions || {"squadManager" in _permissions}) then {if (!(_role == "Battlefield Commander" || {(_session select 3) == "Infantry" && {_role in ["Platoon Leader","Squad Leader"]}})) then {_role = "Squad Leader";};};
 private _reply = {params ["_kind","_data"]; [_kind,_data] remoteExecCall ["fieldlink_fnc_tablet_response",owner _unit];};
+if (_action == "squadApply" && {([_unit] call FIELDLINK_FUNC(tablet,slotResolve)) isNotEqualTo []}) exitWith {["error","This squad uses Eden slot assignments. Edit its Squad Manager in the mission."] call _reply;};
 if (_action == "squadSync") exitWith {
  private _directory = (allPlayers select {_x != _unit && {side group _x == _side} && {getPlayerUID _x != ""} && {!(((fieldlink_tablet_sessions getOrDefault [getPlayerUID _x,[]]) param [2,""]) in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"])}}) apply {[getPlayerUID _x,(name _x) select [0,64],group _x == group _unit,groupId group _x,alive _x]};
  ["squadDirectory",_directory] call _reply;
@@ -37,7 +38,7 @@ private _selected = []; private _jobs = []; private _invalid = false; private _o
     if (_i < 0) then {_offline = _offline+1;} else {
      private _member = allPlayers select _i;
      private _otherSession = fieldlink_tablet_sessions getOrDefault [_memberUID,[]];
-     if (side group _member != _side || {(_otherSession param [2,""]) in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]}) then {_invalid = true;} else {
+     if (([_member] call FIELDLINK_FUNC(tablet,slotResolve)) isNotEqualTo [] || {side group _member != _side} || {(_otherSession param [2,""]) in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]}) then {_invalid = true;} else {
       _x set [1,(name _member) select [0,64]];
       if (!alive _member) then {_offline = _offline+1;} else {
        _selected pushBack _member; _jobs pushBack [_member,[_colors select _team,_medic,_rto] call fieldlink_fnc_tablet_squadColor,_medic,_rto,_forEachIndex == 0 && {_role == "Squad Leader"},_team];

@@ -32,7 +32,7 @@ if (_mode == "start") exitWith {
  },0,[_source]] call CBA_fnc_addPerFrameHandler;
 };
 if (_mode == "tick") then {
- if (isNull _d || {(_d getVariable ["page",""]) != "cameras"} || {!("fieldlink_tablet" in items player)} || {fieldlink_tablet_role == ""} || {!([player,_source] call fieldlink_fnc_tablet_cameraAllowed)}) exitWith {
+ if (isNull _d || {(_d getVariable ["page",""]) != "cameras"} || {([player,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")} || {fieldlink_tablet_role == ""} || {!([player,_source] call fieldlink_fnc_tablet_cameraAllowed)}) exitWith {
   ["stop"] call fieldlink_fnc_tablet_camera; ["cameraState","Feed unavailable"] call fieldlink_fnc_tablet_web;
  };
  if (isNull _cam) exitWith {};

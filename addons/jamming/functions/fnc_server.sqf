@@ -32,7 +32,7 @@ if (!alive _unit || {!(([_unit,1] call FIELDLINK_FUNC(voice,communication)) sele
 private _reply = {params ["_kind","_value"];[_kind,_value] remoteExecCall ["fieldlink_fnc_jamming_response",owner _unit];};
 if (_action in ["hackBegin","hackRotate","hackCancel"]) exitWith {[_unit,_action,_object,_data] call fieldlink_fnc_jamming_hackServer;};
 if (_action == "scan") exitWith {
- if (!("fieldlink_signal_detector" in items _unit)) exitWith {};
+ if (([_unit,"SignalTool"] call FIELDLINK_FUNC(main,deviceItem) == "")) exitWith {};
  if (serverTime - (_unit getVariable ["fieldlink_jamming_lastScan",-20]) < 0.4) exitWith {};
  _unit setVariable ["fieldlink_jamming_lastScan",serverTime];
  private _best = 0;private _bearing = -1;private _near = false;

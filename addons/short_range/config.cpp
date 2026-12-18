@@ -4,7 +4,7 @@ class CfgPatches {
         name = FIELDLINK_ADDON_NAME(Short Range Radios);
         author = FIELDLINK_AUTHOR; requiredVersion = FIELDLINK_REQUIRED_VERSION;
         requiredAddons[] = {"fieldlink_radios","A3_Weapons_F","A3_UI_F"};
-        units[] = {}; weapons[] = {FIELDLINK_RADIO_BASE};
+        units[] = {"fieldlink_radio_152_station"}; weapons[] = {FIELDLINK_RADIO_BASE};
         versionAr[] = {FIELDLINK_VERSION_ARRAY};
     };
 };
@@ -13,10 +13,12 @@ class CfgWeapons {
     class fieldlink_radio_152: ItemRadio {
         scope = 2; scopeArsenal = 2;
         displayName = "Fieldlink 152";
+        model = FIELDLINK_QPATH(short_range,data\fieldlink_152.p3d);
         descriptionShort = "Fieldlink handheld radio. Primary and additional channels. Nominal range: 5 km.";
         author = FIELDLINK_AUTHOR;
         FIELDLINK_VAR(radios,item) = 1;
         FIELDLINK_VAR(radios,base) = FIELDLINK_RADIO_BASE;
+        ace_arsenal_uniqueBase = FIELDLINK_RADIO_BASE;
         FIELDLINK_VAR(radios,range) = 5000;
         picture = FIELDLINK_QPATH(short_range,ui\radio_152.paa);
     };
@@ -51,4 +53,14 @@ class FIELDLINK_VAR(short_range,dialog) {
     movingEnable = 0; enableSimulation = 1;
     onLoad = FIELDLINK_STRINGIFY(_this call FIELDLINK_FUNC(short_range,load));
     class controls {};
+};
+
+class CfgVehicles {
+ class fieldlink_radio_station;
+ class fieldlink_radio_152_station: fieldlink_radio_station {
+  scope = 2;scopeCurator = 2;displayName = "Fieldlink 152 (Handset Station)";
+  model = FIELDLINK_QPATH(short_range,data\fieldlink_152.p3d);
+  fieldlink_radioClass = "fieldlink_radio_152";
+
+ };
 };

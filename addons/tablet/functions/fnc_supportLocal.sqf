@@ -3,6 +3,7 @@ disableSerialization;
 params ["_mode",["_value",[]]];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
 if (isNull _d || {fieldlink_tablet_role == ""}) exitWith {};
+if (_mode in ["pin","computer"]) exitWith {[_mode,_value] call FIELDLINK_FUNC(tablet,supportPin);};
 if (_mode == "simpleDoubleClick") exitWith {["confirm"] call FIELDLINK_FUNC(tablet,supportLocal);};
 if (_mode == "specialty") exitWith {["supportSpecialty",_value] call FIELDLINK_FUNC(tablet,request);};
 if (_mode == "update") exitWith {
@@ -30,6 +31,7 @@ if (_mode in ["draft","pick","current","send"]) exitWith {
  if (!_valid) exitWith {};
  private _old = _d getVariable ["supportDraft",[]];
  if (_old isNotEqualTo [] && {(_old select 0) != _type}) then {_d setVariable ["supportAuto",[]];};
+ _d setVariable ["supportOpen",-1];
  private _draft = [_type,_provider,_points,_fields]; _d setVariable ["supportDraft",_draft];
  if (_mode == "pick") exitWith {
   private _labels = if (_type == "Transport") then {["Pickup","Drop-off"]} else {if (_type == "CAS" && {fieldlink_tablet_supportState param [4,false]}) then {["IP/BP","Target","Egress"]} else {[(["Target / delivery","Pickup"] select (_type == "Medevac"))]}};
@@ -42,7 +44,7 @@ if (_mode in ["draft","pick","current","send"]) exitWith {
   ["supportSend",_draft+[_token]] call FIELDLINK_FUNC(tablet,request);
  };
 };
-if (_mode == "cancelPick") exitWith {_d setVariable ["supportPicking",false]; ["page","support"] call FIELDLINK_FUNC(tablet,ui);};
+if (_mode == "cancelPick") exitWith {_d setVariable ["supportOpen",-1]; _d setVariable ["supportPicking",false]; ["page","support"] call FIELDLINK_FUNC(tablet,ui);};
 if (_mode == "mapClick") exitWith {
  _value params ["_m","_sx","_sy"];
  private _draft = _d getVariable ["supportDraft",[]]; if (_draft isEqualTo []) exitWith {};
@@ -59,6 +61,7 @@ if (_mode == "confirm") exitWith {
  private _draft = _d getVariable ["supportDraft",[]];
  if (_draft isEqualTo [] || {count (_draft select 2) != count (_d getVariable ["supportPointLabels",[]])} || {((_draft select 2) findIf {isNil {_x} || {!(_x isEqualType [])} || {count _x != 3}}) >= 0}) exitWith {["status","Place all labeled locations first."] call FIELDLINK_FUNC(tablet,web);};
  ["calculate"] call FIELDLINK_FUNC(tablet,supportLocal);
+ _d setVariable ["supportOpen",-1];
  _d setVariable ["supportPicking",false]; ["page","support"] call FIELDLINK_FUNC(tablet,ui);
 };
 if (_mode == "calculate") then {

@@ -28,6 +28,13 @@ if (_nativeLeader) then {
   };
  };
 };
+private _missionSlot = [_unit] call FIELDLINK_FUNC(tablet,slotResolve);
+if (_missionSlot isNotEqualTo [] && {!_nativeLeader}) then {
+ private _row = _missionSlot select 1;private _leaderSlot = [leader group _unit] call FIELDLINK_FUNC(tablet,slotResolve);
+ private _leaderRole = if (_leaderSlot isEqualTo []) then {"Squad Leader"} else {_leaderSlot select 1 select 2};
+ _assignment = [_leaderRole,_row select 4,_row select 5,_row select 6,_row select 7];
+ _ownerUID = getPlayerUID leader group _unit;
+};
 private _ownEntry = fieldlink_tablet_squads getOrDefault [_uid,[]];
 private _hasTeam = count _ownEntry >= 5 && {(_ownEntry select 0) == group _unit} && {(_ownEntry select 1 select 2) findIf {(_x findIf {(_x select 0) != ""}) >= 0} >= 0};
 private _armor = _branch == "Armor" && {_role in ["Vehicle Commander","Crewman","Platoon Leader"]};
@@ -66,5 +73,5 @@ private _specialty = (missionNamespace getVariable ["fieldlink_tablet_specialtie
 private _types = [_policy select 1,missionNamespace getVariable ["fieldlink_tablet_supportSplit",false],_specialty,missionNamespace getVariable ["fieldlink_tablet_medicMedevac",true]] call FIELDLINK_FUNC(tablet,supportTypes);
 if ("rto" in (_policy select 1) || {_types isNotEqualTo []} || {"artillery" in (_policy select 1)} || {"logistics" in (_policy select 1)} || {_air}) then {(_policy select 1) pushBackUnique "support";};
 if ("CAS" in _types) then {(_policy select 1) pushBackUnique "jtac";};
-if ("Adjust Fire" in _types) then {(_policy select 1) pushBackUnique "fo";};
+if ("Artillery Fire Mission" in _types) then {(_policy select 1) pushBackUnique "fo";};
 [_role,_branch,_policy select 0,_policy select 1,_ownerUID]

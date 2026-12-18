@@ -12,7 +12,7 @@ if (hasInterface) then {
  }];
  // Keep rescue polling independent of inventory UI callbacks and their arguments.
  [{
-  if (!isNull player && {alive player} && {"fieldlink_signal_detector" in items player}) then {["scan"] call fieldlink_fnc_beacon_request;};
+  if (!isNull player && {alive player} && {([player,"SignalTool"] call FIELDLINK_FUNC(main,deviceItem) != "")}) then {["scan"] call fieldlink_fnc_beacon_request;};
  },0.5] call CBA_fnc_addPerFrameHandler;
  {
   _x params ["_name","_label","_key"];

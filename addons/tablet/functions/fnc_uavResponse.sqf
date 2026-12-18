@@ -3,7 +3,7 @@
 disableSerialization;
 params ["_kind","_data"];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
-if (isNull _d || {(_d getVariable ["page",""]) != "uav"} || {!alive player} || {!("fieldlink_tablet" in items player)} || {fieldlink_tablet_role == ""}) exitWith {};
+if (isNull _d || {(_d getVariable ["page",""]) != "uav"} || {!alive player} || {([player,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")} || {fieldlink_tablet_role == ""}) exitWith {};
 _data params ["_uid","_side","_branch"];
 if (_uid != getPlayerUID player || {_side != str side group player} || {_branch != (fieldlink_tablet_access select 1)}) exitWith {};
 if (_kind == "uavList") exitWith {

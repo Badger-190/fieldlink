@@ -10,7 +10,7 @@ _obj setVariable ["fieldlink_jamming_mover",objNull,true];
 _unit setVariable ["fieldlink_jamming_moveTarget",objNull];
 if (_surface isNotEqualTo [] && {alive _obj}) then {
     [_obj,_surface select 0,_surface select 1,_heading] call fieldlink_fnc_jamming_moveSnap;
-    diag_log format ["Fieldlink jammer placement: id=%1 supportASL=%2 finalASL=%3",_obj getVariable ["fieldlink_jamming_id",-1],_surface select 0,getPosASL _obj];
+    [{format ["Fieldlink jammer placement: id=%1 supportASL=%2 finalASL=%3",_obj getVariable ["fieldlink_jamming_id",-1],_surface select 0,getPosASL _obj]}] call FIELDLINK_FUNC(main,rptLog);
 } else {_obj setVectorDirAndUp [_dir,_up];_obj setPosWorld _position;};
 _obj hideObjectGlobal false;
 _obj enableSimulationGlobal _simulation;

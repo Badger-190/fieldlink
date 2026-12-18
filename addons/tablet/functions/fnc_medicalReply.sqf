@@ -1,7 +1,7 @@
 #include "..\script_component.hpp"
 if (!isServer || {!isRemoteExecuted}) exitWith {};
 params [["_viewer",objNull,[objNull]],["_ticket",-1,[0]],["_rows",[],[[]]]];
-if (isNull _viewer || {!alive _viewer} || {!("fieldlink_tablet" in items _viewer)}) exitWith {};
+if (isNull _viewer || {!alive _viewer} || {([_viewer,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {};
 private _pending = _viewer getVariable ["fieldlink_tablet_medicalPending",[]];
 if (count _pending != 4 || {(_pending select 0) != _ticket} || {diag_tickTime-(_pending select 1) > 5} || {group _viewer != (_pending select 2)}) exitWith {};
 private _session = fieldlink_tablet_sessions getOrDefault [getPlayerUID _viewer,[]];

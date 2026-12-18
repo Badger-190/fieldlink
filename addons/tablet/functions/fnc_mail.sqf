@@ -7,7 +7,7 @@ if ((fieldlink_tablet_sessions getOrDefault [_uid,[]]) isEqualTo []) exitWith {}
 private _side = side group _unit;
 private _key = str _side+":"+_uid;
 private _reply = {params ["_kind","_value"]; [_kind,_value] remoteExecCall ["fieldlink_fnc_tablet_response",owner _unit];};
-private _peers = allPlayers select {side group _x == _side && {getPlayerUID _x != ""} && {"fieldlink_tablet" in items _x}};
+private _peers = allPlayers select {side group _x == _side && {getPlayerUID _x != ""} && {([_x,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")}};
 if (_action == "mailSync") exitWith {
  private _cursor = _payload param [0,0,[0]];
  private _directory = [];

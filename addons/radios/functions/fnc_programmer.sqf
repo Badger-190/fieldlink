@@ -13,12 +13,25 @@ if (_mode == "init") exitWith {
 };
 if (isNull (_d getVariable ["programmerPicture",controlNull])) exitWith {};
 _kind = _d getVariable "programmerKind";
-private _snapshot = missionNamespace getVariable ["fieldlink_radios_presetClient",[0,[]]];
-private _rows = (_snapshot select 1) select {(_x select 3) == _kind};
+if (_mode == "editSave") exitWith {
+ private _fields = _d getVariable ["channelFields",[]];
+ private _values = _fields apply {ctrlText _x};
+ _values params ["_name","_pri","_add","_priCode","_addCode"];
+ private _data = [_name,_pri,_kind,0,["0000",_priCode] select (_priCode != ""),_priCode != "",_add,["0000",_addCode] select (_addCode != ""),_addCode != ""];
+ private _ok = ["put",_kind,[_d getVariable ["channelEditIndex",-1],_data]] call FIELDLINK_FUNC(radios,channels);
+ if (_ok) then {["channels",_d] call FIELDLINK_FUNC(radios,programmer);} else {
+  (_d getVariable "channelEditError") ctrlSetText "Check name, band and 4-digit codes.";
+  [{format ["[Fieldlink radios] Personal channel validation failed: %1",_kind]}] call FIELDLINK_FUNC(main,rptLog);
+ };
+};
+private _tab = _d getVariable ["programmerTab","channels"];
+if (_mode in ["channels","audio","edit"]) then {_tab = _mode;_d setVariable ["programmerTab",_tab];_d setVariable ["programmerPage",0];};
+private _rows = ["rows",_kind] call FIELDLINK_FUNC(radios,channels);
 if (_mode == "toggle") then {
  private _show = !(_d getVariable ["programmerShown",true]);_d setVariable ["programmerShown",_show];uiNamespace setVariable ["fieldlink_programmerShown"+_kind,_show];
 };
-private _has = _rows isNotEqualTo [];
+private _programmers = (items player + assignedItems player) select {getText (configFile >> "CfgWeapons" >> _x >> "fieldlink_deviceType") == "Programmer"};
+private _has = _programmers isEqualTo [] || {([player,"Programmer"] call FIELDLINK_FUNC(main,deviceItem)) != ""};
 private _show = _has && {_d getVariable ["programmerShown",true]};
 private _g = _d getVariable ["programmerGroup",controlNull];
 if (_has && {isNull _g}) then {
@@ -63,39 +76,28 @@ private _page = (_d getVariable ["programmerPage",0]) min ((ceil (count _rows/6)
 if (_mode == "next") then {_page = (_page+1) min ((ceil (count _rows/6)-1) max 0);};
 if (_mode == "previous") then {_page = (_page-1) max 0;};
 _d setVariable ["programmerPage",_page];
-private _signature = [_snapshot,_kind,_page,_w,_h];
-if ((_d getVariable ["programmerSignature",[]]) isEqualTo _signature) exitWith {};
+if (_tab == "edit" && {_mode == "draw"}) exitWith {};
+private _signature = str [_kind,_page,_w,_h,_tab,_rows,["status",_kind] call FIELDLINK_FUNC(radios,channels),missionNamespace getVariable ["fieldlink_channelSelected_"+_kind,0],(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_channelMonitors_"+_kind,[]],missionNamespace getVariable ["fieldlink_radios_scanning",false],(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_channelGain_"+_kind+"_0",1],(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_channelGain_"+_kind+"_1",1],missionNamespace getVariable ["fieldlink_radios_prioritySlot",-1],FIELDLINK_VAR(radios,clientStates) getOrDefault [FIELDLINK_VAR(radios,selected),[]]];
+if ((_d getVariable ["programmerSignature",[]]) isEqualTo _signature) exitWith {["layout","Programmer",_d,[_kind,_tab,_g,_w,_h]] call FIELDLINK_FUNC(main,uiProvider);};
 _d setVariable ["programmerSignature",_signature];
 {ctrlDelete _x;} forEach (_d getVariable ["programmerChildren",[]]);
 private _children = [];
 private _make = {
  params ["_class","_text","_x","_y","_cw","_ch",["_font",.022]];
  private _c = _d ctrlCreate [_class,-1,_g];_c ctrlSetPosition [_x*_w,_y*_h,_cw*_w,_ch*_h];_c ctrlSetText _text;
- if (_class != "RscPicture") then {_c ctrlSetFont "RobotoCondensedBold";_c ctrlSetFontHeight (_h*_font);_c ctrlSetTextColor [.94,.91,.8,1];};
+ if (_class != "RscPicture") then {_c ctrlSetFont (["value","nativeFont","RobotoCondensedBold"] call FIELDLINK_FUNC(main,theme));_c ctrlSetFontHeight (_h*_font);_c ctrlSetTextColor (["color","ink",[.94,.91,.8,1]] call FIELDLINK_FUNC(main,theme));};
+ if (_class == "fieldlink_radios_programmerButton") then {_c ctrlSetBackgroundColor (["color","button",[.19,.20,.14,1]] call FIELDLINK_FUNC(main,theme));};
+ _c setVariable ["fieldlink_uiRole","element:"+str count _children];
  _c ctrlCommit 0;_children pushBack _c;_c
 };
-["RscPicture",FIELDLINK_QPATH(radios,ui\programmer.paa),0,0,1,1] call _make;
+["RscPicture",(["value","programmerTexture",FIELDLINK_QPATH(radios,ui\programmer.paa)] call FIELDLINK_FUNC(main,theme)),0,0,1,1] call _make;
 ["RscText","RADIO PROGRAMMER",.205,.17,.59,.04,.026] call _make;
-private _header = ["RscText",["LONG RANGE","SHORT RANGE"] select (_kind == "SR"),.205,.225,.59,.04] call _make;_header ctrlSetBackgroundColor [.4,.28,.08,.7];
-{_x params ["_text","_left","_width"];["RscText",_text,_left,.29,_width,.03,.016] call _make;} forEach [["CHANNEL",.205,.23],["FREQ",.435,.12],["PRI",.56,.10],["ADD",.68,.11]];
+private _header = ["RscText",["LONG RANGE","SHORT RANGE"] select (_kind == "SR"),.205,.225,.59,.04] call _make;_header ctrlSetBackgroundColor (["color","panel",[.4,.28,.08,.7]] call FIELDLINK_FUNC(main,theme));
 {
- private _row = _x;private _y = .34+_forEachIndex*.058;
- private _name = _row select 1;private _label = ["RscText",if (count _name > 12) then {(_name select [0,10])+"..."} else {_name},.205,_y,.23,.04,.017] call _make;_label ctrlSetTooltip _name;
- ["RscText",[_row select 2] call FIELDLINK_FUNC(radios,formatChannel),.435,_y,.12,.04,.019] call _make;
- for "_slot" from 0 to 1 do {
-  private _b = ["fieldlink_radios_programmerButton","SET",.56+_slot*.12,_y,.105,.04,.018] call _make;
-  _b ctrlSetBackgroundColor [.19,.20,.14,1];_b setVariable ["preset",[_row select 0,_slot,_snapshot select 0]];
-  _b ctrlAddEventHandler ["ButtonClick",{
-   private _c = _this select 0;private _d = ctrlParent _c;
-   if (_d getVariable ["presetPending",false]) exitWith {};
-   _d setVariable ["presetPending",true];
-   ["preset",FIELDLINK_VAR(radios,selected),_c getVariable "preset"] call FIELDLINK_FUNC(radios,request);
-   [_d] spawn {disableSerialization;params ["_d"];sleep 5;if (!isNull _d) then {_d setVariable ["presetPending",false];};};
-  }];
- };
-} forEach (_rows select [_page*6,6]);
-{_x params ["_text","_mode","_left"];private _b = ["fieldlink_radios_programmerButton",_text,_left,.73,.20,.04,.018] call _make;_b setVariable ["mode",_mode];_b ctrlAddEventHandler ["ButtonClick",{private _c = _this select 0;[_c getVariable "mode",ctrlParent _c] call FIELDLINK_FUNC(radios,programmer);}];} forEach [["PREVIOUS","previous",.205],["NEXT","next",.59]];
-["RscText",format ["%1 / %2",_page+1,(ceil (count _rows/6)) max 1],.425,.73,.16,.04,.018] call _make;
-private _hide = ["fieldlink_radios_programmerButton","HIDE PROGRAMMER",.205,.80,.59,.04,.02] call _make;
-_hide ctrlAddEventHandler ["ButtonClick",{["toggle",ctrlParent (_this select 0)] call FIELDLINK_FUNC(radios,programmer);}];
+ _x params ["_text","_mode","_left"];
+ private _b = ["fieldlink_radios_programmerButton",_text,_left,.275,.285,.035,.016] call _make;
+ _b setVariable ["mode",_mode];_b ctrlAddEventHandler ["ButtonClick",{private _c = _this select 0;[_c getVariable "mode",ctrlParent _c] call FIELDLINK_FUNC(radios,programmer);}];
+ } forEach [["CHANNELS","channels",.205],["AUDIO","audio",.51]];
+[_d,_kind,_make,_page,_rows,_tab] call FIELDLINK_FUNC(radios,channelPage);
 _d setVariable ["programmerChildren",_children];
+["layout","Programmer",_d,[_kind,_tab,_g,_w,_h]] call FIELDLINK_FUNC(main,uiProvider);

@@ -4,7 +4,7 @@ if (diag_tickTime >= FIELDLINK_VAR(radios,nextTowerScan) && {!FIELDLINK_VAR(radi
 private _remove = [];
 {
     private _tower = _y;
-    private _active = !isNull _tower && {alive _tower} && {!isObjectHidden _tower} && {!(_tower getVariable ["fieldlink_hacking_disabled",false])};
+    private _active = !([_tower] call FIELDLINK_FUNC(main,empDisabled)) && {!isNull _tower} && {alive _tower} && {!isObjectHidden _tower} && {!(_tower getVariable ["fieldlink_hacking_disabled",false])};
     private _position = [0,0,0];
     if (_active) then {
         private _box = boundingBoxReal _tower;

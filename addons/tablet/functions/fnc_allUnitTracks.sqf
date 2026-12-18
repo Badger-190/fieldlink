@@ -6,7 +6,7 @@ private _tracks = [];
 private _represented = [];
 {
  _y params ["_person","_savedSide","_role",["_branch","Infantry"]];
- if (_savedSide == _side && {!isNull _person} && {alive _person} && {isPlayer _person} && {side group _person == _side} && {"fieldlink_tablet" in items _person} && {_role in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]}) then {
+ if (_savedSide == _side && {!isNull _person} && {alive _person} && {isPlayer _person} && {side group _person == _side} && {([_person,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")} && {_role in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]}) then {
   private _icon = "b_hq"; private _label = groupId group _person;
   if (_role == "Squad Leader") then {_icon = "b_inf";};
   if (_role in ["Squadron Commander","Flight Commander"]) then {_icon = "b_air";};

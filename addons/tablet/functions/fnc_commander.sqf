@@ -12,21 +12,28 @@ private _record = fieldlink_tablet_operations getOrDefault [_key,[_key,_sideKey,
 if (_action == "commandSync") exitWith {
  private _plans = [];
  {if ((_y select 1) == _sideKey && {(_y select 5) isNotEqualTo []}) then {_plans pushBack [_x,_y select 3,_y select 4,(_y select 5 select 0),_y select 7,(_y select 5 select 3) apply {_x select 0},(_y select 5 select 3) apply {_x select 1}];};} forEach fieldlink_tablet_operations;
- private _overview = []; private _targets = []; private _sent = [];
- if (_bfc && {_payload param [0,false,[true]]}) then {
+ private _overview = []; private _targets = []; private _sent = []; private _markers = [];
+ if ((_session select 2) in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"] && {_payload param [0,false,[true]]}) then {
   _targets = [_unit] call FIELDLINK_FUNC(tablet,commandTargets);
+  private _ownFormation = _targets select {(_x select 0) == "formation:"+_uid || {(_x param [5,""]) == _uid}};
+  private _allowed = if (_ownFormation isEqualTo []) then {[_uid]} else {_ownFormation select 0 select 2};
   {
-   if ((_y select 1) == _side && {(_y select 2) in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]} && {!isNull (_y select 0)}) then {
+   if ((_y select 1) == _side && {_bfc || {_x in _allowed}} && {!isNull (_y select 0)}) then {
     private _person = _y select 0; private _id = _x;
     private _orders = (fieldlink_tablet_orders select {(_x select 1) == _side && {!(_x select 10)} && {((_x select 8) findIf {(_x select 0) == _id && {!((_x select 2) in ["Complete","Unable"])}}) >= 0}}) apply {[_x select 0,_x select 4,_x select 9]};
-    private _support = (fieldlink_tablet_supportRecords select {(_x select 1) == _sideKey && {!((_x select 9) in ["Completed","Cancelled","Unable"])} && {(_x select 2) == _id || {(_x select 4) == _id}}}) apply {[_x select 0,_x select 6,_x select 9]};
-    _overview pushBack [_id,name _person,_y select 3,_y select 2,groupId group _person,getPosATL _person,_orders,_support,fieldlink_tablet_commandPlatoons getOrDefault [_sideKey+":"+_id,[]]];
+    private _support = (fieldlink_tablet_supportRecords select {(_x select 1) == _side && {!((_x select 9) in ["Completed","Cancelled","Unable"])} && {(_x select 2) == _id || {(_x select 4) == _id}}}) apply {[_x select 0,_x select 6,_x select 9]};
+    private _parent = ""; private _smallest = 1e9;
+    {if ((_x select 0) find "formation:" == 0 && {(_x param [5,(_x select 0) select [10]]) != _id} && {_id in (_x select 2)} && {count (_x select 2) < _smallest}) then {_parent = _x param [5,(_x select 0) select [10]];_smallest = count (_x select 2);};} forEach _targets;
+    _overview pushBack [_id,name _person,_y select 3,_y select 2,groupId group _person,getPosATL _person,_orders,_support,fieldlink_tablet_commandPlatoons getOrDefault [_sideKey+":"+_id,[]],_parent];
    };
   } forEach fieldlink_tablet_sessions;
-  _sent = (fieldlink_tablet_announcements select {(_x select 1) == _sideKey}) apply {[_x select 0,_x select 3,_x select 4,_x select 5,_x select 6,_x select 7]};
+  _markers = (fieldlink_tablet_markers select {[_x,_unit,_targets,false] call FIELDLINK_FUNC(tablet,markerVisible)}) apply {[_x select 0,_x select 4,_x select 7]};
+  if (!_bfc) then {_targets = _targets select {(_x select 0) == "formation:"+_uid || {(_x param [5,""]) == _uid}};};
+  if (_bfc) then {_sent = (fieldlink_tablet_announcements select {(_x select 1) == _sideKey}) apply {[_x select 0,_x select 3,_x select 4,_x select 5,_x select 6,_x select 7]};};
  };
  private _mine = (fieldlink_tablet_announcements select {(_x select 1) == _sideKey && {((_x select 7) findIf {(_x select 0) == _uid}) >= 0}}) apply {[_x select 0,((_x select 7) select {(_x select 0) == _uid}) select 0 select 2]};
- private _state = [_uid,_sideKey,_session select 2,_plans,_overview,_targets,_sent,_mine];
+ _targets = _targets apply {_x select [0,3]};
+ private _state = [_uid,_sideKey,_session select 2,_plans,_overview,_targets,_sent,_mine,_markers];
  private _signature = str _state;
  // Explicit screen entry needs a reply; background polls send only changes.
  if (_signature != (_unit getVariable ["fieldlink_tablet_commandSignature",""]) || {_payload param [1,false,[true]]}) then {
@@ -37,17 +44,34 @@ if (_action == "commandSync") exitWith {
   ["commandState",_state] call _reply;
  };
 };
-if (_action == "commandPlatoon") exitWith {
- if (!_bfc || {count _payload != 2}) exitWith {};
- _payload params ["_leader","_links"];
- if (!(_leader isEqualType "") || {!(_links isEqualType [])} || {count _links > 32} || {!(_links isEqualTypeAll "")}) exitWith {};
- private _s = fieldlink_tablet_sessions getOrDefault [_leader,[]];
- if ((_s param [1,sideUnknown]) != _side || {(_s param [2,""]) != "Platoon Leader"} || {(_s param [3,""]) != "Infantry"}) exitWith {};
- private _valid = _links findIf {private _s = fieldlink_tablet_sessions getOrDefault [_x,[]]; (_s param [1,sideUnknown]) != _side || {(_s param [2,""]) != "Squad Leader"} || {(_s param [3,""]) != "Infantry"}};
- if (_valid >= 0) exitWith {["error","Select currently logged-in Infantry squad leaders."] call _reply;};
- {if ((_x find (_sideKey+":")) == 0) then {fieldlink_tablet_commandPlatoons set [_x,_y-_links];};} forEach fieldlink_tablet_commandPlatoons;
- fieldlink_tablet_commandPlatoons set [_sideKey+":"+_leader,_links arrayIntersect _links];
- ["commandResult","Platoon announcement audience updated. Arma groups unchanged."] call _reply;
+if (_action == "markerShareTargets") exitWith {
+ private _marker = _payload param [0,-1,[0]];
+ private _targets = [_unit] call FIELDLINK_FUNC(tablet,commandTargets);
+ if ((fieldlink_tablet_markers findIf {(_x select 0) == _marker && {[_x,_unit,_targets,false] call FIELDLINK_FUNC(tablet,markerVisible)}}) < 0) exitWith {};
+ private _row = (fieldlink_tablet_markers select {(_x select 0) == _marker}) select 0;
+ private _allowed = [_unit,_row,_targets] call FIELDLINK_FUNC(tablet,markerShareTargets);
+ if (_allowed isEqualTo []) exitWith {["commandResult","Only squad/fireteam leaders may share squad markers onward. Assign the squad to a platoon in OrBat first."] call _reply;};
+ ["markerShareTargets",[_marker,_allowed apply {
+  private _key = _x select 0; private _s = fieldlink_tablet_sessions getOrDefault [if (_key == "side") then {""} else {_key select [10]},[]];
+  private _kind = if (_key == "side") then {"side"} else {_x param [3,["squad","platoon"] select ((_s param [2,""]) in ["Platoon Leader","Squadron Commander"])]};
+  private _parts = (_x select 1) splitString "/";
+  private _label = _parts select -1;
+  private _meta = fieldlink_tablet_orbatNames getOrDefault [_sideKey+":"+(if (_key == "side") then {""} else {_key select [10]}),[]];
+  if (_kind == "platoon" && {_meta isNotEqualTo []}) then {_label = _meta select 0;};
+  [_key,_label,_kind]
+ }]] call _reply;
+};
+if (_action == "markerShare") exitWith {
+ _payload params [["_marker",-1,[0]],["_audience","",[""]]];
+ private _targets = [_unit] call FIELDLINK_FUNC(tablet,commandTargets);
+ private _at = fieldlink_tablet_markers findIf {(_x select 0) == _marker && {[_x,_unit,_targets,false] call FIELDLINK_FUNC(tablet,markerVisible)}};
+ if (_at < 0) exitWith {};
+ private _row = fieldlink_tablet_markers select _at;
+ private _allowed = [_unit,_row,_targets] call FIELDLINK_FUNC(tablet,markerShareTargets);
+ if ((_allowed findIf {(_x select 0) == _audience}) < 0) exitWith {["commandResult","You cannot share this marker with that audience."] call _reply;};
+ private _readers = _row param [13,[]]; _readers pushBackUnique _audience;
+ _row set [13,_readers]; _row set [10,(_row select 10)+1];
+ ["commandResult","Marker shared with the selected audience."] call _reply;
 };
 if (_action == "planGet") exitWith {
  _payload params [["_id","",[""]],["_draft",false,[true]]];
@@ -84,6 +108,8 @@ if (_action == "planPublish") exitWith {
  private _plan = _record select 6;
  if ((_plan select 0) == "" || {(_plan select 3) isEqualTo []} || {((_plan select 3) findIf {(_x select 0) == ""}) >= 0}) exitWith {["error","Name the operation and each phase before publishing."] call _reply;};
  _record set [5,parseSimpleArray str _plan]; _record set [4,(_record select 4)+1]; _record set [7,0];
+ // Legacy tablet publication replaces all phases; invalidate planner identity metadata.
+ _record resize 8;
  fieldlink_tablet_operations set [_key,_record]; ["commandResult","Operation published to your side. Current Phase is Phase 1."] call _reply;
 };
 if (_action == "planPhase") exitWith {

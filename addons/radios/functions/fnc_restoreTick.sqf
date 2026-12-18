@@ -7,7 +7,7 @@ if (_unit isNotEqualTo player || {!alive _unit} || {diag_tickTime > _deadline}) 
     systemChat "Fieldlink: radio settings restore ended before radio assignment completed.";
 };
 private _locations = [_unit] call FIELDLINK_FUNC(radios,locations);
-if ((_locations findIf {(_x select 2) in FIELDLINK_RADIO_BASES || {isNil {FIELDLINK_VAR(radios,clientStates) get (_x select 2)}}}) >= 0) exitWith {};
+if ((_locations findIf {[_x select 2] call FIELDLINK_FUNC(radios,isPrototype) || {isNil {FIELDLINK_VAR(radios,clientStates) get (_x select 2)}}}) >= 0) exitWith {};
 FIELDLINK_VAR(radios,pendingRestore) = [];
 private _selected = FIELDLINK_VAR(radios,selected);
 private _restored = 0;
@@ -16,6 +16,8 @@ private _restored = 0;
     private _match = _locations findIf {(_x select 0) == _location && {(_x select 1) == _index}};
     if (_match >= 0) then {
         private _class = (_locations select _match) select 2;
+        private _kind = ["SR","LR"] select (([_class] call FIELDLINK_FUNC(radios,maxChannel)) == FIELDLINK_LR_MAX_CHANNEL);
+        missionNamespace setVariable ["fieldlink_channelPending_"+_kind,diag_tickTime+5];
         ["save",_class,[_class,_state] call FIELDLINK_FUNC(radios,defaults)] call FIELDLINK_FUNC(radios,request);
         if (_active) then {_selected = _class;missionNamespace setVariable [[FIELDLINK_QVAR(radios,shortSelected),FIELDLINK_QVAR(radios,longSelected)] select (([_class] call FIELDLINK_FUNC(radios,maxChannel)) == FIELDLINK_LR_MAX_CHANNEL),_class];};
         _restored = _restored + 1;

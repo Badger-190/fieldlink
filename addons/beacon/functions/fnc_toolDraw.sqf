@@ -82,7 +82,7 @@ if (!(_d getVariable ["built",false])) then {
     private _records = if (diag_tickTime-(missionNamespace getVariable ["fieldlink_beacon_received",-10]) <= 2) then {missionNamespace getVariable ["fieldlink_beacon_records",[]]} else {[]};
     {
      private _object = _x select 0;
-     if (!isNull _object && {alive _object} && {_object getVariable ["fieldlink_beacon_active",false]}) then {
+     if (!isNull _object && {alive _object} && {_object getVariable ["fieldlink_beacon_active",false]} && {!([_object] call FIELDLINK_FUNC(main,empDisabled))}) then {
       private _screen = _map ctrlMapWorldToScreen getPosATL _object;
       if (count _screen == 2) then {
        private _dx = ((_screen select 0)-_mx)/pixelW;private _dy = ((_screen select 1)-_my)/pixelH;

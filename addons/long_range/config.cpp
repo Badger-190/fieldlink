@@ -5,7 +5,7 @@ class CfgPatches {
         author = FIELDLINK_AUTHOR;
         requiredVersion = FIELDLINK_REQUIRED_VERSION;
         requiredAddons[] = {"fieldlink_radios","fieldlink_short_range","cba_common","A3_Weapons_F_Items"};
-        units[] = {}; weapons[] = {FIELDLINK_LR_BASE};
+        units[] = {"fieldlink_radio_lr_station"}; weapons[] = {FIELDLINK_LR_BASE};
         versionAr[] = {FIELDLINK_VERSION_ARRAY};
     };
 };
@@ -17,10 +17,11 @@ class CfgWeapons {
         displayName = "Fieldlink Long Range Radio";
         descriptionShort = "Carryable long-range radio. Nominal clear-terrain range: 20 km. Select using the radio selector in Ctrl+P.";
         author = FIELDLINK_AUTHOR;
-        model = FIELDLINK_RADIO_ITEM_MODEL;
+        model = FIELDLINK_QPATH(long_range,data\fieldlink_lr20.p3d);
         picture = FIELDLINK_QPATH(short_range,ui\radio_152.paa);
         FIELDLINK_VAR(radios,item) = 1;
         FIELDLINK_VAR(radios,base) = FIELDLINK_LR_BASE;
+        ace_arsenal_uniqueBase = FIELDLINK_LR_BASE;
         FIELDLINK_VAR(radios,range) = FIELDLINK_LR_RANGE;
         class ItemInfo: CBA_MiscItem_ItemInfo {mass = 40;};
     };
@@ -38,4 +39,14 @@ class CfgFunctions {
 
 class Extended_PostInit_EventHandlers {
     class FIELDLINK_ADDON(long_range) {init = FIELDLINK_STRINGIFY(call FIELDLINK_FUNC(long_range,init));};
+};
+
+class CfgVehicles {
+ class fieldlink_radio_station;
+ class fieldlink_radio_lr_station: fieldlink_radio_station {
+  scope = 2;scopeCurator = 2;displayName = "Fieldlink LR-20 (Handset Station)";
+  model = FIELDLINK_QPATH(long_range,data\fieldlink_lr20.p3d);
+  fieldlink_radioClass = "fieldlink_radio_lr";
+
+ };
 };

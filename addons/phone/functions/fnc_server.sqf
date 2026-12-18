@@ -27,7 +27,7 @@ if (_action != "tick") exitWith {
   };
   call FIELDLINK_FUNC(phone,serverTick);
  };
- if (!alive _unit || {!(FIELDLINK_PHONE_ITEM in items _unit)} || {!(([_unit] call FIELDLINK_FUNC(voice,communication)) select 3)}) exitWith {};
+ if (!alive _unit || {([_unit,"Phone"] call FIELDLINK_FUNC(main,deviceItem) == "")} || {!(([_unit] call FIELDLINK_FUNC(voice,communication)) select 3)}) exitWith {};
  if (_action == "callback") then {
   private _rows = FIELDLINK_VAR(phone,missed) getOrDefault [getPlayerUID _unit,[]];
   private _row = _rows findIf {(_x select 0) isEqualTo _target};
@@ -37,7 +37,7 @@ if (_action != "tick") exitWith {
   private _other = objectFromNetId _target;
   FIELDLINK_VAR(phone,nextCall) = FIELDLINK_VAR(phone,nextCall)+1;
   private _token = FIELDLINK_VAR(phone,nextCall);
-  if (!isNull _other && {_other != _unit} && {isPlayer _other} && {alive _other} && {FIELDLINK_PHONE_ITEM in items _other} && {([_other] call FIELDLINK_FUNC(voice,communication)) select 3} && {isNil {FIELDLINK_VAR(phone,calls) get _target}}) then {
+  if (!isNull _other && {_other != _unit} && {isPlayer _other} && {alive _other} && {([_other,"Phone"] call FIELDLINK_FUNC(main,deviceItem) != "")} && {([_other] call FIELDLINK_FUNC(voice,communication)) select 3} && {isNil {FIELDLINK_VAR(phone,calls) get _target}}) then {
    FIELDLINK_VAR(phone,calls) set [_id,["dial",_target,serverTime,_token,getPlayerUID _other,name _other]];
    FIELDLINK_VAR(phone,calls) set [_target,["pending",_id,serverTime,_token,getPlayerUID _unit,name _unit]];
   } else {

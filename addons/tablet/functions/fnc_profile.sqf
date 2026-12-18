@@ -10,10 +10,10 @@ if (_version == 1) then {
  if (_role in ["RTO","Medic"]) then {_permissions = [toLower _role];};
  if (_role in ["Infantry","RTO","Medic","Zeus"]) then {_role = "Infantryman";};
 };
-if (!(_branch isEqualType "") || {!(_role in ([_branch] call fieldlink_fnc_tablet_branchRoles))} || {!(_permissions isEqualType [])} || {count _permissions > 40} || {(_permissions findIf {!(_x in ["home","bft","settings","messages","opboard","command","flight","squadron","myflight","engineer","teamservices","crew","platoon","mycrew","mysquad","intel","uav","cameras","alerts","orders","support","jtac","fo","logistics","artillery","squad","headquarters","medic","rto","fireteam","unassigned","squadManager"])}) >= 0}) exitWith {[]};
+if (!(_branch isEqualType "") || {!(_role in ([_branch] call fieldlink_fnc_tablet_branchRoles))} || {!(_permissions isEqualType [])} || {count _permissions > 40} || {(_permissions findIf {!(_x in ["home","bft","settings","messages","orbat","opboard","command","flight","squadron","myflight","engineer","teamservices","crew","platoon","mycrew","mysquad","intel","uav","cameras","alerts","orders","support","jtac","fo","logistics","artillery","squad","headquarters","medic","rto","fireteam","unassigned","squadManager"])}) >= 0}) exitWith {[]};
 if !(_prefs isEqualType [] && {count _prefs in [6,7,8,9,10,11]}) exitWith {[]};
 private _keys = _prefs select 0;
-if !(_keys isEqualType [] && {count _keys == 6} && {_keys isEqualTypeAll ""} && {(_keys findIf {!(_x in ["home","bft","settings","messages","opboard","command","flight","squadron","myflight","engineer","teamservices","crew","platoon","mycrew","squad","mysquad","intel","uav","cameras","medic","alerts","orders","support","jtac","fo"])}) < 0}) exitWith {[]};
+if !(_keys isEqualType [] && {count _keys == 6} && {_keys isEqualTypeAll ""} && {(_keys findIf {!(_x in ["home","bft","settings","messages","orbat","opboard","command","flight","squadron","myflight","engineer","teamservices","crew","platoon","mycrew","squad","mysquad","intel","uav","cameras","medic","alerts","orders","support","jtac","fo"])}) < 0}) exitWith {[]};
 if !((_prefs select [1,5]) isEqualTypeAll true) exitWith {[]};
 private _digits = _prefs param [6,6];
 if (!(_digits in [6,8,10])) exitWith {[]};

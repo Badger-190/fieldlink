@@ -3,7 +3,26 @@ if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 params ["_kind","_data"];
 disableSerialization;
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];
+private _slotNotice = "";
+if (_kind == "slotAssignment" && {(_data select 0) != player || {!alive player} || {([player,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}}) exitWith {};
+if (_kind == "slotAssignment") then {
+ _data params ["_unit","_access","_token","_notice"];
+ fieldlink_tablet_missionSlot = _token;
+ _slotNotice = _notice;
+ _kind = if (_access isEqualTo []) then {"expired"} else {
+  ["permissions","login"] select (fieldlink_tablet_role != (_access select 0) || {fieldlink_tablet_branch != (_access select 1)} || {fieldlink_tablet_sessionPlayer != player})
+ };
+ _data = _access;
+};
 switch (_kind) do {
+ case "orbatState": {if ((_data param [1,""]) == getPlayerUID player && {(_data param [6,""]) == str side group player}) then {["orbat",_data] call FIELDLINK_FUNC(tablet,web);};};
+ case "markerShareTargets": {
+  if (!isNull _d && {(_d getVariable ["page",""]) == "bft"} && {((_d getVariable ["markerPayload",[]]) param [5,-1]) == (_data select 0)} && {(_d getVariable ["markerControls",[]]) isNotEqualTo []}) then {
+   _d setVariable ["markerShareTargets",_data select 1];
+   _d setVariable ["markerSharePage",0];
+   ["show","share"] call FIELDLINK_FUNC(tablet,markerMenu);
+  };
+ };
  case "uavList";
  case "uavResult": {[_kind,_data] call FIELDLINK_FUNC(tablet,uavResponse);};
  case "commandState": {
@@ -37,6 +56,7 @@ switch (_kind) do {
  };
  case "planChunk": {
   _data params ["_uid","_side","_id","_draft","_revision","_ticket","_index","_total","_text"];
+  if (_draft && {_d getVariable ["planner",false]}) exitWith {};
   if (_uid != getPlayerUID player || {_side != str side group player} || {fieldlink_tablet_role == ""} || {_draft && {fieldlink_tablet_role != "Battlefield Commander"}}) exitWith {};
   if (_total < 1 || {_total > 30} || {_index < 0 || {_index >= _total}}) exitWith {};
   private _bufferKey = _id+str _draft;
@@ -52,8 +72,8 @@ switch (_kind) do {
    private _locate = _d getVariable ["opsLocate",[]];
    if (_locate isNotEqualTo [] && {(_locate select 0) == _id}) then {
     private _i = _locate select 2;
-    if (_i >= 0 && {_i < count (_plan select 3)}) then {["status",(_plan select 3 select _i select 0)+": "+(_plan select 3 select _i select 1)] call FIELDLINK_FUNC(tablet,web); private _r = _plan select 3 select _i select 2; private _m = _d displayCtrl 17810;
-     if (!isNull _m) then {_m ctrlMapAnimAdd [.1,(((_r select 2)-(_r select 0)) max ((_r select 3)-(_r select 1)))/worldSize*1.4,[((_r select 0)+(_r select 2))/2,((_r select 1)+(_r select 3))/2]];ctrlMapAnimCommit _m;};
+    if (_i >= 0 && {_i < count (_plan select 3)}) then {["status",(_plan select 3 select _i select 0)+": "+(_plan select 3 select _i select 1)] call FIELDLINK_FUNC(tablet,web); private _r = _plan select 3 select _i select 2; private _m = _d getVariable ["mapControl",controlNull];
+     if (!isNull _m) then {_m ctrlMapAnimAdd [.1,(["span",_r] call FIELDLINK_FUNC(tablet,opsArea))/worldSize*1.4,(["center",_r] call FIELDLINK_FUNC(tablet,opsArea))];ctrlMapAnimCommit _m;};
     }; _d setVariable ["opsLocate",[]];
    };
   };
@@ -81,15 +101,16 @@ switch (_kind) do {
   ["support"] call FIELDLINK_FUNC(tablet,web);
  };
  case "supportSent": {if (!isNull _d) then {_d setVariable ["supportDraft",[]]; _d setVariable ["supportToken",""]; _d setVariable ["supportOpen",_data];}; ["supportReset"] call FIELDLINK_FUNC(tablet,web); ["supportSync",[fieldlink_tablet_supportCursor,true]] call FIELDLINK_FUNC(tablet,request);};
- case "supportResult": {["supportSync",[fieldlink_tablet_supportCursor,true]] call FIELDLINK_FUNC(tablet,request);};
+ case "supportResult": {if (_data isEqualType "") then {["status",_data] call FIELDLINK_FUNC(tablet,web);}; ["supportSync",[fieldlink_tablet_supportCursor,true]] call FIELDLINK_FUNC(tablet,request);};
  case "supportError": {["status",_data] call FIELDLINK_FUNC(tablet,web);};
  case "drawings": {
-  _data params ["_side","_group","_rows","_ids",["_more",false]];
+  _data params ["_side","_group","_rows","_ids",["_more",false],["_debrief",false]];
   if (_side != str side group player || {_group != group player} || {fieldlink_tablet_role == ""}) exitWith {};
+  if (_debrief != fieldlink_tablet_debrief) exitWith {};
   fieldlink_tablet_drawingGroup = _group; fieldlink_tablet_drawingReceived = diag_tickTime;
   fieldlink_tablet_drawingsClient = fieldlink_tablet_drawingsClient select {(_x select 0) in _ids};
   {private _row = _x; if ((fieldlink_tablet_drawingsClient findIf {(_x select 0) == (_row select 0)}) < 0) then {fieldlink_tablet_drawingsClient pushBack _row;};} forEach _rows;
-  if (_more) then {[] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0}]] call FIELDLINK_FUNC(tablet,request);};};
+  if (_more) then {[] spawn {uiSleep .3; ["drawingSync",[fieldlink_tablet_drawingsClient apply {_x select 0},fieldlink_tablet_debrief]] call FIELDLINK_FUNC(tablet,request);};};
  };
  case "drawingError": {["status",_data] call FIELDLINK_FUNC(tablet,web);};
  case "orders": {
@@ -145,7 +166,7 @@ switch (_kind) do {
    fieldlink_tablet_alertCursor = fieldlink_tablet_alertCursor max (_row select 0);
   } forEach _rows;
   if (count fieldlink_tablet_alerts > 100) then {fieldlink_tablet_alerts deleteRange [0,count fieldlink_tablet_alerts-100];};
-  if (_sound != "" && {alive player} && {"fieldlink_tablet" in items player}) then {[_sound] call FIELDLINK_FUNC(tablet,notification);};
+  if (_sound != "" && {alive player} && {([player,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")}) then {[_sound] call FIELDLINK_FUNC(tablet,notification);};
   ["alerts"] call FIELDLINK_FUNC(tablet,web);
  };
 
@@ -171,7 +192,7 @@ switch (_kind) do {
    if ((fieldlink_tablet_mail findIf {(_x select 0) == (_row select 0)}) < 0) then {fieldlink_tablet_mail pushBack _row; if ((_row select 4) != _uid && {(_row select 6) > fieldlink_tablet_mailAlertAfter}) then {_newIncoming = true;};};
    fieldlink_tablet_mailCursor = fieldlink_tablet_mailCursor max (_row select 0);
   } forEach _rows;
-  if (_newIncoming && {alive player} && {"fieldlink_tablet" in items player} && {diag_tickTime-fieldlink_tablet_mailSoundAt >= 2}) then {["message"] call fieldlink_fnc_tablet_notification; fieldlink_tablet_mailSoundAt = diag_tickTime;};
+  if (_newIncoming && {alive player} && {([player,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")} && {diag_tickTime-fieldlink_tablet_mailSoundAt >= 2}) then {["message"] call fieldlink_fnc_tablet_notification; fieldlink_tablet_mailSoundAt = diag_tickTime;};
   if (count fieldlink_tablet_mail > 100) then {fieldlink_tablet_mail deleteRange [0,count fieldlink_tablet_mail-100];};
   private _ids = fieldlink_tablet_mail apply {_x select 0};
   fieldlink_tablet_mailRead = fieldlink_tablet_mailRead select {_x in _ids};
@@ -244,8 +265,8 @@ switch (_kind) do {
 
    };
    if (_previousRole != fieldlink_tablet_role || {_d getVariable ["restoreProfile",[]] isNotEqualTo []}) then {
-    private _legacy = if (fieldlink_tablet_role == "Squad Leader") then {profileNamespace getVariable ["fieldlink_tablet_squadProfile",[]]} else {[]};
-    private _saved = [profileNamespace getVariable ["fieldlink_tablet_squadProfile_"+fieldlink_tablet_role,_legacy]] call fieldlink_fnc_tablet_squadValidate;
+    private _legacy = if (fieldlink_tablet_role == "Squad Leader") then {(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_tablet_squadProfile",[]]} else {[]};
+    private _saved = [(call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_tablet_squadProfile_"+fieldlink_tablet_role,_legacy]] call fieldlink_fnc_tablet_squadValidate;
     if (_saved isEqualTo []) then {_saved = ["",["RED","BLUE"],[[["","",false,false],["","",false,false],["","",false,false],["","",false,false]],[["","",false,false],["","",false,false],["","",false,false],["","",false,false]]]];};
     fieldlink_tablet_squadDraft = _saved;
    };
@@ -254,3 +275,5 @@ switch (_kind) do {
   };
  };
 };
+
+if (_slotNotice != "" && {!isNull _d}) then {["status",_slotNotice] call FIELDLINK_FUNC(tablet,web);};

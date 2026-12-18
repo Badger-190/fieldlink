@@ -10,6 +10,7 @@ if (_mapping isEqualTo []) then {
   params ["_name"];private _n = toLower _name;
   if ((["handle","wiper","engine","gear","weapon","bay","destruct","damage"] findIf {_n find _x >= 0}) >= 0) exitWith {0};
   if (_n find "door" >= 0) exitWith {1};
+  if (_n find "hatch" >= 0) exitWith {0.8};
   if (_n find "window" >= 0) exitWith {0.65};0
  };
  private _animations = getArray (_cfg >> "fieldlink_speaker_cabinAnimations");
@@ -32,4 +33,7 @@ if (count _hits == 3) then {
   if (_weight > 0) then {_damage pushBack [(_hits select 2) select _forEachIndex,_weight];};
  } forEach (_hits select 0);
 };
-[_samples,_damage] call FIELDLINK_FUNC(speaker,openingLevel)
+private _opening = [_samples,_damage] call FIELDLINK_FUNC(speaker,openingLevel);
+// Turned-out crew expose an occupied hatch even when a mod has no named hatch animation.
+if ((crew _vehicle findIf {isTurnedOut _x}) >= 0) then {_opening = _opening max 0.8;};
+_opening

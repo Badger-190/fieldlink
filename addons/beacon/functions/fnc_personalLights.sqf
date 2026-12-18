@@ -26,7 +26,7 @@ private _keep = [];
 {
  _x params ["_beacon","_lights"];
  if (isNull _beacon || {player distance _beacon > 1600}) then {{deleteVehicle _x;} forEach _lights;} else {
-  private _active = alive _beacon && {_beacon getVariable ["fieldlink_beacon_active",false]} && {!isObjectHidden _beacon} && {alive (_beacon getVariable ["fieldlink_personal_activator",objNull])};
+  private _active = alive _beacon && {_beacon getVariable ["fieldlink_beacon_active",false]} && {!([_beacon] call FIELDLINK_FUNC(main,empDisabled))} && {!isObjectHidden _beacon} && {alive (_beacon getVariable ["fieldlink_personal_activator",objNull])};
   private _pulse = _active && {[serverTime-(_beacon getVariable ["fieldlink_personal_epoch",serverTime])] call fieldlink_fnc_beacon_personalPulse};
   (_lights select 0) setLightIntensity ([0,150] select (_pulse && {_beacon getVariable ["fieldlink_personal_red",true]}));
   (_lights select 1) setLightIntensity ([0,150] select _pulse);

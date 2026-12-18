@@ -1,0 +1,11 @@
+name = "Fieldlink Halo Equipment Example"
+prefix = "ib_halo"
+mainprefix = "z"
+
+[version]
+path = "addons/main/script_macros.hpp"
+git_hash = 0
+
+[files]
+include = ["mod.cpp", "README.md", "NOTICE.md", "LICENSE"]
+exclude = ["tools/**", "previews/**", "**/*.svg", "**/*.png", "**/tablet.css"]

@@ -4,15 +4,25 @@ class CfgPatches {
         name = FIELDLINK_ADDON_NAME(Radios);
         author = FIELDLINK_AUTHOR;
         requiredVersion = FIELDLINK_REQUIRED_VERSION;
-        requiredAddons[] = {"fieldlink_main","fieldlink_voice","A3_UI_F","A3_Modules_F","cba_common","cba_settings","cba_xeh","A3_Props_F_Enoch_Military_Equipment"};
-        units[] = {"fieldlink_radioNetPlanModule","fieldlink_radioPresetsZeus"}; weapons[] = {FIELDLINK_BOOSTER_ITEM};
+        requiredAddons[] = {"fieldlink_main","fieldlink_voice","A3_UI_F","A3_Modules_F","A3_Structures_F","cba_common","cba_settings","cba_xeh","A3_Props_F_Enoch_Military_Equipment"};
+        units[] = {"fieldlink_radioNetPlanModule","fieldlink_radioPresetsZeus"}; weapons[] = {FIELDLINK_BOOSTER_ITEM,"fieldlink_radio_programmer"};
         versionAr[] = {FIELDLINK_VERSION_ARRAY};
     };
 };
 class CfgWeapons {
     class CBA_MiscItem;
     class CBA_MiscItem_ItemInfo;
+    class fieldlink_radio_programmer: CBA_MiscItem {
+        scope = 1; scopeArsenal = 0;
+        displayName = "Fieldlink Radio Programmer";
+        fieldlink_deviceType = "Programmer";
+        model = "\A3\Weapons_F\Items\GPS";
+        picture = "\A3\Weapons_F\Data\UI\gear_item_gps_ca.paa";
+        class ItemInfo: CBA_MiscItem_ItemInfo {mass = 4;};
+    };
     class fieldlink_booster_antenna: CBA_MiscItem {
+        fieldlink_deviceType = "Booster";
+        fieldlink_booster_object = FIELDLINK_BOOSTER_OBJECT;
         scope = 2; scopeArsenal = 2;
         author = FIELDLINK_AUTHOR;
         displayName = "Fieldlink Booster Antenna";
@@ -29,6 +39,14 @@ class CfgFunctions {
         class radios {
             FIELDLINK_REGISTER_FUNCTION(radios,preInit);
             FIELDLINK_REGISTER_FUNCTION(radios,init);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldProfile);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldNetRows);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldEden);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldTick);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldRegister);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldDiscover);
+            FIELDLINK_REGISTER_FUNCTION(radios,handsetServer);
+            FIELDLINK_REGISTER_FUNCTION(radios,handsetActions);
             FIELDLINK_REGISTER_FUNCTION(radios,presetValidate);
             FIELDLINK_REGISTER_FUNCTION(radios,presetState);
             FIELDLINK_REGISTER_FUNCTION(radios,presetList);
@@ -39,6 +57,12 @@ class CfgFunctions {
             FIELDLINK_REGISTER_FUNCTION(radios,presetEden);
             FIELDLINK_REGISTER_FUNCTION(radios,presetEditor);
             FIELDLINK_REGISTER_FUNCTION(radios,programmer);
+            FIELDLINK_REGISTER_FUNCTION(radios,channels);
+            FIELDLINK_REGISTER_FUNCTION(radios,channelPage);
+            FIELDLINK_REGISTER_FUNCTION(radios,scanServer);
+            FIELDLINK_REGISTER_FUNCTION(radios,scanTick);
+            FIELDLINK_REGISTER_FUNCTION(radios,channelKeys);
+
 
             FIELDLINK_REGISTER_FUNCTION(radios,boosterRequest);
             FIELDLINK_REGISTER_FUNCTION(radios,boosterPlacement);
@@ -54,6 +78,8 @@ class CfgFunctions {
 
             FIELDLINK_REGISTER_FUNCTION(radios,inventory);
             FIELDLINK_REGISTER_FUNCTION(radios,base);
+            FIELDLINK_REGISTER_FUNCTION(radios,family);
+            FIELDLINK_REGISTER_FUNCTION(radios,isPrototype);
             FIELDLINK_REGISTER_FUNCTION(radios,name);
             FIELDLINK_REGISTER_FUNCTION(radios,vehicleRadio);
             FIELDLINK_REGISTER_FUNCTION(radios,vehicleStation);
@@ -62,6 +88,12 @@ class CfgFunctions {
             FIELDLINK_REGISTER_FUNCTION(radios,server);
             FIELDLINK_REGISTER_FUNCTION(radios,response);
             FIELDLINK_REGISTER_FUNCTION(radios,tick);
+            FIELDLINK_REGISTER_FUNCTION(radios,ptt);
+            FIELDLINK_REGISTER_FUNCTION(radios,pttBlocked);
+            FIELDLINK_REGISTER_FUNCTION(radios,arsenalActive);
+            FIELDLINK_REGISTER_FUNCTION(radios,pttKeyMatch);
+            FIELDLINK_REGISTER_FUNCTION(radios,pttUi);
+
             FIELDLINK_REGISTER_FUNCTION(radios,uiTick);
             FIELDLINK_REGISTER_FUNCTION(radios,channel);
             FIELDLINK_REGISTER_FUNCTION(radios,input);
@@ -79,6 +111,8 @@ class CfgFunctions {
             FIELDLINK_REGISTER_FUNCTION(radios,towerTick);
             FIELDLINK_REGISTER_FUNCTION(radios,towerMarkers);
             FIELDLINK_REGISTER_FUNCTION(radios,pathLoss);
+            FIELDLINK_REGISTER_FUNCTION(radios,pathSpectrum);
+            FIELDLINK_REGISTER_FUNCTION(radios,antennaEnvironment);
             FIELDLINK_REGISTER_FUNCTION(radios,range);
             FIELDLINK_REGISTER_FUNCTION(radios,toggleCode);
             FIELDLINK_REGISTER_FUNCTION(radios,maxChannel);
@@ -89,6 +123,11 @@ class CfgFunctions {
 class Extended_PreInit_EventHandlers {
     class FIELDLINK_ADDON(radios) {init = FIELDLINK_STRINGIFY(call FIELDLINK_FUNC(radios,preInit));};
 };
+class Extended_Init_EventHandlers {
+ class fieldlink_radio_station {
+  class fieldlink_radios_station {init = "_this call fieldlink_fnc_radios_worldRegister";};
+ };
+};
 class Extended_PostInit_EventHandlers {
     class FIELDLINK_ADDON(radios) {init = FIELDLINK_STRINGIFY(call FIELDLINK_FUNC(radios,init));};
 };
@@ -96,6 +135,7 @@ class CfgRemoteExec {
     class Functions {
         class FIELDLINK_FUNC(radios,boosterServer) {allowedTargets = 2; jip = 0;};
         class FIELDLINK_FUNC(radios,boosterNotice) {allowedTargets = 1; jip = 0;};
+        class FIELDLINK_FUNC(radios,handsetServer) {allowedTargets = 2; jip = 0;};
         class FIELDLINK_FUNC(radios,server) {allowedTargets = 2; jip = 0;};
         class FIELDLINK_FUNC(radios,debugRequest) {allowedTargets = 2; jip = 0;};
         class FIELDLINK_FUNC(radios,response) {allowedTargets = 1; jip = 0;};
@@ -121,6 +161,17 @@ class FIELDLINK_VAR(radios,screenButton): RscButton {
 };
 
 class CfgVehicles {
+ // Use the same established prop base as Fieldlink speakers and beacons.
+ // A forward declaration must not create or reopen an incomplete engine class.
+ class House_F;
+ class fieldlink_radio_station: House_F {
+  scope = 0; scopeCurator = 0; displayName = "Fieldlink Radio Station";
+  editorCategory = FIELDLINK_STRINGIFY(FIELDLINK_CATEGORY); editorSubcategory = "fieldlink_equipment";
+  vehicleClass = "Small_items"; simulation = "house"; armor = 10; destrType = "DestructNo";
+  class Attributes {
+   class fieldlink_worldPlan {property = "fieldlink_worldPlan";displayName = "Fixed radio programming";tooltip = "Set PRI/ADD, default channel and monitored channels. Speakers start enabled; handset programming is locked.";control = "fieldlink_worldRadioAttribute";typeName = "STRING";defaultValue = "'[]'";expression = "_this setVariable ['fieldlink_worldPlan',_value];";};
+  };
+ };
  class Logic;
  class Module_F: Logic {class AttributesBase {class Edit;class Combo;};class ModuleDescription;};
  class fieldlink_radioNetPlanModule: Module_F {
@@ -130,7 +181,7 @@ class CfgVehicles {
    class Channels: Edit {
     property = "fieldlink_netPlan_channels";displayName = "Radio channels";control = "fieldlink_netPlanAttribute";
     typeName = "STRING";defaultValue = "'[]'";expression = "_this setVariable ['Channels',_value];";
-    tooltip = "Ten starting rows. Add more as needed, up to 128 mission entries. Name, frequency and optional code. Radio type follows frequency.";
+    tooltip = "Ten starting rows, expandable to 128. Leave ADD blank for a frequency preset, or enter PRI and ADD to create a paired channel. Both frequencies must belong to the same SR/LR band.";
    };
    class Audience: Combo {
     property = "fieldlink_netPlan_audience";displayName = "Available to";typeName = "NUMBER";defaultValue = "0";expression = "_this setVariable ['Audience',_value];";
@@ -139,14 +190,14 @@ class CfgVehicles {
     };
    };
   };
-  class ModuleDescription: ModuleDescription {description = "Mission radio presets. No synchronization needed. Radios display only compatible entries. Zeus can edit the running plan with Configure Radio Presets.";};
+  class ModuleDescription: ModuleDescription {description = "Radio Net Plan for fixed and placed radios. No synchronization needed. Carried-radio programmers use personal channels. Zeus can edit the running plan with Configure Radio Presets.";};
  };
  class fieldlink_radioPresetsZeus: Module_F {
   scope = 1;scopeCurator = 2;displayName = "Configure Radio Presets";category = "fieldlink_modules";author = FIELDLINK_AUTHOR;
   function = "";curatorInfoType = "";isGlobal = 1;isTriggerActivated = 0;isDisposable = 1;
  };
 };
-class Cfg3DEN {class Attributes {class Edit;class fieldlink_netPlanAttribute: Edit {
+class Cfg3DEN {class Attributes {class Edit;class fieldlink_worldRadioAttribute: Edit {attributeLoad = "['attributeLoad',_this,_value] call fieldlink_fnc_radios_worldEden";attributeSave = "['attributeSave',_this] call fieldlink_fnc_radios_worldEden";};class fieldlink_netPlanAttribute: Edit {
  attributeLoad = "['attributeLoad',_this,_value] call fieldlink_fnc_radios_presetEden";
  attributeSave = "['attributeSave',_this] call fieldlink_fnc_radios_presetEden";
 };};};
@@ -160,3 +211,5 @@ class fieldlink_radios_programmerButton: RscButton {
  colorBackgroundActive[] = {.32,.30,.19,1};colorFocused[] = {.25,.25,.17,1};
  colorBackgroundDisabled[] = {.09,.10,.08,1};colorDisabled[] = {.45,.45,.40,1};colorShadow[] = {0,0,0,0};
 };
+
+class fieldlink_worldRadioDialog {idd = 17810;movingEnable = 0;enableSimulation = 1;onLoad = "['load',_this select 0] call fieldlink_fnc_radios_worldEden";class controls {};};

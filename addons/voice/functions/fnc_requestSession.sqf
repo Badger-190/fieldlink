@@ -8,7 +8,7 @@ if (serverTime - _last < 4) exitWith {};
 _unit setVariable [FIELDLINK_QVAR(voice,lastRequest), serverTime];
 private _id = owner _unit;
 private _secret = FIELDLINK_EXTENSION callExtension format ["grant %1", _id];
-if (count _secret != 64) exitWith {diag_log "Fieldlink: voice session could not be issued";};
+if (count _secret != 64) exitWith {[{"Fieldlink: voice session could not be issued"}] call FIELDLINK_FUNC(main,rptLog);};
 FIELDLINK_VAR(voice,sessions) set [str _id, _unit];
 // Public identity only, never the session key. Used to ignore the speaker's body in acoustic rays.
 _unit setVariable [FIELDLINK_QVAR(voice,peerId), str _id, true];

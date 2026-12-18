@@ -10,7 +10,7 @@ private _call = FIELDLINK_VAR(phone,call);
 switch (_action) do {
     case "volUp";
     case "volDown": {FIELDLINK_VAR(phone,prefs) set [2,((FIELDLINK_VAR(phone,prefs) select 2)+([-1,1] select (_action == "volUp"))) max 0 min 5];};
-    case "save": {profileNamespace setVariable [FIELDLINK_QVAR(phone,prefs),+FIELDLINK_VAR(phone,prefs)]; saveProfileNamespace;};
+    case "save": {(call FIELDLINK_FUNC(main,storageNamespace)) setVariable [FIELDLINK_QVAR(phone,prefs),+FIELDLINK_VAR(phone,prefs)]; call FIELDLINK_FUNC(main,storageFlush);};
     case "digit": {
         if (_page == "snake") exitWith {};
         FIELDLINK_VAR(phone,page) = "home";

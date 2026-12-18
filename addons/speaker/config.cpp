@@ -24,7 +24,11 @@ class CfgVehicles {
         vehicleClass = "Small_items";
         mapSize = 0.35;
         armor = 10;
-        destrType = "DestructNo";
+        destrType = "DestructDefault";
+        fuelCapacity = 0;
+        fuelExplosionPower = 0;
+        explosionEffect = "";
+        class DestructionEffects {};
         simulation = "house";
         hiddenSelections[] = {"body", "details"};
         hiddenSelectionsTextures[] = {FIELDLINK_QPATH(speaker,body_black_co.paa), FIELDLINK_QPATH(speaker,details_black_co.paa)};
@@ -74,6 +78,9 @@ class CfgFunctions {
  FIELDLINK_REGISTER_FUNCTION(speaker,ai);
  FIELDLINK_REGISTER_FUNCTION(speaker,ace);
  FIELDLINK_REGISTER_FUNCTION(speaker,occlusion);
+ FIELDLINK_REGISTER_FUNCTION(speaker,acousticPath);
+ FIELDLINK_REGISTER_FUNCTION(speaker,outdoorPath);
+ FIELDLINK_REGISTER_FUNCTION(speaker,listenGain);
  };};
 };
 class Extended_PreInit_EventHandlers {class fieldlink_speaker {init = "call fieldlink_fnc_speaker_preInit";};};
@@ -92,6 +99,7 @@ class fieldlink_speaker_dialog {
 class CfgWeapons {
  class CBA_MiscItem; class CBA_MiscItem_ItemInfo;
  class fieldlink_speaker_item_black: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Black)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -99,6 +107,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_gray: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Gray)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -106,6 +115,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_pink: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Pink)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -113,6 +123,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_blue: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Blue)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -120,6 +131,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_purple: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Purple)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -127,6 +139,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_red: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Red)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";
@@ -134,6 +147,7 @@ class CfgWeapons {
  class ItemInfo: CBA_MiscItem_ItemInfo {mass = 12;};
  };
  class fieldlink_speaker_item_orange: CBA_MiscItem {
+  fl_emp_electronic = 1;
  scope = 2; scopeArsenal = 2; displayName = "BBB Portable Speaker (Orange)";
  model = FIELDLINK_QPATH(speaker,charge6.p3d);
  picture = "\A3\Weapons_F\Data\UI\gear_item_radio_ca.paa";

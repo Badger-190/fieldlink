@@ -16,7 +16,8 @@ if (_eat) then {
     playSound "fieldlink_phone_eat";
     if (FIELDLINK_VAR(phone,score) > FIELDLINK_VAR(phone,highScore)) then {
         FIELDLINK_VAR(phone,highScore) = FIELDLINK_VAR(phone,score);
-        profileNamespace setVariable [FIELDLINK_QVAR(phone,highScore),FIELDLINK_VAR(phone,highScore)];
+        (call FIELDLINK_FUNC(main,storageNamespace)) setVariable [FIELDLINK_QVAR(phone,highScore),FIELDLINK_VAR(phone,highScore)];
+        call FIELDLINK_FUNC(main,storageFlush);
     };
     private _free = [];
     for "_row" from 0 to (FIELDLINK_PHONE_ROWS - 1) do {for "_column" from 0 to (FIELDLINK_PHONE_COLUMNS - 1) do {if (!([_column,_row] in _body)) then {_free pushBack [_column,_row];};};};

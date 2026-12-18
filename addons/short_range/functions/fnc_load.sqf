@@ -1,6 +1,7 @@
 #include "..\script_component.hpp"
 disableSerialization;
 params ["_display"];
+_display setVariable ["fieldlink_uiItem",FIELDLINK_VAR(radios,selected)];
 private _base = ([FIELDLINK_VAR(radios,selected)] call FIELDLINK_FUNC(radios,base));
 _display setVariable [FIELDLINK_QVAR(radios,panelBase),_base];
 if (_base == FIELDLINK_LR_BASE) exitWith {[_display] call FIELDLINK_FUNC(long_range,load);};
@@ -10,7 +11,8 @@ private _left = safeZoneX + safeZoneW / 2 - _w / 2;
 private _top = safeZoneY + safeZoneH * 0.015;
 private _picture = _display ctrlCreate ["RscPicture",-1];
 _picture ctrlSetPosition [_left,_top,_w,_h];
-_picture ctrlSetText FIELDLINK_QPATH(short_range,ui\radio_152.paa);
+_picture ctrlSetText (["value","srTexture",FIELDLINK_QPATH(short_range,ui\radio_152.paa)] call FIELDLINK_FUNC(main,theme));
+_picture setVariable ["fieldlink_uiRole","frame"];
 _picture ctrlCommit 0;
 private _label = _display ctrlCreate ["RscStructuredText",FIELDLINK_RADIO_LABEL];
 _label ctrlSetPosition [_left + _w * 0.395,_top + _h * 0.481,_w * 0.20,_h * 0.017];
@@ -22,8 +24,8 @@ _screen ctrlSetBackgroundColor [0,0,0,0]; _screen ctrlCommit 0;
 private _edit = _display ctrlCreate ["RscEdit",FIELDLINK_RADIO_EDIT];
 _edit ctrlSetPosition [_left + _w * 0.4,_top + _h * 0.499,_w * 0.184,_h * 0.025];
 _edit ctrlSetBackgroundColor [0,0,0,0];
-_edit ctrlSetTextColor [0.06,0.12,0,1];
-_edit ctrlSetFont "EtelkaMonospacePro";
+_edit ctrlSetTextColor (["color","radioInk",[0.06,0.12,0,1]] call FIELDLINK_FUNC(main,theme));
+_edit ctrlSetFont (["value","radioFont","EtelkaMonospacePro"] call FIELDLINK_FUNC(main,theme));
 _edit ctrlSetFontHeight (_h * 0.018);
 _edit ctrlSetTooltip "Channel: 100.0 to 512.0. Fourth digit inserts the decimal after three digits. Code: four digits. ENT applies.";
 _edit ctrlCommit 0;
@@ -56,6 +58,7 @@ private _buttons = [
     _control ctrlSetPosition [_left+_w*_xPos,_top+_h*_yPos,_w*_width,_h*_height];
     _control ctrlSetTooltip _tooltip;
     _control setVariable [FIELDLINK_QVAR(short_range,action),_action];
+    _control setVariable ["fieldlink_uiRole","action:"+_action];
     _control ctrlAddEventHandler ["MouseButtonDown",{
         params ["_control","_button"];
         [_control getVariable FIELDLINK_QVAR(short_range,action),_button] call FIELDLINK_FUNC(short_range,action);
@@ -83,3 +86,5 @@ _speaker ctrlCommit 0;
 ["init",_display,"fieldlink_152_panelPosition",[_left+_w*0.33,_top,_w*0.30,_h],[_left+_w*0.365,_top+_h*0.29,_w*0.25,_h*0.12]] call FIELDLINK_FUNC(main,panelDrag);
 
 ["init",_display,_picture,"SR"] call FIELDLINK_FUNC(radios,programmer);
+
+["layout","SR",_display,[]] call FIELDLINK_FUNC(main,uiProvider);

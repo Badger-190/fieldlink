@@ -50,13 +50,18 @@ if (FIELDLINK_VAR(voice,debugActive)) then {
         };
     };
 };
+["tick"] call FIELDLINK_FUNC(voice,intercomClient);
+call FIELDLINK_FUNC(voice,zeusClient);
 private _position = eyePos player;
-([player] call FIELDLINK_FUNC(voice,vehicleProfile)) params ["_vehicle","_cabin","_exposed"];
+([player] call FIELDLINK_FUNC(voice,infantryPhoneProfile)) params ["_vehicle","_cabin","_exposed"];
 private _vehicleId = if (isNull _vehicle) then {"-"} else {netId _vehicle;};
 private _direction = vectorNormalized ((positionCameraToWorld [0,0,1]) vectorDiff (positionCameraToWorld [0,0,0]));
 private _range = FIELDLINK_VOICE_RANGES select _level;
 if (FIELDLINK_VAR(voice,clientStarted)) then {
-    FIELDLINK_EXTENSION callExtension format ["state %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17", _position select 0, _position select 1, _position select 2, _direction select 0, _direction select 1, _direction select 2, _range, [0,1] select _active, FIELDLINK_VAR(voice,threshold), FIELDLINK_VAR(voice,gain), [1,0] select FIELDLINK_VAR(voice,muted),[0,1] select _hearing,[0,1] select _proximity,[0,1] select _radio,_vehicleId,_cabin,[0,1] select _exposed];
+    private _ic = [player] call FIELDLINK_FUNC(voice,intercomProfile);
+    _ic set [1,missionNamespace getVariable ["fieldlink_intercomConnected",true]];
+    _ic set [2,missionNamespace getVariable ["fieldlink_intercomAll",false]];
+    FIELDLINK_EXTENSION callExtension format ["state %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13 %14 %15 %16 %17 %18 %19 %20 %21 %22", _position select 0, _position select 1, _position select 2, _direction select 0, _direction select 1, _direction select 2, _range, [0,1] select _active, FIELDLINK_VAR(voice,threshold), FIELDLINK_VAR(voice,gain), [1,0] select FIELDLINK_VAR(voice,muted),[0,1] select _hearing,[0,1] select _proximity,[0,1] select _radio,_vehicleId,_cabin,[0,1] select _exposed,_ic select 0,parseNumber (_ic select 1),parseNumber (_ic select 2),FIELDLINK_VAR(voice,intercomGain),parseNumber (_ic select 4)];
     // Discover new talkers promptly; the function caches expensive geometry checks.
     call FIELDLINK_FUNC(voice,updateOcclusion);
 };

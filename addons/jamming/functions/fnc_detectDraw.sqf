@@ -2,8 +2,9 @@
 disableSerialization;
 params ["_d",["_hud",false],["_rebuild",false]];
 if (isNull _d) exitWith {};
+_hud = _d getVariable ["hud",_hud];
 if (_rebuild) then {{ctrlDelete _x;} forEach allControls _d;_d setVariable ["built",false];_d setVariable ["hackBuilt",false];_d setVariable ["gameBuilt",""];};
-if (!isNil "fieldlink_fnc_beacon_toolDraw" && {(missionNamespace getVariable ["fieldlink_tool_app","home"]) != "jammer"} && {!(missionNamespace getVariable ["fieldlink_jamming_hackView",false])}) exitWith {[_d,_hud] call fieldlink_fnc_beacon_toolDraw;};
+if (!isNil "fieldlink_fnc_beacon_toolDraw" && {(missionNamespace getVariable ["fieldlink_tool_app","home"]) != "jammer"} && {!(missionNamespace getVariable ["fieldlink_jamming_hackView",false])}) exitWith {[_d,_hud] call fieldlink_fnc_beacon_toolDraw;["layout","SignalTool",_d,[_hud,missionNamespace getVariable ["fieldlink_tool_app","home"]]] call FIELDLINK_FUNC(main,uiProvider);};
 if (!(_d getVariable ["built",false])) then {
  _d setVariable ["built",true];_d setVariable ["hud",_hud];
  private _pos = uiNamespace getVariable ["fieldlink_jamming_position",[safeZoneX+safeZoneW*0.7,safeZoneY+safeZoneH*0.12]];
@@ -72,7 +73,7 @@ if (!_hud && {_offset isNotEqualTo []}) then {
  _g ctrlSetPosition [_x,_y];_g ctrlCommit 0;
  uiNamespace setVariable ["fieldlink_jamming_position",[_x,_y]];
 };
-if (missionNamespace getVariable ["fieldlink_jamming_hackView",false]) exitWith {[_d] call fieldlink_fnc_jamming_hackDraw;};
+if (missionNamespace getVariable ["fieldlink_jamming_hackView",false]) exitWith {[_d] call fieldlink_fnc_jamming_hackDraw;["layout","SignalTool",_d,[_hud,"hack"]] call FIELDLINK_FUNC(main,uiProvider);};
 if (!_hud) then {
  private _target = missionNamespace getVariable ["fieldlink_jamming_hackCandidate",objNull];
  private _goal = [player,_target] call fieldlink_fnc_jamming_hackGoal;
@@ -106,3 +107,5 @@ _d setVariable ["bearing",_smooth];_d setVariable ["bearingTime",diag_tickTime];
 // responds immediately, independently of the server scan interval.
 private _relative = (_smooth - getDir player + 360) mod 360;
 _arrow ctrlSetAngle [_relative,0.5,0.5];
+
+["layout","SignalTool",_d,[_hud,"jammer"]] call FIELDLINK_FUNC(main,uiProvider);

@@ -3,7 +3,7 @@ params ["_unit"];
 private _access = [_unit] call FIELDLINK_FUNC(tablet,access);
 private _mode = [_access select 0,_access select 1,_access select 3] call FIELDLINK_FUNC(tablet,orderMode);
 private _side = side group _unit; private _uid = getPlayerUID _unit;
-private _eligible = allPlayers select {_x != _unit && {alive _x} && {side group _x == _side} && {getPlayerUID _x != ""} && {"fieldlink_tablet" in items _x}};
+private _eligible = allPlayers select {_x != _unit && {alive _x} && {side group _x == _side} && {getPlayerUID _x != ""} && {([_x,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")}};
 private _targets = [];
 if (_mode == "commander") then {
  {private _s = fieldlink_tablet_sessions getOrDefault [getPlayerUID _x,[]];

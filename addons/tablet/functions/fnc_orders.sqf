@@ -1,7 +1,7 @@
 #include "..\script_component.hpp"
 // Only reached through authenticated tablet server dispatcher.
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_payload",[],[[]]]];
-if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner != owner _unit} || {!alive _unit} || {!isPlayer _unit} || {!("fieldlink_tablet" in items _unit)}) exitWith {};
+if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner != owner _unit} || {!alive _unit} || {!isPlayer _unit} || {([_unit,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {};
 private _uid = getPlayerUID _unit; private _side = side group _unit;
 private _session = fieldlink_tablet_sessions getOrDefault [_uid,[]];
 if ((_session param [0,objNull]) != _unit || {(_session param [1,sideUnknown]) != _side}) exitWith {};

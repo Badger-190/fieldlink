@@ -9,6 +9,7 @@ private _shell = _display ctrlCreate ["RscPicture",-1];
 // Square texture has one-sixth padding at each side; controls use the handset canvas.
 _shell ctrlSetPosition [_x-_w*0.25,_y,_w*1.5,_h];
 _shell ctrlSetText FIELDLINK_QPATH(phone,ui\phone.paa);
+_shell setVariable ["fieldlink_uiRole","frame"];
 _shell ctrlCommit 0;
 ["create",_display,[_x+_w*0.29,_y+_h*0.183,_w*0.42,_h*0.257]] call FIELDLINK_FUNC(phone,web);
 {
@@ -18,6 +19,7 @@ _shell ctrlCommit 0;
     _button ctrlSetText "";
     _button ctrlSetTooltip _caption;
     _button setVariable [FIELDLINK_QVAR(phone,action),_action];
+    _button setVariable ["fieldlink_uiRole","action:"+_action];
     _button ctrlAddEventHandler ["ButtonClick",{
         private _action = (_this select 0) getVariable FIELDLINK_QVAR(phone,action);
         if (FIELDLINK_VAR(phone,page) != "snake" || {!(_action in ["up","down"])}) then {[_action] call FIELDLINK_FUNC(phone,action);};
@@ -52,9 +54,12 @@ _display displayAddEventHandler ["KeyUp",{params ["_display","_key"];_display se
     _button ctrlSetText "";
     _button ctrlSetBackgroundColor [0,0,0,0];
     _button setVariable [FIELDLINK_QVAR(phone,digit),_x];
+    _button setVariable ["fieldlink_uiRole","digit:"+_x];
     _button ctrlAddEventHandler ["ButtonClick",{["digit",(_this select 0) getVariable FIELDLINK_QVAR(phone,digit)] call FIELDLINK_FUNC(phone,action);}];
     _button ctrlCommit 0;
 } forEach ["1","2","3","4","5","6","7","8","9","*","0","#"];
 [_display] call FIELDLINK_FUNC(phone,render);
 
 ["init",_display,"fieldlink_phone_panelPosition",[safeZoneX+(safeZoneW-_w)/2+_w*0.17,_y,_w*0.66,_h],[safeZoneX+(safeZoneW-_w)/2+_w*0.25,_y+_h*0.04,_w*0.5,_h*0.12]] call FIELDLINK_FUNC(main,panelDrag);
+
+["layout","Phone",_display,[]] call FIELDLINK_FUNC(main,uiProvider);

@@ -16,7 +16,7 @@ private _tracks = []; private _seen = [];
  private _s = fieldlink_tablet_sessions getOrDefault [_personUID,[]];
  if (count _s >= 4 && {(_s select 1) == _side} && {(_s select 3) == "Air"} && {(_s select 2) == _expectedRole}) then {
   private _p = _s select 0;
-  if (!isNull _p && {alive _p} && {side group _p == _side} && {"fieldlink_tablet" in items _p}) then {
+  if (!isNull _p && {alive _p} && {side group _p == _side} && {([_p,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")}) then {
    private _object = if (objectParent _p isKindOf "Air") then {objectParent _p} else {_p};
    if (!(_object in _seen)) then {
     _seen pushBack _object;

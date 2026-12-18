@@ -23,7 +23,7 @@ private _dead = {!alive _x} count _members;
 fieldlink_tablet_alertId = fieldlink_tablet_alertId+1;
 // id, priority, time, sender, squad, [down,dead], location, type, read
 private _row = [fieldlink_tablet_alertId,3,serverTime,name _unit,groupId group _unit,[_down,_dead],getPosATL _unit,"MASCAL",false];
-private _recipients = allPlayers select {side group _x == _side && {"fieldlink_tablet" in items _x} && {"medic" in (([_x] call FIELDLINK_FUNC(tablet,access)) select 3)}};
+private _recipients = allPlayers select {side group _x == _side && {([_x,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) != "")} && {"medic" in (([_x] call FIELDLINK_FUNC(tablet,access)) select 3)}};
 _recipients pushBackUnique _unit;
 {
  private _dest = str _side+":"+getPlayerUID _x;

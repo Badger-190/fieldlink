@@ -16,8 +16,10 @@ if (_mode == "load") then {
  ["RscEdit",17703,"111.0",.49,.35,.31,.045] call _make;
  ["RscText",-1,"Code (blank disables protection)",.49,.41,.31,.04] call _make;
  ["RscEdit",17704,"",.49,.45,.31,.045] call _make;
- ["RscText",-1,"Available to",.49,.51,.31,.04] call _make;
- private _side = ["RscCombo",17705,"",.49,.55,.31,.045] call _make;
+ ["RscText",-1,"ADD frequency / code (blank = frequency preset)",.49,.51,.31,.04] call _make;
+ ["RscEdit",17707,"",.49,.55,.15,.045] call _make;
+ ["RscEdit",17708,"",.65,.55,.15,.045] call _make;
+ private _side = ["RscCombo",17705,"",.49,.62,.31,.045] call _make;
  {_side lbAdd _x;} forEach ["Everyone","BLUFOR","OPFOR","Independent","Civilian"];_side lbSetCurSel 0;
  {
   _x params ["_label","_action","_xpos"];
@@ -38,7 +40,7 @@ if (_mode in ["load","refresh"]) exitWith {
 if (_mode == "new") exitWith {
  (_d displayCtrl 17701) lbSetCurSel -1;
  _d setVariable ["selected",""];
- (_d displayCtrl 17702) ctrlSetText "";(_d displayCtrl 17703) ctrlSetText "111.0";(_d displayCtrl 17704) ctrlSetText "";(_d displayCtrl 17705) lbSetCurSel 0;
+ (_d displayCtrl 17702) ctrlSetText "";(_d displayCtrl 17703) ctrlSetText "111.0";(_d displayCtrl 17704) ctrlSetText "";(_d displayCtrl 17705) lbSetCurSel 0;(_d displayCtrl 17707) ctrlSetText "";(_d displayCtrl 17708) ctrlSetText "";
 };
 if (_mode == "select") exitWith {
  private _c = _d displayCtrl 17701;private _id = _c lbData lbCurSel _c;
@@ -47,12 +49,16 @@ if (_mode == "select") exitWith {
  private _r = _records select _i;_d setVariable ["selected",_id];
  (_d displayCtrl 17702) ctrlSetText (_r select 1);(_d displayCtrl 17703) ctrlSetText ([_r select 2] call FIELDLINK_FUNC(radios,formatChannel));
  (_d displayCtrl 17704) ctrlSetText (["",_r select 5] select (_r select 6));(_d displayCtrl 17705) lbSetCurSel (_r select 4);
+ (_d displayCtrl 17707) ctrlSetText (if (count _r == 10) then {[_r select 7] call FIELDLINK_FUNC(radios,formatChannel)} else {""});
+ (_d displayCtrl 17708) ctrlSetText (if (count _r == 10 && {_r select 9}) then {_r select 8} else {""});
 };
 private _id = _d getVariable ["selected",""];
 if (_mode == "delete" && {_id != ""}) then {["presetDelete",_id,[_d getVariable "revision"]] call FIELDLINK_FUNC(radios,request);};
 if (_mode == "save") then {
  private _code = ctrlText (_d displayCtrl 17704);
  private _r = [ctrlText (_d displayCtrl 17702),ctrlText (_d displayCtrl 17703),"",lbCurSel (_d displayCtrl 17705),["0000",_code] select (_code != ""),_code != ""];
+ private _a = ctrlText (_d displayCtrl 17707);private _ca = ctrlText (_d displayCtrl 17708);
+ if (_a != "") then {_r append [_a,["0000",_ca] select (_ca != ""),_ca != ""];};
  if (([_r] call FIELDLINK_FUNC(radios,presetValidate)) isEqualTo []) exitWith {(_d displayCtrl 17706) ctrlSetText "Enter a name, valid SR/LR frequency and optional four-digit code.";};
  ["presetPut",_id,[_d getVariable "revision",_r]] call FIELDLINK_FUNC(radios,request);
 };

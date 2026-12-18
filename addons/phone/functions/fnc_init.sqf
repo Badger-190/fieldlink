@@ -16,12 +16,12 @@ FIELDLINK_VAR(phone,snake) = [];
 FIELDLINK_VAR(phone,paused) = true;
 FIELDLINK_VAR(phone,over) = false;
 FIELDLINK_VAR(phone,score) = 0;
-FIELDLINK_VAR(phone,prefs) = [profileNamespace getVariable [FIELDLINK_QVAR(phone,prefs),[0,0,3]]] call FIELDLINK_FUNC(phone,prefs);
+FIELDLINK_VAR(phone,prefs) = [(call FIELDLINK_FUNC(main,storageNamespace)) getVariable [FIELDLINK_QVAR(phone,prefs),[0,0,3]]] call FIELDLINK_FUNC(phone,prefs);
 FIELDLINK_VAR(phone,missedCalls) = [];
 FIELDLINK_VAR(phone,selection) = 0; FIELDLINK_VAR(phone,rows) = [];
 FIELDLINK_VAR(phone,ringSounds) = createHashMap; FIELDLINK_VAR(phone,progressKey) = ""; FIELDLINK_VAR(phone,progressSound) = -1; FIELDLINK_VAR(phone,suppressedCall) = -1;
 FIELDLINK_VAR(phone,browserAction) = compileFinal "params ['_control','_action']; _control ctrlWebBrowserAction _action";
-FIELDLINK_VAR(phone,highScore) = profileNamespace getVariable [FIELDLINK_QVAR(phone,highScore),0];
+FIELDLINK_VAR(phone,highScore) = (call FIELDLINK_FUNC(main,storageNamespace)) getVariable [FIELDLINK_QVAR(phone,highScore),0];
 [FIELDLINK_PHONE_CATEGORY,"openPhone","Open Fieldlink phone",{call FIELDLINK_FUNC(phone,open)},{false},[FIELDLINK_KEY_P,[true,true,false]]] call CBA_fnc_addKeybind;
 // The phone display reads these CBA bindings too, because game key handlers may be suppressed by dialogs.
 [FIELDLINK_PHONE_CATEGORY,"snakeUp","Snake: up",{false},{false},[FIELDLINK_KEY_UP,[false,false,false]]] call CBA_fnc_addKeybind;

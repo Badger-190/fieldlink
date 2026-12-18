@@ -15,3 +15,8 @@
 {
  ["fieldlink_tablet_uavClasses"+_x,"EDITBOX",["Additional "+_x+" drone classes","Comma, semicolon or space-separated CfgVehicles classnames or base classes. Adds drones to this branch alongside defaults; non-drones and enemies remain excluded. Shared classes can appear in multiple branches. Changes apply while running."],[FIELDLINK_SETTINGS_TABLET,"UAV"],"",1] call CBA_fnc_addSetting;
 } forEach ["Infantry","Armor","Air"];
+
+["fieldlink_tablet_trackAiGroups","CHECKBOX",["Track friendly AI groups","Show one leader/vehicle marker per living, entirely AI-controlled group on your side in every BFT branch. Mixed player groups remain under normal player tracking. Applies immediately."],[FIELDLINK_SETTINGS_TABLET,"Roles and BFT"],false,1] call CBA_fnc_addSetting;
+
+[["Fieldlink","Tablet"],"markerRotate","Rotate selected map marker (hold and drag)",{false},{false},[FIELDLINK_KEY_LCTRL,[false,false,false]]] call CBA_fnc_addKeybind;
+[["Fieldlink","Tablet"],"markerResize","Resize Op Board marker (hold and drag)",{false},{false},[FIELDLINK_KEY_LALT,[false,false,false]]] call CBA_fnc_addKeybind;

@@ -12,6 +12,8 @@ if (_action in ["deployGround","deployBelt"]) exitWith {
  if (({_x == _value} count items _unit) >= _before) exitWith {};
  private _speaker = createVehicle [_class,_unit modelToWorld [0,1,0],[],0,"CAN_COLLIDE"];
  if (isNull _speaker) exitWith {_unit addItem _value;};
+ _speaker setVariable ["fieldlink_speaker_itemClass",_value,true];
+ if (!isNil "fieldlink_fnc_emp_convert") then {[_unit,_value,_speaker,"*"] call fieldlink_fnc_emp_convert;};
  if (_action == "deployBelt") then {_speaker attachTo [_unit,[0,-0.23,0.02],"Pelvis",true];_speaker setDir 180;} else {_speaker setVectorUp surfaceNormal getPosATL _speaker;};
 };
 if (isNull _object || {!alive _object}) exitWith {};
@@ -51,12 +53,13 @@ if (_action in ["belt","ground","pack"] && {_wearer isKindOf "CAManBase"} && {_w
 switch (_action) do {
     case "outside": {if (_vehicleRadio) then {_object setVariable ["fieldlink_speaker_outside",((([objNull,_object] call FIELDLINK_FUNC(voice,vehicleProfile)) select 1) in [FIELDLINK_CABIN_OPEN,FIELDLINK_CABIN_OPEN_AIR]) || {!(_object getVariable ["fieldlink_speaker_outside",false])},true];};};
     case "pack": {
-        private _item = "";
-        {if (getText (_x >> "fieldlink_speaker_class") == typeOf _object) exitWith {_item = configName _x;};} forEach ("getText (_x >> 'fieldlink_speaker_class') != ''" configClasses (configFile >> "CfgWeapons"));
+        private _item = _object getVariable ["fieldlink_speaker_itemClass",""];
+        if (getText (configFile >> "CfgWeapons" >> _item >> "fieldlink_speaker_class") != typeOf _object) then {_item = "";};
+        if (_item == "") then {{if (getText (_x >> "fieldlink_speaker_class") == typeOf _object) exitWith {_item = configName _x;};} forEach ("getText (_x >> 'fieldlink_speaker_class') != ''" configClasses (configFile >> "CfgWeapons"));};
         if (_item == "" || {!(_unit canAdd _item)}) exitWith {};
         private _before = {_x == _item} count items _unit;
         _unit addItem _item;
-        if (({_x == _item} count items _unit) > _before) then {detach _object;deleteVehicle _object;};
+        if (({_x == _item} count items _unit) > _before) then {if (!isNil "fieldlink_fnc_emp_convert") then {[_object,"*",_unit,_item] call fieldlink_fnc_emp_convert;};detach _object;deleteVehicle _object;};
     };
     case "useBelt": {
         if (!_vehicleRadio || {driver _object != _unit}) exitWith {};
@@ -82,7 +85,7 @@ switch (_action) do {
         _object setVariable ["fieldlink_speaker_seekSerial",0,true];
         _object setVariable ["fieldlink_speaker_source",_unit,true];
         _object setVariable ["fieldlink_speaker_sourceOwner",owner _unit];
-        _object setVariable ["fieldlink_speaker_sourceUid",getPlayerUID _unit];
+        _object setVariable ["fieldlink_speaker_sourceUid",getPlayerUID _unit,true];
         _object setVariable ["fieldlink_speaker_finished",false,true];
         _object setVariable ["fieldlink_speaker_tracks",_names,true];
         _object setVariable ["fieldlink_speaker_indices",_indices,true];
@@ -105,4 +108,10 @@ switch (_action) do {
     };
     case "ground": {detach _object;_object setPosATL (_unit modelToWorld [0,1,0]);_object setVectorUp surfaceNormal getPosATL _object;};
 
+};
+
+// Deliberate shared radio changes keep transferred music assigned to the vehicle.
+if (_vehicleRadio && {_action in ["library","play","pause","off","previous","next","shuffle","loop","seek","volume","eq","outside","useBelt"]}) then {
+ private _origin=_object getVariable ["fieldlink_speaker_beltOrigin",objNull];
+ if (!isNull _origin) then {_origin setVariable ["fieldlink_speaker_handoffVehicle",objNull,true];_origin setVariable ["fieldlink_speaker_resumePlaying",false,true];_object setVariable ["fieldlink_speaker_beltOrigin",objNull,true];};
 };

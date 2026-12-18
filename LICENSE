@@ -1,4 +1,6 @@
 Fieldlink scope notice: This license applies to original Fieldlink code and assets. Third-party reference material under Reference/ and research snapshots under work/ are excluded and retain their own licenses. Microsoft runtime components retain their applicable Microsoft terms.
+Third-party cTab marker attribution: the marker menu workflow and ctab_*.paa artwork in addons/tablet/ui are adapted from the supplied cTab 2.7.0 reference. Credit to Riouken, Gundy and cTab contributors. This material retains its original reuse terms and is excluded from Fieldlink's original-work license. See addons/tablet/ui/ctab-attribution.txt for source hashes and details. cTab is not a runtime dependency.
+
 Official license: https://www.bohemia.net/en/licenses/arma-public-license-nd
 
 Copyright (c) 2026 Ironburrow Studios
@@ -113,3 +115,8 @@ Bohemia Interactive Notices
 
     Bohemia Interactive a.s. is not a party to this License, and makes no warranty whatsoever in connection with the Licensed Material. Bohemia Interactive a.s. will not be liable to You or any party on any legal theory for any damages whatsoever, including without limitation any general, special, incidental or consequential damages arising in connection to this license. Notwithstanding the foregoing two (2) sentences, Bohemia Interactive a.s. may elect to apply the Public License to material it publishes and in those instances it becomes the "Licensor".
     Except for the limited purpose of indicating to the public that the Licensed Material is shared under this Public License, Bohemia Interactive a.s. does not authorize the use by either party of the trademarks "Arma", "Bohemia Interactive" or any related trademark or logo of Arma or Bohemia Interactive without the prior written consent of Bohemia Interactive a.s.
+
+
+Fieldlink EMP third-party sound exception
+
+The four sounds in addons/emp/data retain CC0 1.0, independently of the above source license. Authors: 2887679652, FireSail_Labs (Soulman 90), elliott.klein (elliottmoo), and BMacZero. Original sources and conversion provenance are listed in addons/emp/CREDITS.md, also packaged in fieldlink_emp.pbo. CC0: https://creativecommons.org/publicdomain/zero/1.0/

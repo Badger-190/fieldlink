@@ -9,6 +9,49 @@ static void testMusic(const std::string& folder){
     Frame frame;musicEncode(original,frame);auto decoded=musicDecode(frame);double noise=0,signal=0;
     for(int i=40;i<musicSamples;i++){noise+=std::pow(double(original[i])-decoded[i],2);signal+=double(original[i])*original[i];}
     require(10*std::log10(signal/std::max(1.,noise))>25,"Music codec fidelity regression");
+    {
+        float previous=1;
+        for(int d=0;d<=150;d++){
+            float gain=outdoorMusicGain(float(d),100,0);
+            require(gain>=0&&gain<=previous,"Outdoor fade not monotonic");previous=gain;
+        }
+        require(outdoorMusicGain(75,100,0)>.35f&&outdoorMusicGain(100,100,0)>0&&outdoorMusicGain(125,100,0)==0,"Outdoor fade band missing or unbounded");
+        require(outdoorMusicGain(75,100,1)<outdoorMusicGain(75,100,0),"Outdoor barriers stopped attenuating");
+        State ear;ear.active=true;Frame test=frame;test.x=110;test.range=100;test.channel=100;
+        MusicFilter inside,outside;double inEnergy=0,outEnergy=0;
+        for(int block=0;block<150;block++){
+            std::array<float,musicSamples*2> a{},b{};inside.mix(ear,test,{0,0,1},a,false);outside.mix(ear,test,{0,0,1},b,true);
+            if(block>100)for(size_t n=0;n<a.size();n++){inEnergy+=double(a[n])*a[n];outEnergy+=double(b[n])*b[n];}
+        }
+        require(inEnergy==0&&outEnergy>0,"Outdoor extension altered indoor range or remained silent");
+        for(float loss:{1.f,2.f,3.f}){
+            MusicFilter before,after;test.x=10;test.cabinLoss=loss;
+            for(int block=0;block<30;block++){
+                std::array<float,musicSamples*2> a{},b{};before.mix(ear,test,{2,2,.64f},a,false);after.mix(ear,test,{2,2,.64f},b,true);
+                require(a==b,"Outdoor flag changed cabin muffling");
+            }
+        }
+        std::cout<<"PASS: outdoor fade band, retained barriers, unchanged indoor range and identical cabin muffling.\n";
+    }
+    {
+        State ear;ear.active=true;Frame source=frame;source.x=10;source.range=100;source.channel=100;
+        std::array<float,3> bend{-40,0,0},beyond{-130,0,0};MusicFilter routed,distantRoute;
+        for(int block=0;block<200;block++){
+            std::array<float,musicSamples*2> a{},b{};
+            routed.mix(ear,source,{.4f,.6f,.6f},a,true,&bend);
+            distantRoute.mix(ear,source,{.4f,.6f,.6f},b,true,&beyond);
+            if(block>150)require(std::all_of(b.begin(),b.end(),[](float x){return x==0;}),"Long path bypassed delivery range");
+        }
+        require(routed.left>routed.right&&routed.pan<-.99f,"Music did not arrive from final corner");
+        MusicFilter insideA,insideB;
+        for(int block=0;block<30;block++){
+            std::array<float,musicSamples*2> a{},b{};
+            insideA.mix(ear,source,{2,2,.64f},a,false);
+            insideB.mix(ear,source,{2,2,.64f},b,false,&bend);
+            require(a==b,"Routed origin changed indoor playback");
+        }
+        std::cout<<"PASS: corner arrival direction, full path distance cutoff and unchanged indoor render.\n";
+    }
     Frame silence;MusicPcm zero{};musicEncode(zero,silence);auto quiet=musicDecode(silence);require(std::abs(quiet.back())<20,"Music silence drift");
     State listener;listener.active=true;frame.x=10;frame.range=100;frame.channel=100;frame.code=0;
     {
@@ -90,6 +133,22 @@ static void testMusic(const std::string& folder){
         library.retarget(4,3);library.seek(.2);require(library.timing().find("0.200000")!=std::string::npos,"Seek cursor did not update");library.gate(true);
         got=false;for(int n=0;n<300&&!got;n++){got=library.take(pcm);std::this_thread::sleep_for(std::chrono::milliseconds(5));}require(got&&pcm.emitter==3,"Seek/handoff stopped decoder");
         library.list(1);library.playlistList();require(library.status().find("[3,")==0,"Browsing changed source speaker");
+        library.addCurrent(3,"Roadtrip");require(std::filesystem::exists(fixture/"Roadtrip"/"same.mp3"),"Current track was not copied");
+        bool denied=false;try{library.addCurrent(4,"Roadtrip");}catch(...){denied=true;}require(denied,"Copied another emitter's current track");
+        denied=false;try{library.deletePlaylist("Rock");}catch(...){denied=true;}require(denied&&std::filesystem::exists(fixture/"Rock"/"Nested"/"hidden.mp3"),"Nested content was removed");
+        library.deletePlaylist("Roadtrip");require(!std::filesystem::exists(fixture/"Roadtrip")&&std::filesystem::exists(fixture/"same.mp3")&&std::filesystem::file_size(fixture/"same.mp3")==std::filesystem::file_size(example),"Deletion lost playlist songs");
+        library.deletePlaylist("Empty");require(!std::filesystem::exists(fixture/"Empty"),"Empty playlist was not removed");
+        {auto beforeRescan=library.list(-1,true);
+         std::filesystem::copy_file(example,fixture/"rescan-added.mp3");library.rescan();
+         bool refreshed=false;for(int i=0;i<300;i++){if(library.list(0).find("rescan-added")!=std::string::npos){refreshed=true;break;}std::this_thread::sleep_for(std::chrono::milliseconds(10));}
+         require(refreshed,"Explicit library rescan did not discover new file");
+         require(library.list(-1,true)==beforeRescan,"Rescan duplicate changed My Music stable indices");}
+        library.createPlaylist("Collision");std::filesystem::copy_file(example,fixture/"Collision"/"same.mp3");{std::ofstream changed(fixture/"same.mp3",std::ios::binary|std::ios::trunc);changed<<"different contents";}
+        library.deletePlaylist("Collision");bool preserved=false;for(const auto& e:std::filesystem::directory_iterator(fixture)){if(e.is_regular_file()&&e.path().filename().wstring().find(L"same_")==0&&e.file_size()==std::filesystem::file_size(example))preserved=true;}
+        require(preserved&&std::filesystem::file_size(fixture/"same.mp3")==18,"Same-name destination was overwritten");
+        for(const auto& name:{"../escape","Main folder"}){denied=false;try{library.deletePlaylist(name);}catch(...){denied=true;}require(denied,"Unsafe playlist deletion accepted");}
+        std::cout<<"PASS: current-song copy, safe playlist deletion, empty folders, collision preservation and nested/path protections.\n";
+
         std::cout<<"PASS: named folder playlists, loose files, sorted tracks, duplicate filenames, empty/nested exclusions, index bounds and subfolder decoding.\n";
     }
     Relay relay(true);relay.start(19989);auto akey=relay.grant(201),bkey=relay.grant(202);Key a(unhex(akey)),b(unhex(bkey));
@@ -101,8 +160,8 @@ static void testMusic(const std::string& folder){
     auto sendMusic=[&](uint32_t emitter){Frame f=frame;f.emitter=emitter;f.x=99999;f.channel=999;Header h;h.id=201;h.type=11;h.sequence=++sequence;send(tx,endpoint,a.seal(h,f));};
     sendMusic(1);require(!wait(rx,b,11,80),"Unauthorized music relayed");
     relay.musicGrant(1,201,speaker,1,2);sendMusic(1);Frame heard;require(wait(rx,b,11,500,&heard),"Authorized remote-source music missing");require(heard.x==0&&heard.channel==100&&heard.code==2,"Untrusted music metadata accepted");require(relay.musicActivity()=="[1]","Music AI activity missing");
-    std::this_thread::sleep_for(std::chrono::milliseconds(20));listener.x=101;listener.updated=now();relay.update(202,listener);sendMusic(1);require(!wait(rx,b,11,80),"Music beyond 100 metres");
-    listener.x=51;listener.updated=now();relay.update(202,listener);relay.musicGrant(1,201,speaker,.5f,0);sendMusic(1);require(!wait(rx,b,11,80),"Music volume range ignored");
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));listener.x=126;listener.updated=now();relay.update(202,listener);sendMusic(1);require(!wait(rx,b,11,80),"Music beyond bounded outdoor band");
+    listener.x=63;listener.updated=now();relay.update(202,listener);relay.musicGrant(1,201,speaker,.5f,0);sendMusic(1);require(!wait(rx,b,11,80),"Music volume range ignored");
     relay.musicGrant(1,202,speaker,1,0);sendMusic(1);require(!wait(rx,b,11,80),"Wrong player sourced a speaker");
     relay.musicGrant(1,201,speaker,1,0);relay.musicGrant(1,0,speaker,0,0);sendMusic(1);require(!wait(rx,b,11,80),"Music played after pause revocation");
     speaker.vehicle="test-vehicle";speaker.cabin=1;speaker.exposed=false;listener.vehicle="test-vehicle";listener.x=200;listener.updated=now();relay.update(202,listener);
@@ -116,9 +175,10 @@ static void testMusic(const std::string& folder){
     for(float opening : {0.f,.5f,1.f,0.f}){relay.musicGrant(1,201,speaker,1,0,true,false,opening);sendMusic(1);require(wait(rx,b,11,500,&heard)&&std::abs(heard.cabinLoss-(1-opening))<.001,"Door/window changes did not update cabin leakage");}
     relay.musicGrant(1,201,speaker,1,0,true,true);sendMusic(1);require(wait(rx,b,11,500,&heard)&&heard.x==0&&heard.cabinLoss==0,"Exterior vehicle music missing");
     std::this_thread::sleep_for(std::chrono::milliseconds(20));listener.vehicle="test-vehicle";listener.updated=now();relay.update(202,listener);sendMusic(1);require(wait(rx,b,11,500,&heard)&&heard.clearCabin,"Outside mode lost cabin playback");
-    std::this_thread::sleep_for(std::chrono::milliseconds(20));listener.vehicle="-";listener.x=201;listener.updated=now();relay.update(202,listener);sendMusic(1);require(!wait(rx,b,11,80),"Exterior vehicle music exceeded range");
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));listener.vehicle="-";listener.x=251;listener.updated=now();relay.update(202,listener);sendMusic(1);require(!wait(rx,b,11,80),"Exterior vehicle music exceeded range");
     listener.x=175;listener.updated=now();relay.update(202,listener);sendMusic(1);require(wait(rx,b,11,500,&heard)&&heard.range==200,"Full vehicle volume did not reach 175 m");
     relay.musicGrant(1,201,speaker,.5f,0,true,true);sendMusic(1);require(!wait(rx,b,11,80),"Half vehicle volume exceeded 100 m");
+    listener.x=110;listener.updated=now();relay.update(202,listener);sendMusic(1);require(wait(rx,b,11,500,&heard)&&heard.range==100,"Outdoor fade-band packets missing");
     listener.x=75;listener.updated=now();relay.update(202,listener);sendMusic(1);require(wait(rx,b,11,500,&heard)&&heard.range==100&&heard.channel==50,"Half vehicle volume metadata mismatch");
     relay.musicGrant(1,201,speaker,0,0,true,true);sendMusic(1);require(!wait(rx,b,11,80),"Muted vehicle transmitted music");
     speaker.vehicle="-";speaker.cabin=0;speaker.exposed=true;listener.x=10;listener.updated=now();relay.update(202,listener);
@@ -131,7 +191,7 @@ static void testMusic(const std::string& folder){
     require(delivered==6,"Relay discarded valid music frames arriving in a WAN burst");
     std::cout<<"PASS: all six batched WAN music frames forwarded without minimum-spacing drops.\n";
     relay.musicGrant(1,201,speaker,1,0);relay.revoke(201);sendMusic(1);require(!wait(rx,b,11,80),"Disconnected source music relayed");
-    auto selfKey=relay.grant(203);MusicClient self;self.start("127.0.0.1",19989,203,selfKey,false);
+    auto selfKey=relay.grant(203);MusicClient self;self.start("localhost",19989,203,selfKey,false);
     auto command=[&](const std::string& op,const std::string& args=""){std::istringstream in(args);return self.musicCommand(op,in);};
     command("folder",folder);
     for(int i=0;i<300&&command("list")=="[]";i++)std::this_thread::sleep_for(std::chrono::milliseconds(10));

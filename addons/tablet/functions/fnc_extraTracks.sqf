@@ -53,6 +53,24 @@ private _crewContext = if ((_access select 1) == "Armor") then {[_viewer] call F
   [_object,_label,"b_maint","engineer"] call _add;
  };
 } forEach allPlayers;
+// Optional server-side AI group catalogue, never enemy or mixed player groups.
+if (missionNamespace getVariable ["fieldlink_tablet_trackAiGroups",false]) then {
+ {
+  private _g = _x; private _leader = leader _g;
+  if (side _g == _side && {!isNull _leader} && {alive _leader} && {(units _g findIf {isPlayer _x}) < 0}) then {
+   private _object = vehicle _leader;
+   if ((_tracks findIf {(_x select 0) == _object || {vehicle (_x select 0) == _object}}) < 0 && {(_extra findIf {(_x select 0) == _object}) < 0}) then {
+    private _icon = "b_inf";
+    if (_object isKindOf "Air") then {_icon = ["b_air","b_plane"] select (_object isKindOf "Plane");} else {
+     if (_object isKindOf "Tank") then {_icon = "b_armor";} else {if (_object isKindOf "LandVehicle") then {_icon = "b_mech_inf";};};
+    };
+    [_object,"AI: "+groupId _g,_icon,"group"] call _add;
+    private _i = _extra findIf {(_x select 0) == _object};
+    if (_i >= 0) then {(_extra select _i) set [7,{alive _x} count units _g];};
+   };
+  };
+ } forEach allGroups;
+};
 // One marker per object. A mounted service marker replaces its individual dots.
 private _objects = _extra apply {_x select 0};
 (_tracks select {!((_x select 0) in _objects) && {isNull objectParent (_x select 0) || {!(objectParent (_x select 0) in _objects)}}})+_extra

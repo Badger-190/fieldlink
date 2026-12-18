@@ -5,7 +5,7 @@
 #define MAJOR 0
 #define MINOR 1
 #define PATCH 0
-#define BUILD 163
+#define BUILD 236
 #define FIELDLINK_VERSION_ARRAY MAJOR,MINOR,PATCH,BUILD
 
 // Expansion helpers. The outer layer expands arguments before stringification.
@@ -61,6 +61,8 @@
 #define FIELDLINK_VOICE_PORT 9988
 #define FIELDLINK_VOICE_CATEGORY ["Fieldlink","Client Settings"]
 #define FIELDLINK_SETTING_CLIENT_ONLY 2
+#define FIELDLINK_ACE_ARSENAL_IDD 1127001
+#define FIELDLINK_KEY_MOUSE_BASE 0xF0
 #define FIELDLINK_KEY_WHEEL_UP 0xF8
 #define FIELDLINK_KEY_WHEEL_DOWN 0xF9
 #define FIELDLINK_KEY_M 0x32
@@ -75,7 +77,7 @@
 #define FIELDLINK_RADIO_BASES [FIELDLINK_RADIO_BASE,FIELDLINK_LR_BASE]
 #define FIELDLINK_LR_RANGE 20000
 #define FIELDLINK_RADIO_MAX_NOMINAL_RANGE 50000
-#define FIELDLINK_LR_INSTANCE(number) class fieldlink_radio_lr_##number: fieldlink_radio_lr {scope = 1; scopeArsenal = 0; displayName = FIELDLINK_STRINGIFY(Fieldlink Long Range - number);};
+#define FIELDLINK_LR_INSTANCE(number) class fieldlink_radio_lr_##number: fieldlink_radio_lr {scope = 1; scopeArsenal = 0; baseWeapon = FIELDLINK_LR_BASE; displayName = FIELDLINK_STRINGIFY(Fieldlink Long Range - number);};
 #define FIELDLINK_RADIO_POOL 256
 #define FIELDLINK_RADIO_MIN_CHANNEL 300
 #define FIELDLINK_RADIO_MAX_CHANNEL 5120
@@ -87,6 +89,7 @@
 #define FIELDLINK_KEY_CAPS 0x3A
 #define FIELDLINK_KEY_P 0x19
 #define FIELDLINK_KEY_T 0x14
+#define FIELDLINK_KEY_DIGITS [0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0A,0x0B]
 #define FIELDLINK_KEY_NUMPAD1 0x4F
 #define FIELDLINK_KEY_NUMPAD2 0x50
 #define FIELDLINK_KEY_NUMPAD3 0x51
@@ -98,7 +101,7 @@
 #define FIELDLINK_RADIO_EAR 15217
 #define FIELDLINK_RADIO_SPEAKER 15218
 #define FIELDLINK_RADIO_SPEAKER_RANGE 10
-#define FIELDLINK_RADIO_INSTANCE(number) class fieldlink_radio_152_##number: fieldlink_radio_152 {scope = 1; scopeArsenal = 0; displayName = FIELDLINK_STRINGIFY(Fieldlink 152 - number);};
+#define FIELDLINK_RADIO_INSTANCE(number) class fieldlink_radio_152_##number: fieldlink_radio_152 {scope = 1; scopeArsenal = 0; baseWeapon = FIELDLINK_RADIO_BASE; displayName = FIELDLINK_STRINGIFY(Fieldlink 152 - number);};
 #define FIELDLINK_REGISTER_FUNCTION(component,name) class component##_##name {file = FIELDLINK_QPATH(component,functions\fnc_##name.sqf);}
 
 // Phone identity, controls and local Snake board.
@@ -106,6 +109,8 @@
 #define FIELDLINK_PHONE_RING_SOUND(CLASS,FILE,GAIN) class CLASS {name = ""; sound[] = {FIELDLINK_QPATH(phone,FILE),GAIN,1}; titles[] = {};}
 #define FIELDLINK_PHONE_CATEGORY ["Fieldlink","Phone"]
 #define FIELDLINK_PHONE_IDD 15300
+#define FIELDLINK_TABLET_IDD 17800
+#define FIELDLINK_EMP_IDD 17930
 #define FIELDLINK_PHONE_SCREEN 15301
 #define FIELDLINK_PHONE_DIAL_DURATION 9.392154
 #define FIELDLINK_PHONE_RINGBACK_DURATION 1.182018
@@ -154,3 +159,14 @@
 // Booster placement controls (rebindable through CBA).
 #define FIELDLINK_KEY_ENTER 0x1C
 #define FIELDLINK_KEY_BACKSPACE 0x0E
+
+// Exterior infantry handset reach and connected cable length (meters).
+#define FIELDLINK_INFANTRY_PHONE_REACH 3
+#define FIELDLINK_INFANTRY_PHONE_RANGE 10
+
+#define FIELDLINK_KEY_LSHIFT 0x2A
+#define FIELDLINK_KEY_RSHIFT 0x36
+#define FIELDLINK_KEY_RCTRL 0x9D
+#define FIELDLINK_KEY_RALT 0xB8
+#define FIELDLINK_KEY_LCTRL 0x1D
+#define FIELDLINK_KEY_LALT 0x38

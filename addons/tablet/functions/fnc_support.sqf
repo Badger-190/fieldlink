@@ -18,7 +18,7 @@ if (_action == "supportSync") exitWith {
  private _directory = []; private _approvals = [];
  if (_payload param [1,false,[true]]) then {
   {private _p = _x; if (side group _p == _side) then {
-   private _offers = ["CAS","Medevac","Transport","Air Resupply","Ground Resupply","Adjust Fire","Fire for Effect"] select {[_p,_x] call FIELDLINK_FUNC(tablet,supportProvider)};
+   private _offers = ["CAS","Medevac","Transport","Air Resupply","Ground Resupply","Artillery Fire Mission"] select {[_p,_x] call FIELDLINK_FUNC(tablet,supportProvider)};
    if (_offers isNotEqualTo []) then {private _id = getPlayerUID _p; private _busy = (fieldlink_tablet_supportRecords findIf {(_x select 4) == _id && {(_x select 1) == _side} && {(_x select 9) in ["Accepted","Awaiting Fire Command","En route","On station"]}}) >= 0;
     _directory pushBack [_id,name _p,groupId group _p+(if ((fieldlink_tablet_sessions getOrDefault [_id,[]]) param [3,""] == "Air") then {" | "+(fieldlink_tablet_pilotTypes getOrDefault [str _side+":"+_id,"Aircraft type not selected"])} else {""}),if (isNull objectParent _p) then {"On foot"} else {getText (configOf (vehicle _p) >> "displayName")},_busy,_offers];
    };
@@ -39,26 +39,26 @@ if (_action == "supportSpecialty") exitWith {
    private _oldRequest = fieldlink_tablet_specialtyRequests getOrDefault [_key,[]];
    if (_oldRequest isEqualTo [] || {(_oldRequest select 2) != _leader}) then {
     fieldlink_tablet_specialtyRequests set [_key,[_side,_uid,_leader,name _unit,_choice]];
-    [_side,[_leader],name _unit,"Specialty change requested",-1] call FIELDLINK_FUNC(tablet,supportNotify);
+    [_side,[_leader],name _unit,"Specialty change to "+_choice+" requested",-1,[],_key] call FIELDLINK_FUNC(tablet,supportNotify);
    };
   };
   ["supportResult",[]] call _reply;
  };
  if (_mode in ["approve","decline"]) then {
   private _r = fieldlink_tablet_specialtyRequests getOrDefault [_choice,[]];
-  if (_r isNotEqualTo [] && {(_r select 0) == _side} && {(_r select 2) == _uid} && {"squad" in _permissions}) then {
-   private _member = allPlayers select {getPlayerUID _x == (_r select 1) && {side group _x == _side}};
-   if (_member isEqualTo [] || {(([_member select 0] call FIELDLINK_FUNC(tablet,access)) select 4) != _uid}) exitWith {["Requester is no longer assigned to your team."] call _error;};
+  if (_r isEqualTo [] || {(_r select 0) != _side} || {(_r select 2) != _uid} || {!("squad" in _permissions)}) exitWith {["This specialty request is no longer pending for your team."] call _error;};
+  private _member = allPlayers select {getPlayerUID _x == (_r select 1) && {side group _x == _side}};
+   if (_member isEqualTo [] || {(([_member select 0] call FIELDLINK_FUNC(tablet,access)) select 4) != _uid} || {!("rto" in (([_member select 0] call FIELDLINK_FUNC(tablet,access)) select 3))}) exitWith {["Requester is no longer assigned to your team."] call _error;};
    if (_mode == "approve") then {fieldlink_tablet_specialties set [_choice,_r select 4];};
    fieldlink_tablet_specialtyRequests deleteAt _choice;
    [_side,[_r select 1],name _unit,"Specialty change "+_mode+"d",-1] call FIELDLINK_FUNC(tablet,supportNotify);
-  };
-  ["supportResult",[]] call _reply;
+  ["supportResult","Specialty change "+_mode+"d."] call _reply;
  };
 };
 if (_action == "supportSend") exitWith {
  private _realism = missionNamespace getVariable ["fieldlink_tablet_supportRealism",false];
- if (!([_payload,worldSize,_realism] call FIELDLINK_FUNC(tablet,supportValidate))) exitWith {["Check required fields, patient totals and confirmed map locations."] call _error;};
+ private _validation = [_payload,worldSize,_realism,true] call FIELDLINK_FUNC(tablet,supportValidate);
+ if (_validation != "") exitWith {[_validation] call _error;};
  _payload params ["_type","_provider","_points","_fields","_token"];
  private _duplicate = fieldlink_tablet_supportRecords findIf {(_x select 1) == _side && {(_x select 2) == _uid} && {(_x select 12) == _token}};
  if (_duplicate >= 0) exitWith {["supportSent",fieldlink_tablet_supportRecords select _duplicate select 0] call _reply;};
@@ -87,7 +87,7 @@ private _provider = (_r select 4) == _uid && {[_unit,_r select 6] call FIELDLINK
 if (!_author && {!_provider}) exitWith {};
 private _state = _r select 9;
 if (_state in ["Completed","Cancelled"]) exitWith {["This request is closed."] call _error;};
-private _artillery = (_r select 6) in ["Adjust Fire","Fire for Effect"];
+private _artillery = (_r select 6) in ["Artillery Fire Mission"];
 private _busy = (fieldlink_tablet_supportRecords findIf {(_x select 0) != _id && {(_x select 1) == _side} && {(_x select 4) == _uid} && {(_x select 9) in ["Accepted","Awaiting Fire Command","En route","On station"]}}) >= 0;
 private _atCommand = ((_r select 8) findIf {_x isEqualTo ["atCommand","Yes"]}) >= 0;
 private _mayRequest = "rto" in _permissions || {"unassigned" in _permissions} || {"medic" in _permissions && {(_r select 6) == "Medevac"}};

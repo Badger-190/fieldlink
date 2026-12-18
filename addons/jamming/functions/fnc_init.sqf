@@ -1,6 +1,10 @@
 #include "..\script_component.hpp"
 if (isServer) then {if (isNil "fieldlink_jamming_registry") then {fieldlink_jamming_registry = createHashMap; fieldlink_jamming_nextId = 1;};};
 if (isServer) then {
+ fieldlink_jamming_propagation = scriptNull;
+ [{
+  if (scriptDone fieldlink_jamming_propagation) then {fieldlink_jamming_propagation = [] spawn FIELDLINK_FUNC(jamming,propagation);};
+ },0.25] call CBA_fnc_addPerFrameHandler;
  addMissionEventHandler ["EntityRespawned",{params ["_new"];_new setVariable ["fieldlink_hacking_intelSent",nil];}];
 };
 if (hasInterface) then {

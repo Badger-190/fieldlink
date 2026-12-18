@@ -1,0 +1,19 @@
+/* Preserve Fieldlink map/feed geometry and all protocol handlers. */
+:root {--ink:#d8f5f0!important;--muted:#8aaba8!important;--edge:#385450!important;--accent:#aee36e!important;--surface:#0a1216!important;--panel:#15262a!important;--button:#203438!important;--font:'Segoe UI',Arial,sans-serif!important}
+body.home,body.settings,body.branch,body.login{background:linear-gradient(135deg,#0a1216,#13252a)!important}
+body{font-family:'Segoe UI',Arial,sans-serif!important}
+header{border-bottom:1px solid #6f9565!important;background:#0e1c20!important}
+header strong{font-family:Consolas,monospace!important;letter-spacing:.14em;color:#bce98d!important}
+button,select,input,textarea{border-radius:2px!important;border-color:#41635d!important;background-color:#182d30!important;color:#dcf2eb!important;box-shadow:none!important}
+button:hover{border-color:#bce98d!important;background-color:#29443e!important}
+button:focus-visible{outline:2px solid #bce98d!important;outline-offset:2px}
+.home main{background:repeating-linear-gradient(0deg,transparent,transparent 29px,#aee36e08 30px)}
+.home header strong::after{content:' / TACPAD';font-size:.7em;color:#789e96}
+.squad .slot,.my-member,.intel-work aside,.intel-work article{border-radius:2px!important;background:#162b2d!important}
+footer{color:#94b8ad!important;font-family:Consolas,monospace!important}
+/* No opaque body/background overrides on native map or camera overlay pages. */
+
+.home h1{font-family:Consolas,monospace;font-size:2.7vw;letter-spacing:.06em}
+.home .apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:2%}
+.home .app{width:100%;min-height:6vw;flex-direction:row;justify-content:flex-start;padding:.8em;gap:1.2vw;font-size:1.25vw;border:1px solid #41635d!important;border-left:3px solid #aee36e!important;background:#162d30!important}
+.home .app svg{width:4vw;height:4vw;min-width:4vw;border-radius:2px;background:transparent!important;box-shadow:none;border:0;color:#bce98d}

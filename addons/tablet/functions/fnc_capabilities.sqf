@@ -1,9 +1,9 @@
 #include "..\script_component.hpp"
 // _assignment comes only from a server-validated applied roster, never a profile.
 params ["_role","_branch",["_assignment",[]],["_expanded",false]];
-private _permissions = ["home","bft","settings","messages","mysquad","intel","uav","cameras","alerts","orders","opboard"];
+private _permissions = ["home","bft","settings","messages","mysquad","intel","uav","cameras","alerts","orders","orbat","opboard"];
 private _view = "Infantryman";
-if (_role == "Battlefield Commander") then {_permissions pushBack "command";};
+if (_role in ["Battlefield Commander","Platoon Leader","Squad Leader","Vehicle Commander","Squadron Commander","Flight Commander"]) then {_permissions pushBack "command";};
 if (_role == "Battlefield Commander" || {_branch == "Infantry" && {_role in ["Platoon Leader","Squad Leader"]}}) then {
  _view = _role; _permissions pushBack "squad";
 } else {

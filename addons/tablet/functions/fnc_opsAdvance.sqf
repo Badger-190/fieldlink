@@ -1,7 +1,9 @@
 #include "..\script_component.hpp"
-// Pure personal progression: enter before leaving, reset arming across life changes.
+// Preserve the current area in overlaps; otherwise choose the first occupied phase.
 params ["_index","_armed","_inside","_alive","_sameLife","_count"];
 if (!_alive || {!_sameLife}) exitWith {[_index,false]};
-if (_inside) exitWith {[_index,true]};
-if (_armed && {_index < _count-1}) exitWith {[_index+1,false]};
-[_index,_armed]
+private _matches = _inside;
+if (_index in _matches) exitWith {[_index,true]};
+private _next = _matches select {_x >= 0 && {_x < _count}};
+if (_next isEqualTo []) exitWith {[_index,_armed]};
+[_next select 0,true]

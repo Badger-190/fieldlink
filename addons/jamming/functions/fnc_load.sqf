@@ -69,3 +69,5 @@ _start ctrlSetBackgroundColor [0.22,0.34,0.12,0.95];
 [15514,"STOP","stop",0.651,0.891,0.11,0.058] call _button;
 [15515,"CLOSE SCREEN","close",0.789,0.891,0.17,0.058] call _button;
 [_d,_s] call fieldlink_fnc_jamming_syncDisplay;
+
+["layout","Jammer",_d,[_obj]] call FIELDLINK_FUNC(main,uiProvider);

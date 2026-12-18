@@ -14,7 +14,7 @@ private _records = if (diag_tickTime-(missionNamespace getVariable ["fieldlink_b
 private _selected = missionNamespace getVariable ["fieldlink_beacon_selected",objNull];
 {
  _x params ["_object","_id"];
- if (!isNull _object && {alive _object} && {_object getVariable ["fieldlink_beacon_active",false]}) then {
+ if (!isNull _object && {alive _object} && {_object getVariable ["fieldlink_beacon_active",false]} && {!([_object] call FIELDLINK_FUNC(main,empDisabled))}) then {
   _map drawIcon ["\A3\ui_f\data\map\markers\military\flag_CA.paa",[[0.3,0.9,0.65,1],[1,0.65,0.15,1]] select (_object isEqualTo _selected),getPosATL _object,22,22,0,format ["Beacon %1",_id],1,0.035,"RobotoCondensed"];
  };
 } forEach _records;

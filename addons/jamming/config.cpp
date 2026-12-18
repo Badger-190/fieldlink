@@ -149,6 +149,7 @@ class CfgVehicles {
 
  class Land_DataTerminal_01_F;
  class fieldlink_jammer: Land_DataTerminal_01_F {
+  fieldlink_jamming_terminalAnimation = 1;
   scope = 2; scopeCurator = 2; displayName = "Fieldlink Jammer"; author = FIELDLINK_AUTHOR;
   editorCategory = FIELDLINK_STRINGIFY(FIELDLINK_CATEGORY);
   ace_cargo_size = 4; ace_cargo_canLoad = 0; ace_dragging_canDrag = 0; ace_dragging_canCarry = 0;
@@ -159,6 +160,7 @@ class CfgVehicles {
 class CfgWeapons {
  class CBA_MiscItem; class CBA_MiscItem_ItemInfo;
  class fieldlink_signal_detector: CBA_MiscItem {
+        fieldlink_deviceType = "SignalTool";
   scope = 2; scopeArsenal = 2; displayName = "Fieldlink Signal Tool";
   descriptionShort = "Tracks jammers and hacks designated communications equipment with configurable minigames.";
   model = "\a3\Weapons_F\Ammo\mag_minedetector.p3d";
@@ -168,6 +170,7 @@ class CfgWeapons {
 };
 class CfgFunctions {class fieldlink {class jamming {
  FIELDLINK_REGISTER_FUNCTION(jamming,init);
+ FIELDLINK_REGISTER_FUNCTION(jamming,propagation);
  FIELDLINK_REGISTER_FUNCTION(jamming,move);
  FIELDLINK_REGISTER_FUNCTION(jamming,moveServer);
  FIELDLINK_REGISTER_FUNCTION(jamming,moveTick);

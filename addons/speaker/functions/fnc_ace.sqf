@@ -32,3 +32,9 @@ private _radio = ["fieldlink_vehicle_music","Vehicle music radio","",{["open",ve
 ["CAManBase",1,["ACE_SelfActions","ACE_Equipment","fieldlink_speaker_menu"],_radio,true] call ace_interact_menu_fnc_addActionToClass;
 private _objectAction = ["fieldlink_speaker_open","BBB music controls","",{["open",_target] call fieldlink_fnc_speaker_ui;},{alive _player && {alive _target} && {_player distance _target <= 5}}] call ace_interact_menu_fnc_createAction;
 ["fieldlink_speaker_charge6",0,[],_objectAction,true] call ace_interact_menu_fnc_addActionToClass;
+
+// Accessible without owning a speaker, tablet or vehicle, including other players' belt speakers.
+private _listening = ["fieldlink_nearby_music","Nearby Music","",{["nearby"] call fieldlink_fnc_speaker_ui;},{
+ alive _player && {!(_player getVariable ["ACE_isUnconscious",false])} && {(fieldlink_speaker_objects findIf {!isNull _x && {alive _x} && {_x distance _player <= 200} && {_x getVariable ["fieldlink_speaker_playing",false]}}) >= 0}
+}] call ace_interact_menu_fnc_createAction;
+["CAManBase",1,["ACE_SelfActions","ACE_Equipment"],_listening,true] call ace_interact_menu_fnc_addActionToClass;

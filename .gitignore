@@ -23,6 +23,51 @@ Thumbs.db
 # Local investigation snapshots
 /work/
 
-tools
+/tools/*
+!/tools/Build-Native.ps1
 AGENTS.md
-docs
+/docs/*
+!/docs/Changelog/
+/docs/Changelog/*
+!/docs/Changelog/Full-Change-History.md
+!/docs/Changelog/Discord-Update.md
+!/docs/Technical/
+/docs/Technical/*
+!/docs/Technical/Development-Handoff.md
+!/docs/Systems/
+/docs/Systems/*
+!/docs/Systems/Radio-Channels.md
+!/docs/Systems/Radio-Presets.md
+!/docs/Systems/Radio-Models.md
+
+!/tools/Test-RadioChannels.py
+
+!/tools/Test-RadioPttUi.py
+
+!/tools/Test-RadioArsenal.py
+
+!/tools/Test-TabletSaves.py
+!/tools/Build-Native.ps1
+
+/saves/
+/include/saves/
+
+!/docs/Changelog/Workshop-Changes.md
+
+/Op Boards/
+/include/Op Boards/
+!/tools/Test-OpBoardPlanner.py
+!/docs/Systems/Op-Board-Planner.md
+
+!/tools/Test-OpBoardServer.py
+
+# Checkpoint native artifact and current system validation sources
+!/include/fieldlink_x64.dll
+!/tools/Test-WorldRadios.py
+!/tools/Test-Intercom.py
+!/tools/Test-Jamming.py
+!/tools/Test-EMP.py
+!/docs/Systems/EMP.md
+!/docs/Systems/Jamming.md
+!/docs/Systems/World-Radios.md
+!/docs/Systems/Vehicle-Intercom.md

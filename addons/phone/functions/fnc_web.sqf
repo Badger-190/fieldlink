@@ -8,6 +8,8 @@ disableSerialization;
 params ["_mode",["_display",displayNull],["_data",[]]];
 if (isNull _display) exitWith {};
 if (_mode == "create") exitWith {
+ private _native = ["create",_display,["Phone",FIELDLINK_PHONE_SCREEN,_data,"phone"]] call FIELDLINK_FUNC(main,uiSurface);
+ if (!isNull _native) exitWith {_native;};
  private _c = _display ctrlCreate ["fieldlink_phone_browser",FIELDLINK_PHONE_SCREEN];
  _c ctrlSetPosition _data; _c ctrlCommit 0;
  _c ctrlAddEventHandler [_browserPageEvent,{[_this select 0,["ExecJS","window.Phone&&window.Phone.boot();"]] call FIELDLINK_VAR(phone,browserAction);}];
@@ -18,22 +20,16 @@ if (_mode == "create") exitWith {
    if (!isNull _c) then {["event",ctrlParent _c,_event] call FIELDLINK_FUNC(phone,web);};
   };}; true
  }];
- [_c,["OpenDataAsURL",loadFile FIELDLINK_QPATH(phone,ui\phone.html)]] call FIELDLINK_VAR(phone,browserAction);
+ [_c,["OpenDataAsURL",(["document","Phone",FIELDLINK_QPATH(phone,ui\phone.html)] call FIELDLINK_FUNC(main,uiProvider))]] call FIELDLINK_VAR(phone,browserAction);
+ [_c,FIELDLINK_QPATH(phone,ui\phone.html),"fieldlink_phone_browserAction","Phone"] call FIELDLINK_FUNC(main,uiDocumentWatch);
 };
 private _c = _display displayCtrl FIELDLINK_PHONE_SCREEN;
 if (_mode == "state") exitWith {
  if !(_c getVariable ["ready",false]) exitWith {};
- private _encode = {
-  params ["_v"];
-  if (_v isEqualType "") exitWith {"String.fromCodePoint(..."+str toArray _v+")"};
-  if (_v isEqualType []) exitWith {"["+((_v apply {[_x] call _encode}) joinString ",")+"]"};
-  if (_v isEqualType true) exitWith {["false","true"] select _v};
-  if (_v isEqualType 0) exitWith {str _v}; "null"
- };
  private _signature = str _data;
  if (_signature != (_c getVariable ["state",""])) then {
   _c setVariable ["state",_signature];
-  [_c,["ExecJS","window.Phone.update("+([_data] call _encode)+");"]] call FIELDLINK_VAR(phone,browserAction);
+  [_c,"Phone","update",[_data]] call FIELDLINK_FUNC(main,uiMessage);
  };
 };
 if (_mode != "event" || {!(_data isEqualType [])} || {count _data != 2}) exitWith {};

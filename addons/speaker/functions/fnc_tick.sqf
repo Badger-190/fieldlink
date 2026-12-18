@@ -1,6 +1,8 @@
 #include "..\script_component.hpp"
 private _vehicles = vehicles select {alive _x && {_x isKindOf "LandVehicle" || {_x isKindOf "Air"} || {_x isKindOf "Ship"}}};
-private _objects = (allMissionObjects "fieldlink_speaker_charge6") + _vehicles;
+private _speakers = allMissionObjects "fieldlink_speaker_charge6";
+if (isServer) then {{if (!alive _x) then {detach _x;deleteVehicle _x;};} forEach _speakers;};
+private _objects = (_speakers select {!isNull _x && {alive _x}}) + _vehicles;
 if (isServer) then {
  {if ((_x getVariable ["fieldlink_speaker_id",0]) == 0 && {fieldlink_speaker_nextId < 4096}) then {fieldlink_speaker_nextId=fieldlink_speaker_nextId+1;_x setVariable ["fieldlink_speaker_id",fieldlink_speaker_nextId,true];};} forEach _objects;
  [_objects] call FIELDLINK_FUNC(speaker,seats);
@@ -31,6 +33,7 @@ if (isServer) then {
         private _outsideEffective = _builtIn && {(_object getVariable ["fieldlink_speaker_outside",false]) || {(([objNull,_object] call FIELDLINK_FUNC(voice,vehicleProfile)) select 1) in [FIELDLINK_CABIN_OPEN,FIELDLINK_CABIN_OPEN_AIR]}};
         private _policy = [!isNull _source,_object getVariable ["fieldlink_speaker_playing",false],_humans apply {_x distance _object},_active,_object getVariable ["fieldlink_speaker_volume",0.5],_builtIn,_outsideEffective,_object getVariable ["fieldlink_speaker_seatPaused",false]] call FIELDLINK_FUNC(speaker,playbackPolicy);
         _policy params ["_stream","_reason","_audibleRange"];
+        if ([_object] call FIELDLINK_FUNC(main,empDisabled)) then {_stream=false;_reason="EMP outage";};
         if ((_object getVariable ["fieldlink_speaker_reason",""]) isNotEqualTo _reason) then {_object setVariable ["fieldlink_speaker_reason",_reason,true];};
         if (_stream) then {_active = _active+1;};
         if ((_object getVariable ["fieldlink_speaker_stream",false]) isNotEqualTo _stream) then {_object setVariable ["fieldlink_speaker_stream",_stream,true];};
@@ -72,11 +75,7 @@ fieldlink_speaker_objects = _objects;
 if (!hasInterface || {isNull player}) exitWith {};
 if !(player getVariable ["fieldlink_speaker_listeningBound",false]) then {
  player setVariable ["fieldlink_speaker_listeningBound",true];
- player addAction ["Music: personal listening controls",{
-  private _near = fieldlink_speaker_objects select {_x distance player <= 200 && {_x getVariable ["fieldlink_speaker_playing",false]}};
-  private _ranked = _near apply {[player distance _x,netId _x,_x]};_ranked sort true;
-  if (_ranked isNotEqualTo []) then {["open",(_ranked select 0) select 2] call FIELDLINK_FUNC(speaker,ui);};
- },nil,1.4,false,true,"","alive _this && {(fieldlink_speaker_objects findIf {_x distance _this <= 200 && {_x getVariable ['fieldlink_speaker_playing',false]}}) >= 0}"];
+ player addAction ["Nearby music: personal volume / mute",{["nearby"] call FIELDLINK_FUNC(speaker,ui);},nil,1.4,false,true,"","alive _this && {(fieldlink_speaker_objects findIf {_x distance _this <= 200 && {_x getVariable ['fieldlink_speaker_playing',false]}}) >= 0}"];
 };
 {[_x] call FIELDLINK_FUNC(speaker,bind);} forEach (_objects - _vehicles);
 {

@@ -1,4 +1,9 @@
 #include "..\script_component.hpp"
+if (hasInterface) then {
+    FIELDLINK_VAR(radios,missionMusic) = false;
+    addMusicEventHandler ["MusicStart",{FIELDLINK_VAR(radios,missionMusic)=true;}];
+    addMusicEventHandler ["MusicStop",{FIELDLINK_VAR(radios,missionMusic)=false;}];
+};
 if (isServer) then {
     FIELDLINK_VAR(radios,boosters) = [];
     publicVariable FIELDLINK_QVAR(radios,boosters);
@@ -16,8 +21,24 @@ if (isServer) then {
     FIELDLINK_VAR(radios,nextVehicleReceiver) = FIELDLINK_VEHICLE_PEER_BASE;
     [FIELDLINK_FUNC(radios,vehicleTick),0.25] call CBA_fnc_addPerFrameHandler;
     FIELDLINK_VAR(radios,forestCache) = createHashMap;
-    [FIELDLINK_FUNC(radios,propagation),0.1] call CBA_fnc_addPerFrameHandler;
+    FIELDLINK_VAR(radios,propagationScript) = scriptNull;
+    [{
+        // A single scheduled worker allows expensive geometry to yield across frames.
+        // scriptDone also recovers after a script error without a stuck running flag.
+        if (scriptDone FIELDLINK_VAR(radios,propagationScript)) then {
+            FIELDLINK_VAR(radios,propagationScript) = [] spawn FIELDLINK_FUNC(radios,propagation);
+        };
+    },0.1] call CBA_fnc_addPerFrameHandler;
     FIELDLINK_VAR(radios,states) = createHashMap;
+    fieldlink_radios_world = createHashMap;
+    fieldlink_radios_worldNext = 6000000;
+    fieldlink_radios_worldObjects = [];
+    fieldlink_radios_worldDiscovery = [] spawn FIELDLINK_FUNC(radios,worldDiscover);
+    addMissionEventHandler ["EntityCreated",{[FIELDLINK_FUNC(radios,worldDiscover),_this] call CBA_fnc_execNextFrame;}];
+    [{
+        if (scriptDone fieldlink_radios_worldDiscovery) then {fieldlink_radios_worldDiscovery = [] spawn FIELDLINK_FUNC(radios,worldDiscover);};
+    },5] call CBA_fnc_addPerFrameHandler;
+    [FIELDLINK_FUNC(radios,worldTick),0.5] call CBA_fnc_addPerFrameHandler;
     [{
         {
             private _unit = _x;
@@ -26,10 +47,14 @@ if (isServer) then {
                 private _base = _x;
                 private _key = [FIELDLINK_QVAR(radios,shortActive),FIELDLINK_QVAR(radios,longActive)] select _forEachIndex;
                 private _class = _unit getVariable [_key,""];
-                private _available = _inventory select {!(_x in FIELDLINK_RADIO_BASES) && {([_x] call FIELDLINK_FUNC(radios,base)) == _base}};
+                private _available = _inventory select {!([_x] call FIELDLINK_FUNC(radios,isPrototype)) && {([_x] call FIELDLINK_FUNC(radios,base)) == _base}};
                 if (!(_class in _available)) then {_class = _available param [0,""];_unit setVariable [_key,_class];};
                 private _owned = _class != "";
+                private _handset = _unit getVariable ["fieldlink_handset",[]];
                 private _s = FIELDLINK_VAR(radios,states) getOrDefault [_class,[_class] call FIELDLINK_FUNC(radios,defaults)];
+                if (_handset isNotEqualTo []) then {_owned = _forEachIndex == (_handset select 6);_class = _handset select 2;_s = +(_handset select 3);_s set [9,false];};
+    private _empOwner = if (_handset isNotEqualTo []) then {_handset select 1} else {_unit};
+    if ([_empOwner,_class] call FIELDLINK_FUNC(main,empDisabled)) then {_owned = false;};
                 _s params ["_p","_a","_lp","_cp","_la","_ca","_v","_ep","_ea","_speaker"];
                 if (_forEachIndex == 1) then {
                     private _mounted = (_class find FIELDLINK_VEHICLE_RADIO_PREFIX) == 0;
@@ -51,6 +76,7 @@ if (isServer) then {
                 private _unit = objNull;{if (owner _x == _owner) exitWith {_unit = _x;};} forEach allPlayers;
                 private _vehicleSpeaker = isNull _unit;
                 if (_vehicleSpeaker) then {_unit = (FIELDLINK_VAR(radios,vehicleReceivers) getOrDefault [_owner toFixed 0,[objNull,""]]) select 0;};
+                if (!isNull _unit && {_unit isKindOf "CAManBase"}) then {_vehicleSpeaker = false;};
                 if (!isNull _unit && {serverTime - (_unit getVariable [FIELDLINK_QVAR(radios,lastSpeakerHearing),-100]) >= 1}) then {
                     _unit setVariable [FIELDLINK_QVAR(radios,lastSpeakerHearing),serverTime];
                     [_unit,FIELDLINK_RADIO_SPEAKER_RANGE,_volume,_vehicleSpeaker] call FIELDLINK_FUNC(voice,hearAt);
@@ -60,6 +86,11 @@ if (isServer) then {
     },0.25] call CBA_fnc_addPerFrameHandler;
 };
 if (!hasInterface) exitWith {};
+[{[] call FIELDLINK_FUNC(radios,handsetActions);},0.5] call CBA_fnc_addPerFrameHandler;
+fieldlink_radios_scanning = false;
+fieldlink_radios_prioritySlot = -1;
+[FIELDLINK_FUNC(radios,scanTick),0.5] call CBA_fnc_addPerFrameHandler;
+call FIELDLINK_FUNC(radios,channelKeys);
 [FIELDLINK_FUNC(radios,boosterActions),0.5] call CBA_fnc_addPerFrameHandler;
 FIELDLINK_VAR(radios,clientStates) = createHashMap;
 FIELDLINK_VAR(radios,selected) = "";
@@ -83,17 +114,20 @@ addMissionEventHandler ["EntityRespawned", {
     };
 }];
 [FIELDLINK_RADIO_CATEGORY,"debugRadio","Start/stop private radio test (last PRI/ADD selection)",{call FIELDLINK_FUNC(radios,debugToggle)},{false},[FIELDLINK_KEY_F10,[true,true,false]]] call CBA_fnc_addKeybind;
-[FIELDLINK_RADIO_CATEGORY,"primaryPTT","Transmit on short-range primary",{FIELDLINK_VAR(radios,primaryPTT) = true; true},{FIELDLINK_VAR(radios,primaryPTT) = false; true},[FIELDLINK_KEY_CAPS,[false,false,false]]] call CBA_fnc_addKeybind;
-[FIELDLINK_RADIO_CATEGORY,"additionalPTT","Transmit on short-range additional",{FIELDLINK_VAR(radios,additionalPTT) = true; true},{FIELDLINK_VAR(radios,additionalPTT) = false; true},[FIELDLINK_KEY_CAPS,[false,true,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_RADIO_CATEGORY,"primaryPTT","Transmit on short-range primary",{[0,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[0,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,false,false]]] call CBA_fnc_addKeybind;
+[FIELDLINK_RADIO_CATEGORY,"additionalPTT","Transmit on short-range additional",{[1,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[1,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,true,false]]] call CBA_fnc_addKeybind;
 [FIELDLINK_FUNC(radios,tick),0.1] call CBA_fnc_addPerFrameHandler;
 [FIELDLINK_FUNC(radios,uiTick),0.1] call CBA_fnc_addPerFrameHandler;
+["ace_arsenal_displayOpened",{uiNamespace setVariable [FIELDLINK_QVAR(radios,aceArsenalDisplay),_this select 0];["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call CBA_fnc_addEventHandler;
+["ace_arsenal_displayClosed",{uiNamespace setVariable [FIELDLINK_QVAR(radios,aceArsenalDisplay),displayNull];["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call CBA_fnc_addEventHandler;
+[missionNamespace,"arsenalOpened",{["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call BIS_fnc_addScriptedEventHandler;
 [FIELDLINK_RADIO_CATEGORY,"codeShortPrimary","Toggle code: short-range primary",{[FIELDLINK_RADIO_BASE,0] call FIELDLINK_FUNC(radios,toggleCode)},{false},[FIELDLINK_KEY_NUMPAD1,[false,true,false]],false] call CBA_fnc_addKeybind;
 [FIELDLINK_RADIO_CATEGORY,"codeShortAdditional","Toggle code: short-range additional",{[FIELDLINK_RADIO_BASE,1] call FIELDLINK_FUNC(radios,toggleCode)},{false},[FIELDLINK_KEY_NUMPAD2,[false,true,false]],false] call CBA_fnc_addKeybind;
 [FIELDLINK_RADIO_CATEGORY,"codeLongPrimary","Toggle code: long-range primary",{[FIELDLINK_LR_BASE,0] call FIELDLINK_FUNC(radios,toggleCode)},{false},[FIELDLINK_KEY_NUMPAD3,[false,true,false]],false] call CBA_fnc_addKeybind;
 [FIELDLINK_RADIO_CATEGORY,"codeLongAdditional","Toggle code: long-range additional",{[FIELDLINK_LR_BASE,1] call FIELDLINK_FUNC(radios,toggleCode)},{false},[FIELDLINK_KEY_NUMPAD4,[false,true,false]],false] call CBA_fnc_addKeybind;
 
-[FIELDLINK_RADIO_CATEGORY,"longPrimaryPTT","Transmit on long-range primary",{FIELDLINK_VAR(radios,longPrimaryPTT) = true;true},{FIELDLINK_VAR(radios,longPrimaryPTT) = false;true},[FIELDLINK_KEY_CAPS,[false,false,true]]] call CBA_fnc_addKeybind;
-[FIELDLINK_RADIO_CATEGORY,"longAdditionalPTT","Transmit on long-range additional",{FIELDLINK_VAR(radios,longAdditionalPTT) = true;true},{FIELDLINK_VAR(radios,longAdditionalPTT) = false;true},[FIELDLINK_KEY_CAPS,[false,true,true]]] call CBA_fnc_addKeybind;
+[FIELDLINK_RADIO_CATEGORY,"longPrimaryPTT","Transmit on long-range primary",{[2,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[2,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,false,true]]] call CBA_fnc_addKeybind;
+[FIELDLINK_RADIO_CATEGORY,"longAdditionalPTT","Transmit on long-range additional",{[3,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[3,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,true,true]]] call CBA_fnc_addKeybind;
 
 // Only consume these keys while a local placement session is active.
 [FIELDLINK_RADIO_CATEGORY,"boosterConfirm","Confirm booster placement",{["confirm"] call FIELDLINK_FUNC(radios,boosterPlacement)},{false},[FIELDLINK_KEY_ENTER,[false,true,false]]] call CBA_fnc_addKeybind;

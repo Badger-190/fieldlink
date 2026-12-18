@@ -1,5 +1,6 @@
 #include "..\script_component.hpp"
 if (isServer) then {
+ FIELDLINK_EXTENSION callExtension format ["jamming_policy %1 %2",missionNamespace getVariable ["fieldlink_jamming_mode",1],missionNamespace getVariable ["fieldlink_jamming_strength",1]];
  call fieldlink_fnc_jamming_moveTick;
  call fieldlink_fnc_jamming_hackTick;
  call fieldlink_fnc_jamming_objectiveTick;
@@ -19,8 +20,9 @@ if (isServer) then {
   private _running = alive _obj && {!isObjectHidden _obj} && {_s select 0} && {_s select 1} && {isNull attachedTo _obj} && {isNull isVehicleCargo _obj};
   if (!_running && {_s select 1}) then {_s set [1,false];_s set [6,-1];_obj setVariable ["fieldlink_jamming_state",_s,true];};
   private _warm = if (_running) then {((serverTime-(_s select 6))/30) max 0 min 1} else {0};
-  private _pos = getPosASL _obj;
-  FIELDLINK_EXTENSION callExtension format ["jammer %1 %2 %3 %4 %5 %6 %7 %8 %9",_x,_pos select 0,_pos select 1,_s select 2,_s select 3,_s select 4,_s select 5,parseNumber (_s select 7),_warm];
+  if ([_obj] call FIELDLINK_FUNC(main,empDisabled)) then {_warm = 0;};
+  private _pos = _obj modelToWorldWorld [0,0,(((boundingBoxReal _obj) select 1) select 2)+1];
+  FIELDLINK_EXTENSION callExtension format ["jammer %1 %2 %3 %4 %5 %6 %7 %8 %9 %10",_x,_pos select 0,_pos select 1,_pos select 2,_s select 2,_s select 3,_s select 4,_s select 5,parseNumber (_s select 7),_warm];
   if (isNull _obj) then {_remove pushBack _x;};
  } forEach fieldlink_jamming_registry;
  {fieldlink_jamming_registry deleteAt _x;} forEach _remove;
@@ -51,7 +53,7 @@ if (fieldlink_jamming_visible) then {
  private _nearby = [player] call fieldlink_fnc_jamming_hackTargets;
  fieldlink_hacking_nearby = _nearby;
  fieldlink_jamming_hackCandidate = _nearby param [0,objNull];
- if (!("fieldlink_signal_detector" in items player) || {!alive player} || {!(( [player,1] call FIELDLINK_FUNC(voice,communication)) select 3)}) then {["close"] call fieldlink_fnc_jamming_detector;} else {
+ if (!(missionNamespace getVariable ["fieldlink_uiItemSignalTool",""] in (items player + assignedItems player)) || {!alive player} || {!(( [player,1] call FIELDLINK_FUNC(voice,communication)) select 3)}) then {["close"] call fieldlink_fnc_jamming_detector;} else {
   {if (!isNull _x) then {[_x] call fieldlink_fnc_jamming_detectDraw;};} forEach [findDisplay 15550,uiNamespace getVariable ["fieldlink_jamming_hud",displayNull]];
   if (serverTime >= fieldlink_jamming_nextScan) then {fieldlink_jamming_nextScan = serverTime+0.5;["scan"] call fieldlink_fnc_jamming_request;};
  };

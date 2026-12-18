@@ -11,14 +11,14 @@ _logic setVariable ["fieldlink_hacking_initialized",true];
    // Wait for discovery instead of binding an arbitrary object before terrain towers exist.
    waitUntil {sleep 0.1;missionNamespace getVariable ["fieldlink_radios_nextTowerScan",0] > 0 && {!(missionNamespace getVariable ["fieldlink_radios_towerScanRunning",true])}};
    private _tower = [getPosATL _logic,100] call fieldlink_fnc_jamming_findTower;
-   if (isNull _tower) exitWith {diag_log "Fieldlink Tower Hack: no eligible tower within 100 m.";};
+   if (isNull _tower) exitWith {[{"Fieldlink Tower Hack: no eligible tower within 100 m."}] call FIELDLINK_FUNC(main,rptLog);};
    if (!isNull (_tower getVariable ["fieldlink_hacking_anchor",objNull])) exitWith {
     _logic setVariable ["fieldlink_hacking_target",_tower getVariable "fieldlink_hacking_anchor",true];
-    diag_log "Fieldlink Tower Hack: duplicate tower module, first configuration retained.";
+    [{"Fieldlink Tower Hack: duplicate tower module, first configuration retained."}] call FIELDLINK_FUNC(main,rptLog);
    };
    if (isNil "fieldlink_hacking_anchorGroup" || {isNull fieldlink_hacking_anchorGroup}) then {fieldlink_hacking_anchorGroup = createGroup [sideLogic,true];};
    private _anchor = fieldlink_hacking_anchorGroup createUnit ["Logic",getPosATL _tower,[],0,"NONE"];
-   if (isNull _anchor) exitWith {diag_log "Fieldlink Tower Hack: could not create access anchor.";};
+   if (isNull _anchor) exitWith {[{"Fieldlink Tower Hack: could not create access anchor."}] call FIELDLINK_FUNC(main,rptLog);};
    _anchor setVariable ["fieldlink_hacking_kind","tower",true];
    _anchor setVariable ["fieldlink_hacking_tower",_tower];
    // Replicate geometry, not a terrain-object reference, for client/JIP proximity.
@@ -30,7 +30,7 @@ _logic setVariable ["fieldlink_hacking_initialized",true];
    _logic setVariable ["fieldlink_hacking_target",_anchor,true];
    if (isNil "fieldlink_hacking_targets") then {fieldlink_hacking_targets = [];};
    fieldlink_hacking_targets pushBackUnique _anchor;publicVariable "fieldlink_hacking_targets";
-   diag_log format ["Fieldlink Tower Hack: module %1 bound to %2 at %3",vehicleVarName _logic,typeOf _tower,getPosATL _tower];
+   [{format ["Fieldlink Tower Hack: module %1 bound to %2 at %3",vehicleVarName _logic,typeOf _tower,getPosATL _tower]}] call FIELDLINK_FUNC(main,rptLog);
   };
   case "fieldlink_communicationIntelModule": {
    private _title = _logic getVariable ["Title","Communication Intel"];

@@ -34,6 +34,7 @@ public:
         if(!w.empty()&&(w.size()<3||w[1]!=L':'||w[2]!=L'\\'||GetDriveTypeW(w.substr(0,3).c_str())==DRIVE_REMOTE))throw std::runtime_error("Choose a local absolute music folder");
         std::lock_guard lock(mutex);if(folder==w)return;folder=w;++folderRevision;++revision;++generation;allTracks.clear();cursor=0;duration=0;files.clear();names.clear();playlists.clear();buffered.clear();speaker=0;track=-1;playing=false;finished=false;error.clear();
     }
+    void rescan(){std::lock_guard lock(mutex);++folderRevision;error.clear();}
     std::string playlistList(){std::lock_guard lock(mutex);std::string out="[";for(size_t i=0;i<playlists.size();i++){if(i)out+=",";out+=quoteSqf(playlists[i].name);}return out+"]";}
     std::string list(int playlist=0,bool indices=false,int offset=0){
         std::lock_guard lock(mutex);if(offset<0)return "[]";if(playlist< -1||(playlist>=0&&size_t(playlist)>=playlists.size()))return "[]";
@@ -49,6 +50,26 @@ public:
         if(std::filesystem::exists(path)){if(digest(path)==digest(files[index]))return;path=directory/(files[index].stem().wstring()+L"_"+wide(digest(files[index]).substr(0,12))+L".mp3");}
         if(std::filesystem::exists(path)){if(digest(path)==digest(files[index]))return;throw std::runtime_error("Destination already exists");}
         std::filesystem::copy_file(files[index],path,std::filesystem::copy_options::none);++folderRevision;
+    }
+    void addCurrent(uint32_t emitter,const std::string& name){int selected;{std::lock_guard lock(mutex);if(!emitter||speaker!=emitter||track<0)throw std::runtime_error("Only your own music source can copy its current song");selected=track;}addToPlaylist(selected,name);}
+    void deletePlaylist(const std::string& name){
+        std::lock_guard lock(mutex);auto directory=playlistPath(name);if(!std::filesystem::is_directory(directory))throw std::runtime_error("Playlist does not exist");
+        std::vector<std::filesystem::path> songs;
+        for(const auto& entry:std::filesystem::directory_iterator(directory)){
+            auto ext=entry.path().extension().wstring();std::transform(ext.begin(),ext.end(),ext.begin(),::towlower);
+            if(!entry.is_regular_file()||ext!=L".mp3"||(GetFileAttributesW(entry.path().c_str())&FILE_ATTRIBUTE_REPARSE_POINT))throw std::runtime_error("Playlist contains other files or folders; keep these safe and manage it manually");
+            songs.push_back(entry.path());
+        }
+        std::vector<std::pair<std::filesystem::path,std::filesystem::path>> saved;
+        // Preserve and verify every song before removing anything from this folder.
+        for(const auto& song:songs){auto hash=digest(song);auto destination=std::filesystem::path(folder)/song.filename();int suffix=0;
+            while(std::filesystem::exists(destination)&&digest(destination)!=hash){destination=std::filesystem::path(folder)/(song.stem().wstring()+L"_"+wide(hash.substr(0,12))+(suffix?L"_"+std::to_wstring(suffix):L"")+L".mp3");++suffix;}
+            if(!std::filesystem::exists(destination))std::filesystem::copy_file(song,destination,std::filesystem::copy_options::none);
+            if(digest(destination)!=hash)throw std::runtime_error("Could not verify preserved song; playlist was not removed");saved.emplace_back(song,destination);
+        }
+        ++folderRevision;
+        for(const auto& [song,destination]:saved){for(auto& path:files)if(path==song)path=destination;std::filesystem::remove(song);}
+        std::filesystem::remove(directory);
     }
     void select(uint32_t id,int index,uint64_t epoch){
         std::lock_guard lock(mutex);if(speaker==id&&track==index&&revision==epoch)return;
@@ -71,6 +92,7 @@ private:
                     std::wstring directory;std::filesystem::path file;uint64_t fr,rev;uint32_t id;double startAt;bool decode=false;
                     {std::lock_guard lock(mutex);directory=folder;fr=folderRevision;rev=generation;id=speaker;startAt=cursor;decode=playing&&buffered.size()<12&&!finished;if(track>=0&&size_t(track)<files.size())file=files[track];}
                     if(fr!=appliedFolder){
+                        try {
                         std::vector<std::filesystem::path> scannedFiles;std::vector<std::string> scannedNames;std::vector<Playlist> scannedPlaylists;
                         auto label=[](const std::wstring& value){auto result=utf8(value.c_str());if(result.size()>96){size_t end=96;while(end>0&&(static_cast<unsigned char>(result[end])&0xc0)==0x80)--end;result.resize(end);}return result;};
                         auto scan=[&](const std::filesystem::path& path,const std::string& title){
@@ -95,13 +117,14 @@ private:
                         std::vector<std::string> identities;for(const auto& path:scannedFiles){auto size=std::filesystem::file_size(path);auto stamp=std::filesystem::last_write_time(path);auto found=hashes.find(path);if(found==hashes.end()||std::get<0>(found->second)!=size||std::get<1>(found->second)!=stamp)hashes[path]={size,stamp,digest(path)};identities.push_back(std::get<2>(hashes[path]));}
                         std::lock_guard lock(mutex);
                         if(fr==folderRevision){
-                            std::vector<size_t> remap;for(size_t n=0;n<scannedFiles.size();n++){auto old=std::find(files.begin(),files.end(),scannedFiles[n]);if(old==files.end()){remap.push_back(files.size());files.push_back(scannedFiles[n]);names.push_back(scannedNames[n]);}else remap.push_back(size_t(old-files.begin()));}
+                            std::vector<size_t> remap;for(size_t n=0;n<scannedFiles.size();n++){auto old=std::find(files.begin(),files.end(),scannedFiles[n]);if(old==files.end()){remap.push_back(files.size());files.push_back(scannedFiles[n]);names.push_back(scannedNames[n]);}else {auto index=size_t(old-files.begin());remap.push_back(index);names[index]=scannedNames[n];}}
                             for(auto& list:scannedPlaylists)for(auto& index:list.indices)index=remap[index];
                             allTracks.clear();std::set<std::string> seen;for(size_t n=0;n<remap.size();n++){if(seen.insert(identities[n]).second)allTracks.push_back(remap[n]);}
                             std::sort(allTracks.begin(),allTracks.end(),[&](size_t a,size_t b){return names[a]<names[b];});
                             playlists=std::move(scannedPlaylists);appliedFolder=fr;
                         }
 
+                        }catch(...){std::lock_guard lock(mutex);if(fr!=folderRevision)continue;throw;}
                     }
                     if(rev!=applied){
                         reader.Reset();pending.clear();applied=rev;

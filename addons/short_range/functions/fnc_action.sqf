@@ -51,7 +51,7 @@ switch (_action) do {
     };
     case "radio": {
         private _radios = ([player] call FIELDLINK_FUNC(radios,inventory)) arrayIntersect ([player] call FIELDLINK_FUNC(radios,inventory));
-        _radios = _radios select {([_x] call FIELDLINK_FUNC(radios,base)) == (_display getVariable FIELDLINK_QVAR(radios,panelBase)) && {!(_x in FIELDLINK_RADIO_BASES)} && {!isNil {FIELDLINK_VAR(radios,clientStates) get _x}}};
+        _radios = _radios select {([_x] call FIELDLINK_FUNC(radios,base)) == (_display getVariable FIELDLINK_QVAR(radios,panelBase)) && {!([_x] call FIELDLINK_FUNC(radios,isPrototype))} && {!isNil {FIELDLINK_VAR(radios,clientStates) get _x}}};
         if (_radios isNotEqualTo []) then {
             private _index = ((_radios find _class) + ([-1,1] select (_button == 1)) + count _radios) mod count _radios;
             _class = _radios select _index; FIELDLINK_VAR(radios,selected) = _class;
@@ -75,6 +75,10 @@ switch (_action) do {
         private _text = ctrlText _edit;
         _edit ctrlSetText ([_text + _action,_code] call FIELDLINK_FUNC(radios,input));
     };
+};
+if (_action == "radio" && {_class != (_display getVariable ["fieldlink_uiItem",""])}) exitWith {
+ private _band = [_class] call FIELDLINK_FUNC(radios,base);closeDialog 0;
+ [{[_this] call FIELDLINK_FUNC(short_range,open);},_band] call CBA_fnc_execNextFrame;
 };
 _display setVariable [FIELDLINK_QVAR(short_range,state),_s];
 if (_save) then {

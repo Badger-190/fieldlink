@@ -16,23 +16,30 @@ if (_action in ["ground","belt"]) exitWith {
  private _cfg = configFile >> "CfgWeapons" >> _class;
  if (getNumber (_cfg >> "fieldlink_personal") != 1) exitWith {};
  private _sideIndex = getNumber (_cfg >> "fieldlink_personal_side");
- private _color = getText (_cfg >> "fieldlink_personal_color");
- if (!(_color in ["green","grey"])) exitWith {};
  if (_sideIndex < 0) then {_sideIndex = [west,east,independent,civilian] find side group _unit;};
  if (!(_sideIndex in [0,1,2,3])) exitWith {};
+ private _bound = [_class,_sideIndex] call FIELDLINK_FUNC(beacon,personalVariant);
+ if (_bound == "") exitWith {
+  [{format ["Fieldlink invalid personal beacon side variants: %1",_class]}] call FIELDLINK_FUNC(main,rptLog);
+  ["This beacon addon has no valid side-bound variants."] call _notice;
+ };
+ private _objectClass = [_cfg,"fieldlink_personal_object","fieldlink_personal_beacon"] call FIELDLINK_FUNC(main,equipmentClass);
  if (_action == "belt" && {!isNull (_unit getVariable ["fieldlink_personal_belt",objNull])}) exitWith {["A personal beacon is already attached to your belt."] call _notice;};
  private _surface = [];
  if (_action == "ground") then {_surface = [_unit,AGLToASL (_unit modelToWorld [0,1,0]),objNull] call fieldlink_fnc_radios_boosterSurface;};
  if (_action == "ground" && {_surface isEqualTo []}) exitWith {["No supporting surface ahead. Try a clear floor or ground."] call _notice;};
- private _beacon = createVehicle ["fieldlink_personal_beacon",getPosATL _unit,[],0,"CAN_COLLIDE"];
+ private _beacon = createVehicle [_objectClass,getPosATL _unit,[],0,"CAN_COLLIDE"];
  if (isNull _beacon) exitWith {};
  private _before = {_x == _class} count items _unit;
  _unit removeItem _class;
  if (({_x == _class} count items _unit) >= _before) exitWith {deleteVehicle _beacon;["Inventory transfer failed. Try again."] call _notice;};
- _beacon setVariable ["fieldlink_personal_item",format ["fieldlink_personal_%1_%2",_color,_sideIndex],true];
+ if (!isNil "fieldlink_fnc_emp_convert") then {[_unit,_class,_beacon,"*"] call fieldlink_fnc_emp_convert;};
+ _beacon setVariable ["fieldlink_personal_item",_bound,true];
  _beacon setVariable ["fieldlink_beacon_side",[west,east,independent,civilian] select _sideIndex,true];
  _beacon setVariable ["fieldlink_personal_red",true,true];
- _beacon setObjectTextureGlobal [0,format ["\z\fieldlink\addons\beacon\personal_%1_co.paa",_color]];
+ private _texture = getText (_cfg >> "fieldlink_personal_texture");
+ if (_texture != "") then {_beacon setObjectTextureGlobal [0,_texture];};
+ [{format ["Fieldlink personal beacon deployed: %1 -> %2, returns %3",_class,_objectClass,_bound]}] call FIELDLINK_FUNC(main,rptLog);
  [_beacon] call fieldlink_fnc_beacon_register;
  if (_action == "belt") then {
   _beacon attachTo [_unit,[0.19,-0.02,-0.08],"Pelvis",true];
@@ -61,6 +68,7 @@ switch (_action) do {
   // Server serializes pickup; removal prevents a second caller from acquiring it.
   _object setVariable ["fieldlink_beacon_active",false,true];
   if (!isNull _wearer) then {_wearer setVariable ["fieldlink_personal_belt",objNull,true];detach _object;};
+  if (!isNil "fieldlink_fnc_emp_convert") then {[_object,"*",_unit,_item] call fieldlink_fnc_emp_convert;};
   deleteVehicle _object;
  };
  case "attach": {

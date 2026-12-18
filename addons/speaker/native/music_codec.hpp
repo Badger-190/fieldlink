@@ -25,10 +25,22 @@ static MusicPcm musicDecode(const Frame& frame){
     for(int i=1;i<musicSamples;i++)pcm[i]=int16_t(musicNibble((bytes[4+(i-1)/2]>>(((i-1)%2)*4))&15,predictor,index));
     return pcm;
 }
+static float musicDeliveryRange(float nominal){return nominal*1.25f;}
+static float outdoorMusicGain(float distanceMetres,float nominal,float obstruction){
+    if(nominal<=0)return 0;
+    float ratio=std::clamp(distanceMetres/musicDeliveryRange(nominal),0.f,1.f);
+    float fade=1-ratio*ratio;
+    return fade*fade*std::exp(-std::max(0.f,obstruction)*.35f);
+}
 struct MusicFilter {
     float bass=0,mid=0,muffle=0,cabinMuffle=0,left=0,right=0,pan=0,headingX=0,headingY=1;
-    void mix(const State& listener,const Frame& frame,const std::array<float,3>& path,std::array<float,musicSamples*2>& sum){
-        if(path[0]<0)return;
+    std::array<float,3> easedPath{0,0,1};float easedCabin=0;bool pathReady=false;float outdoorAmount=0;std::array<float,3> arrival{};bool arrivalReady=false;
+    void mix(const State& listener,const Frame& incoming,const std::array<float,3>& targetPath,std::array<float,musicSamples*2>& sum,bool outdoor=false,const std::array<float,3>* routed=nullptr){
+        if(targetPath[0]<0)return;
+        if(!pathReady){easedPath=targetPath;easedCabin=incoming.cabinLoss;pathReady=true;}
+        for(size_t n=0;n<3;n++)easedPath[n]+=(targetPath[n]-easedPath[n])*.08f;
+        easedCabin+=(incoming.cabinLoss-easedCabin)*.08f;
+        const auto& path=easedPath;Frame frame=incoming;frame.cabinLoss=easedCabin;
         auto pcm=musicDecode(frame);
         State view=listener;Frame position=frame;
         // Cabin playback follows the local listener, never a delayed server position.
@@ -36,6 +48,21 @@ struct MusicFilter {
         float heading=std::hypot(listener.dx,listener.dy);
         if(heading>.1f){headingX=listener.dx/heading;headingY=listener.dy/heading;}
         view.dx=headingX;view.dy=headingY;
+        // Smooth path direction independently of source transport; never change cabin positioning.
+        std::array<float,3> target{position.x,position.y,position.z};
+        if(outdoor&&routed&&incoming.cabinLoss==0&&!incoming.clearCabin)target=*routed;
+        if(!arrivalReady){arrival=target;arrivalReady=true;}
+        for(size_t i=0;i<3;i++)arrival[i]+=(target[i]-arrival[i])*.025f;
+        if(outdoor&&routed&&incoming.cabinLoss==0&&!incoming.clearCabin){
+            // Interpolated corners cannot shorten the propagation path below either straight distance.
+            float dx=arrival[0]-listener.x,dy=arrival[1]-listener.y,dz=arrival[2]-listener.z;
+            float radius=std::sqrt(dx*dx+dy*dy+dz*dz);
+            float tx=target[0]-listener.x,ty=target[1]-listener.y,tz=target[2]-listener.z;
+            float length=std::max(distance(listener,incoming),std::sqrt(tx*tx+ty*ty+tz*tz));
+            if(radius>.01f){position.x=listener.x+dx/radius*length;position.y=listener.y+dy/radius*length;position.z=listener.z+dz/radius*length;}
+        }
+        position.range=musicDeliveryRange(frame.range);
+        outdoorAmount+=((outdoor&&incoming.cabinLoss==0&&!incoming.clearCabin?1.f:0.f)-outdoorAmount)*.04f;
         auto [l,r]=gains(view,position);
         float amplitude=std::hypot(l,r);
         float desired=amplitude>0?(r*r-l*l)/(amplitude*amplitude):0;
@@ -44,8 +71,10 @@ struct MusicFilter {
         desired*=std::clamp(horizontal/2.f,0.f,1.f);
         pan+=(desired-pan)*.15f;
         l=amplitude*std::sqrt((1-pan)*.5f);r=amplitude*std::sqrt((1+pan)*.5f);
-        float d=distance(listener,position),clear=std::pow(std::max(0.f,1.f-d/frame.range),1.5f);
-        float attenuation=clear>0?acousticGain(d,frame.range,std::max(path[0],frame.cabinLoss))/clear:0;
+        float d=distance(listener,position),clear=std::pow(std::max(0.f,1.f-d/position.range),1.5f);
+        float original=acousticGain(d,frame.range,std::max(path[0],frame.cabinLoss));
+        float outside=outdoorMusicGain(d,frame.range,path[0]);
+        float attenuation=clear>0?(original+(outside-original)*outdoorAmount)/clear:0;
         // Audio-taper control: retain full output, give low slider settings room for conversation.
         // Propagation radius remains a separate server-authoritative linear setting.
         float level=std::clamp(frame.channel/100.f,0.f,1.f);

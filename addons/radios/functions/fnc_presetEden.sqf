@@ -18,7 +18,8 @@ if (_mode == "load") exitWith {
  private _attribute = uiNamespace getVariable ["fieldlink_presetAttribute",controlNull];
  _d setVariable ["attribute",_attribute];
  private _rows = parseSimpleArray (_attribute getVariable ["channels","[]"]);
- while {count _rows < 10} do {_rows pushBack ["","",""];};
+ _rows = _rows apply {private _r = +_x;while {count _r < 5} do {_r pushBack "";};_r};
+ while {count _rows < 10} do {_rows pushBack ["","","","",""];};
  _d setVariable ["rows",_rows];
  private _bg = _d ctrlCreate ["RscText",-1];_bg ctrlSetPosition [safeZoneX+safeZoneW*.14,safeZoneY+safeZoneH*.08,safeZoneW*.72,safeZoneH*.84];_bg ctrlSetBackgroundColor [.06,.07,.05,1];_bg ctrlCommit 0;
  private _make = {
@@ -30,9 +31,9 @@ if (_mode == "load") exitWith {
   _x params ["_title","_left","_width"];
   private _heading = ["RscStructuredText",-1,"",_left,.17,_width,.04] call _make;
   _heading ctrlSetStructuredText parseText format ["<t align='center'>%1</t>",_title];
- } forEach [["Name",.18,.25],["Frequency",.45,.15],["Code (blank = off)",.62,.17]];
+ } forEach [["Name",.18,.18],["PRI frequency",.37,.11],["PRI code",.49,.10],["ADD frequency",.60,.11],["ADD code",.72,.10]];
  private _g = ["RscControlsGroup",17801,"",.16,.22,.68,.52] call _make;_d setVariable ["rowGroup",_g];
- ["RscText",17802,"SR 100.0-512.0 | LR 30.0-99.9 | Codes: four digits | Blank rows are ignored",.16,.75,.68,.04] call _make;
+ ["RscText",17802,"Blank ADD = frequency preset. Paired PRI/ADD = channel. Codes: four digits.",.16,.75,.68,.04] call _make;
  private _add = ["RscButton",-1,"ADD CHANNEL",.16,.83,.20,.05] call _make;
  _add ctrlAddEventHandler ["ButtonClick",{["add",ctrlParent (_this select 0)] call FIELDLINK_FUNC(radios,presetEden);}];
  private _save = ["RscButton",-1,"USE CHANNELS",.40,.83,.20,.05] call _make;
@@ -49,14 +50,17 @@ if (_mode == "save") exitWith {
  private _rows = _d getVariable "rows";
  private _bad = _rows findIf {
   _x params ["_name","_frequency","_code"];
-  (_x isNotEqualTo ["","",""]) && {([[_name,_frequency,"",0,["0000",_code] select (_code != ""),_code != ""]] call FIELDLINK_FUNC(radios,presetValidate)) isEqualTo []}
+  private _data = [_name,_frequency,"",0,["0000",_code] select (_code != ""),_code != ""];
+  if ((_x select 3) != "") then {private _a = _x select 4;_data append [_x select 3,["0000",_a] select (_a != ""),_a != ""];};
+  (_x isNotEqualTo ["","","","",""]) && {(([_data] call FIELDLINK_FUNC(radios,presetValidate)) isEqualTo [])}
  };
  if (_bad >= 0) exitWith {(_d displayCtrl 17802) ctrlSetText format ["Check row %1: name, valid frequency with one decimal, and optional four-digit code.",_bad+1];};
- (_d getVariable "attribute") setVariable ["channels",str _rows];_d closeDisplay 1;
+ (_d getVariable "attribute") setVariable ["channels",str _rows];
+ _d closeDisplay 1;
 };
 if (_mode == "add") then {
  private _rows = _d getVariable "rows";
- if (count _rows < 128) then {_rows pushBack ["","",""];};
+ if (count _rows < 128) then {_rows pushBack ["","","","",""];};
 };
 if (_mode in ["draw","add"]) then {
  { {ctrlDelete _x;} forEach _x; } forEach (_d getVariable ["cells",[]]);
@@ -65,7 +69,7 @@ if (_mode in ["draw","add"]) then {
   private _row = [];private _i = _forEachIndex;
   {
    private _c = _d ctrlCreate ["RscEdit",-1,_d getVariable "rowGroup"];
-   _c ctrlSetPosition [safeZoneW*([.02,.29,.46] select _forEachIndex),safeZoneH*(.005+_i*.05),safeZoneW*([.25,.15,.17] select _forEachIndex),safeZoneH*.04];
+   _c ctrlSetPosition [safeZoneW*([.02,.21,.33,.44,.56] select _forEachIndex),safeZoneH*(.005+_i*.05),safeZoneW*([.18,.11,.10,.11,.10] select _forEachIndex),safeZoneH*.04];
    _c ctrlSetText _x;_c ctrlCommit 0;_row pushBack _c;
   } forEach _x;
   _cells pushBack _row;

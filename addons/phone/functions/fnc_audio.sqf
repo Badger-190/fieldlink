@@ -22,7 +22,7 @@ if (_mode == "cancel") exitWith {
 private _call = FIELDLINK_VAR(phone,call);
 private _fresh = diag_tickTime-(missionNamespace getVariable [FIELDLINK_QVAR(phone,lastServer),-100]) < 3;
 private _key = ""; private _sound = ""; private _offset = 0;
-if (_fresh && {alive player} && {FIELDLINK_PHONE_ITEM in items player} && {_call isNotEqualTo []} && {(_call select 3) != FIELDLINK_VAR(phone,suppressedCall)} && {(_call select 0) in ["dial","unreachable"]}) then {
+if (_fresh && {alive player} && {([player,"Phone"] call FIELDLINK_FUNC(main,deviceItem) != "")} && {_call isNotEqualTo []} && {(_call select 3) != FIELDLINK_VAR(phone,suppressedCall)} && {(_call select 0) in ["dial","unreachable"]}) then {
  private _phase = [serverTime-(_call select 2)] call FIELDLINK_FUNC(phone,timeline);
  _sound = _phase select 1; _offset = _phase select 3;
  if (_sound != "") then {_key = str [_call select 3,_phase select 2,_sound];};

@@ -12,7 +12,7 @@ if (_mode == "response") exitWith {
   private _scan = [_subjects,count _diary];
   if (_scan isNotEqualTo (missionNamespace getVariable ["fieldlink_tablet_intelScan",[]])) then {
    missionNamespace setVariable ["fieldlink_tablet_intelScan",_scan];
-   diag_log format ["Fieldlink Intel Library: matched diary subjects %1; imported records %2",_subjects,count _diary];
+   [{format ["Fieldlink Intel Library: matched diary subjects %1; imported records %2",_subjects,count _diary]}] call FIELDLINK_FUNC(main,rptLog);
   };
  };
  if ((_data select 0) == "list") then {_data = [_data,_diary] call FIELDLINK_FUNC(tablet,intelPage);};

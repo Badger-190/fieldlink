@@ -1,6 +1,6 @@
 #include "..\script_component.hpp"
 if (!isServer) exitWith {};
-private _users = allPlayers select {alive _x && {FIELDLINK_PHONE_ITEM in items _x}};
+private _users = allPlayers select {alive _x && {([_x,"Phone"] call FIELDLINK_FUNC(main,deviceItem) != "")}};
 private _ids = _users apply {netId _x};
 private _directory = [];
 {
