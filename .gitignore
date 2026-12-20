@@ -1,0 +1,72 @@
+# Local references are never source or distributable content.
+/Reference/
+/reference/
+# Generated build and development output
+/.hemttout/
+/releases/
+*.log
+# Native build output, if introduced later
+/target/
+*.dll
+*.so
+*.ts3_plugin
+# Local editor and OS files
+/.vscode/
+/.idea/
+Thumbs.db
+.DS_Store
+
+# Private signing keys
+*.hemttprivatekey
+*.biprivatekey
+
+# Local investigation snapshots
+/work/
+
+/tools/*
+!/tools/Build-Native.ps1
+AGENTS.md
+
+!/tools/Test-RadioChannels.py
+
+!/tools/Test-RadioPttUi.py
+
+!/tools/Test-RadioArsenal.py
+
+!/tools/Test-TabletSaves.py
+!/tools/Build-Native.ps1
+
+/saves/
+/include/saves/
+
+
+/Op Boards/
+/include/Op Boards/
+!/tools/Test-OpBoardPlanner.py
+
+!/tools/Test-OpBoardServer.py
+
+# Checkpoint native artifact and current system validation sources
+!/include/fieldlink_x64.dll
+!/tools/Test-WorldRadios.py
+!/tools/Test-Intercom.py
+!/tools/Test-Jamming.py
+!/tools/Test-EMP.py
+
+# Dated multiplayer acceptance run sheet
+
+!/tools/Test-Compatibility.py
+
+!/tools/Test-WorldRadioZeus.py
+
+!/tools/Test-AssignmentLogin.py
+
+!/tools/Test-Broadcast.py
+
+!/tools/Test-SpeakerWork.py
+
+# Documentation is local-only and must never be sent to GitHub.
+/docs/
+
+[aA][gG][eE][nN][tT][sS].[mM][dD]
+[eE][xX][aA][mM][pP][lL][eE][sS]/

@@ -1,0 +1,3 @@
+#include "\z\fieldlink\addons\main\script_function.hpp"
+["fieldlink_broadcast_folder","EDITBOX",["Server broadcast music folder","Server only. Absolute local path containing MP3 files. Files are streamed by the server; clients do not need copies."],[FIELDLINK_SETTINGS_CLIENT_SERVER,"Broadcast Stations"],"",1] call CBA_fnc_addSetting;
+["Fieldlink","fieldlink_broadcast_talk",["Broadcast station microphone","Hold while operating a nearby station with live announcements enabled."],{[true] call FIELDLINK_FUNC(broadcast,input);},{[false] call FIELDLINK_FUNC(broadcast,input);},[48,[false,true,false]]] call CBA_fnc_addKeybind;

@@ -1,0 +1,18 @@
+name = "Fieldlink"
+prefix = "fieldlink"
+mainprefix = "z"
+
+[version]
+path = "addons/main/script_macros.hpp"
+git_hash = 0
+
+[files]
+include = ["mod.cpp", "logo.paa", "fieldlink_x64.dll", "FieldlinkAudioHost.exe", "LICENSE"]
+# Model configuration stays in the source workspace for binarization, never in PBOs.
+# Match root and nested names, including mixed-case names on Windows.
+exclude = ["[mM][oO][dD][eE][lL].[cC][fF][gG]", "**/[mM][oO][dD][eE][lL].[cC][fF][gG]", "examples/**", "Reference/**", "reference/**", "docs/**", "work/**", "tools/**", "addons/voice/native/**", "addons/broadcast/native/**", "addons/main/native/**", "**/saves/**", "**/Op Boards/**", "addons/phone/ui/*.png", "**/*.so", "**/*.ts3_plugin"]
+
+# Eden reads defaultValue as SQF text, even for NUMBER attributes.
+# https://community.bistudio.com/wiki/Eden_Editor:_Configuring_Attributes
+[lints.config.math_could_be_unquoted]
+options.ignore = ["text", "name", "displayname", "icontext", "defaultvalue"]

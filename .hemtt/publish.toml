@@ -1,0 +1,2 @@
+# HEMTT's changelog parser accepts semver only, while this mod uses four-part versions.
+# Omit changelog until that parser supports the project version; preserve Workshop metadata.

@@ -1,0 +1,21 @@
+#include "\z\fieldlink\addons\main\script_function.hpp"
+params [["_unit",objNull,[objNull]],["_slot",1,[0]],["_class","",[""]]];
+if (!isServer || {isNull _unit} || {!isPlayer _unit} || {!(_slot in [1,2])}) exitWith {};
+private _host = !isRemoteExecuted && {hasInterface} && {_unit isEqualTo player} && {local _unit};
+if (!_host && {!isRemoteExecuted || {remoteExecutedOwner != owner _unit}}) exitWith {};
+if (!FIELDLINK_VAR(voice,allowDebug) || {!alive _unit}) exitWith {};
+if (!(([_unit] call FIELDLINK_FUNC(voice,communication)) select 3)) exitWith {};
+private _id = owner _unit;
+if ((FIELDLINK_VAR(voice,sessions) getOrDefault [str _id,objNull]) isNotEqualTo _unit) exitWith {};
+if (serverTime - (_unit getVariable [FIELDLINK_QVAR(voice,lastDebug),-100]) < 1) exitWith {};
+_unit setVariable [FIELDLINK_QVAR(voice,lastDebug),serverTime];
+private _index = parseNumber (([_class] call FIELDLINK_FUNC(radios,maxChannel)) == FIELDLINK_LR_MAX_CHANNEL);
+private _owned = _class != "" && {_class in ([_unit] call FIELDLINK_FUNC(radios,inventory))};
+private _s = FIELDLINK_VAR(radios,states) getOrDefault [_class,[_class] call FIELDLINK_FUNC(radios,defaults)];
+_s params ["_p","_a","_lp","_cp","_la","_ca","_v","_ep","_ea","_speaker"];
+private _range = [_unit,_class] call FIELDLINK_FUNC(radios,range);
+if (!_owned) exitWith {};
+FIELDLINK_EXTENSION callExtension format ["radio_peer2 %1 %2 %3 %4 %5 %6 %7 %8 %9 %10 %11 %12 %13",_id,_index,_ep,_ea,[0,1] select _speaker,_p,[-1,parseNumber _cp] select _lp,_a,[-1,parseNumber _ca] select _la,_v/10,1,_range,[_class] call FIELDLINK_FUNC(radios,maxChannel)];
+private _result = FIELDLINK_EXTENSION callExtension format ["debug_radio %1 %2 %3",_id,_slot,_index];
+private _response = [_result == "OK",eyePos _unit,_result,_slot,_index];
+if (_host) then {_response call FIELDLINK_FUNC(voice,debugResponse);} else {_response remoteExecCall [FIELDLINK_QFUNC(voice,debugResponse),_unit];};
