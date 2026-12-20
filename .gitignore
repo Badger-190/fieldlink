@@ -26,19 +26,6 @@ Thumbs.db
 /tools/*
 !/tools/Build-Native.ps1
 AGENTS.md
-/docs/*
-!/docs/Changelog/
-/docs/Changelog/*
-!/docs/Changelog/Full-Change-History.md
-!/docs/Changelog/Discord-Update.md
-!/docs/Technical/
-/docs/Technical/*
-!/docs/Technical/Development-Handoff.md
-!/docs/Systems/
-/docs/Systems/*
-!/docs/Systems/Radio-Channels.md
-!/docs/Systems/Radio-Presets.md
-!/docs/Systems/Radio-Models.md
 
 !/tools/Test-RadioChannels.py
 
@@ -52,12 +39,10 @@ AGENTS.md
 /saves/
 /include/saves/
 
-!/docs/Changelog/Workshop-Changes.md
 
 /Op Boards/
 /include/Op Boards/
 !/tools/Test-OpBoardPlanner.py
-!/docs/Systems/Op-Board-Planner.md
 
 !/tools/Test-OpBoardServer.py
 
@@ -67,23 +52,21 @@ AGENTS.md
 !/tools/Test-Intercom.py
 !/tools/Test-Jamming.py
 !/tools/Test-EMP.py
-!/docs/Systems/EMP.md
-!/docs/Systems/Jamming.md
-!/docs/Systems/World-Radios.md
-!/docs/Systems/Vehicle-Intercom.md
 
 # Dated multiplayer acceptance run sheet
-!/docs/Technical/Multiplayer-Test-2026-12-18.md
 
 !/tools/Test-Compatibility.py
-!/docs/Systems/Compatibility.md
 
 !/tools/Test-WorldRadioZeus.py
 
 !/tools/Test-AssignmentLogin.py
 
 !/tools/Test-Broadcast.py
-!/docs/Systems/Broadcast-Stations.md
-!/docs/Future-Features.md
 
 !/tools/Test-SpeakerWork.py
+
+# Documentation is local-only and must never be sent to GitHub.
+/docs/
+
+[aA][gG][eE][nN][tT][sS].[mM][dD]
+[eE][xX][aA][mM][pP][lL][eE][sS]/
