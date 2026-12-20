@@ -1,5 +1,5 @@
 #include "\z\fieldlink\addons\main\script_function.hpp"
-// Layered symbol, formation overlay and movement arrow follow cTab (Gundy/Riouken).
+// Draw the symbol, formation overlay and movement arrow as separate layers.
 params ["_map","_mark",["_labels",true],["_selected",false],["_planning",false]];
 _mark params ["_pos","_type","_label","_heading","_size"];
 private _entry = (call FIELDLINK_FUNC(tablet,catalog)) select _type;

@@ -1,5 +1,5 @@
 #include "\z\fieldlink\addons\main\script_function.hpp"
-// Pure transition policy for the cTab menu progression. Caller owns UI and commit.
+// Pure menu transition policy. Caller owns UI and commit.
 params ["_payload","_action","_value","_stamp"];
 private _p = +_payload; private _stage = "main";private _commit = false;
 switch (_action) do {

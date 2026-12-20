@@ -1,5 +1,5 @@
 #include "\z\fieldlink\addons\main\script_function.hpp"
-// Menu flow adapted from cTab 2.7.0, Riouken and Gundy. See ui/ctab-attribution.txt.
+// Marker menu entries and categories.
 // [text, action, value, optional catalogue icon index]
 params ["_stage",["_type",0]];
 private _catalog = call FIELDLINK_FUNC(tablet,catalog);

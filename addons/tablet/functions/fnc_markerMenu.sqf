@@ -1,5 +1,5 @@
 #include "\z\fieldlink\addons\main\script_function.hpp"
-// Compact native cTab-style menus. cTab authors: Riouken, Gundy.
+// Compact native marker menus.
 disableSerialization;
 params ["_action",["_value",[]]];
 private _d = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];

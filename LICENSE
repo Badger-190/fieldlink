@@ -1,8 +1,3 @@
-Fieldlink scope notice: This license applies to original Fieldlink code and assets. Third-party reference material under Reference/ and research snapshots under work/ are excluded and retain their own licenses. Microsoft runtime components retain their applicable Microsoft terms.
-Third-party cTab marker attribution: the marker menu workflow and ctab_*.paa artwork in addons/tablet/ui are adapted from the supplied cTab 2.7.0 reference. Credit to Riouken, Gundy and cTab contributors. This material retains its original reuse terms and is excluded from Fieldlink's original-work license. See addons/tablet/ui/ctab-attribution.txt for source hashes and details. cTab is not a runtime dependency.
-
-Official license: https://www.bohemia.net/en/licenses/arma-public-license-nd
-
 Copyright (c) 2026 Ironburrow Studios
 
 Brief summary of this Licence
