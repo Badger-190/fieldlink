@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure mouse gesture mathematics. Clamped scale; clockwise north-based heading.
 params ["_original","_tool","_dx","_startWorld","_endWorld",["_planning",false]];
 private _p = +_original;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // The Data Terminal is a static object: place its ASL reference on support.
 // Raw visual/geometry bounds include oversized extents and must not add lift.
 params ["_object","_ground","_up","_heading"];

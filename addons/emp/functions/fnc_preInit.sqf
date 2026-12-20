@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 ["fieldlink_emp_mode","LIST",["EMP mode","Arcade: temporary outages. Realism: repairable vehicles and configurable equipment recovery."],["Fieldlink EMP","Behavior"],[[0,1],["Arcade","Realism"],1],1] call CBA_fnc_addSetting;
 {
  _x params ["_key","_label","_default"];

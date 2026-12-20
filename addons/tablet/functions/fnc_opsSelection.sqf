@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure click-to-place/edit state, independent of native map/UI events.
 params ["_state","_mode",["_point",[]],["_hit",-1]];
 _state params ["_points","_closed","_selected"]; _points = +_points;

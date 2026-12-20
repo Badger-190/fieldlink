@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull],["_action","tick"],["_target",""]];
 if (!isServer) exitWith {};
 if (_action != "tick") exitWith {

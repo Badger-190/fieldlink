@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Mutate the supplied equipment array, never the unit or stored radio settings.
 params ["_array"];
 {

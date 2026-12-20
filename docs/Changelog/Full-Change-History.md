@@ -1,3 +1,151 @@
+## 2026-12-20: Build 253 release checkpoint
+
+User authorized commit, push and Workshop publication of the accumulated builds 237-253. User confirms the stuttering is gone in the local build 253 test after stations switched to the existing MusicClient sender. Dedicated-server/JIP acceptance remains pending; no claim of dedicated validation is made. Regular music/acoustics regression tests, concurrent station/player sources, native suite and 90 SQF checks passed; signed release validation/publication pending. The separate phone-model authoring notes are outside this checkpoint. AGENTS.md now records the reuse-first implementation rule.
+
+## 2026-12-20: Stations reuse the music client sender (0.1.0.253)
+
+Replaced StationService's separate sending thread/loop and broadcastFrameDue clock with server-source instances of the existing MusicClient. Both regular music and stations call the same sendSource implementation with the existing regular-music deadline rule. Regular player transport preserves its connected check, source take, audio sequence, packet construction and send order. Station callbacks provide the server-owned file/announcement mix and existing tuned-receiver relay delivery. No additional player connections, client music folders or playback devices are used by station instances.
+
+StationService now owns only catalog/configuration, announcement mixing and listening policy. Removed its obsolete loop/start/running state. Removal/reset joins shared senders outside the registry mutex, with generation tokens guarding station-ID reuse. Host player music and station sources are separate instances of the same implementation. Receiver rendering, buffering, acoustics, native music decoder and relay delivery are unchanged. Default-off audio diagnostics remain; sender ticks are now summed per source.
+
+Ownership: shared sender remains addons/speaker/native/music_client.hpp; station source policy remains addons/broadcast/native/station_service.hpp. No new folders. Native tests extended for simultaneous stations plus regular player music and repeated remove/recreate teardown. Validation: 90 SQF checks, native broadcast concurrency/lifecycle tests, regular-music/acoustics tests and the full native suite passed. HEMTT check and warning-free build passed (458 SQF files, 13 PBOs). Shared sender call sites and obsolete-loop removal verified. Live dedicated/JIP, announcements, hosted music and dropouts still need acceptance. No Workshop changes, commit, push or publication.
+
+## 2026-12-20: Broadcast sender clock and buffer diagnostics (0.1.0.252)
+
+Compared the new station worker with the existing MusicClient sender. Station sleeps were relative to each iteration and could accumulate wakeup overshoot; regular music advances its original 20 ms clock, resetting only when more than 100 ms behind. Broadcasts now use that same pacing with a 2 ms poll. No changes to regular sender, music decoder, receiver buffer policy, acoustic filters or routing. This addresses a plausible audio-dropout mechanism, not a confirmed runtime fix.
+
+Added broadcast native counters (ticks, long-delay resets, peak lateness, emitted frames, empty playing-source reads and worker errors). SQF polls those on servers and existing music receiver counters on clients every five seconds only with Enable RPT Debug enabled. RPT names buffer starvation and device underruns and shows receiver deltas. Hosted instances report both. Empty source reads include loading/end-of-track; receiver counters aggregate all music; audio-host backend may not expose device underruns. No new folders; station implementation remains addons/broadcast.
+
+Validation: 75 broadcast/diagnostic and 15 speaker SQF checks passed; HEMTT check passed. Native broadcast integration, full regression suite and regular-music/acoustics tests passed. Warning-free HEMTT build passed (458 SQF files, 13 PBOs); packed diagnostics verified. New deterministic pacing checks cover irregular wakeups for 60 seconds and bounded recovery after a long stall. Pending live test: same broadcast clip with RPT Debug, continued regular music, announcements/ducking, stop/resume and multiplayer streaming. No Workshop change, commit, push or publication.
+
+## 2026-12-20: Speaker work reduction and section timing (0.1.0.251)
+
+Build 250 hosted RPT showed speaker updates averaging roughly 10-13 ms and peaking at 23 ms, while broadcast updates peaked around 2 ms. One 23 ms speaker sample coincided with a focused frame gap. This identifies overhead, not a proven cause of every recurring hitch. A separate save_commit extension warning lasted 1,033 ms; that persistence stall is outside this change.
+
+Speaker discovery now uses a per-machine object registry, a filtered EntityCreated handler deferred one frame, and a single startup catch-up. Deleted references are pruned; dead vehicles remain registered for revival. Removed recurring vehicles/allMissionObjects discovery from the quarter-second tick. Untouched receivers skip source/policy/cabin/native-grant work. Any source history, playing/stream flag or broadcast frequency keeps the original full path, including paused, stopped and previously used devices. Seat transfer still runs first; human-player filtering is shared for the server pass. Audio, propagation, music decoding, acoustics and native binaries are unchanged.
+
+Added default-off RPT timings for registry maintenance, seat handling, grants, interactions, occlusion, local playback and panel refresh. A ten-second debug-only work summary includes object, skipped and active counts. Ownership remains addons/speaker; no new folders.
+
+Validation: 15 production-SQF registry/fast-path checks and 68 broadcast checks passed, plus HEMTT check and warning-free build (457 SQF files, 13 PBOs). Packed registry, fast path and timing verified. Runtime acceptance pending: Eden/Zeus/spawned/JIP speaker and vehicle interactions, play/pause/stop/reconnect, belt seat transfer, broadcast tuning, destruction/revival and focused stutter comparison. No Workshop changes, commit, push or publication.
+
+## 2026-12-19: Manual listener station scans (0.1.0.250)
+
+Radio Stations now has an explicit Scan button. Each client starts with an empty mission-local snapshot; opening, closing and periodic panel refresh do not discover stations. Scan replaces that player's results with named stations in range of the selected receiver. Results contain name/frequency only and persist across receiver panels for this mission. Manual frequency tuning remains available. No profile persistence or shared-player discovery state was introduced.
+
+Replaced recurring nearby-object searches for hub interactions with idempotent binding against the existing server-published station registry. Registration remains event-driven with one startup catch-up. Playback, reception checks, server station operation, SR assignment and native audio are unchanged. The previous list refresh and proximity search are not proven causes of the five-second stutter; build 249 timing diagnostics remain available behind default-off Enable RPT Debug.
+
+Validation: 68 broadcast checks, HEMTT check and warning-free build passed (455 SQF files, 13 PBOs). Runtime checks: independent clients start empty; Scan finds stations; newly created stations require another scan; reopening preserves results; tuning/continuous playback and Eden/Zeus/JIP interactions still work. No Workshop changes, commit, push or publication.
+
+## 2026-12-19: Broader stutter diagnostics (0.1.0.249)
+
+User confirms SR assignment works in 248; the roughly five-second stutter persists. Hosted RPT `Arma3_x64_2026-12-19_22-55-41.rpt` shows broadcast peaks around 1-2 ms, physical-radio updates around 3 ms and low minimum FPS without a corresponding measured slow broadcast section. No proven remaining cause. SR assignment/recovery and audio behavior were left unchanged.
+
+Moved the shared timing aggregator from broadcast into main and removed its obsolete broadcast function/registration. Added measurements around complete voice client/server, radio client/server/UI, tower/vehicle/world-radio/scan/interactions and speaker callbacks, plus RF policy setup and native radio-path retrieval. Existing callback arguments, cadence and processing are preserved. The existing Enable RPT Debug callback attaches an EachFrame gap monitor only while enabled; disabling removes it. Gaps at least 50 ms log frame, focus, server role and FPS, throttled to once per second. Shared section timing remains off by default, with >=10 ms slow reports and ten-second summaries. Scheduled RF elapsed measurements can include scheduler delay and must not be read as single-frame CPU time.
+
+Validation: 62 broadcast/diagnostic checks passed, including debug-off behavior, throttling, frame-gap initialization and reporting. HEMTT check and warning-free build passed (454 SQF files, 13 PBOs). Packed shared timing and old-helper removal verified; packaged native binaries match existing include files. Need a focused, local-hosted reproduction with RPT debug enabled to correlate frame gaps and section peaks. This update is diagnostic, not a claimed stutter fix. No native audio rebuild, Workshop changes, deployment, commit, push or publication.
+
+## 2026-12-19: Physical-radio discovery and assignment retry recovery (0.1.0.248)
+
+Evidence: hosted-local build 247 RPT `Arma3_x64_2026-12-19_22-46-43.rpt` shows broadcast tick peaks around 1-2 ms and repeated SR reservation retries for the same identity, with the prototype still in server inventory. A separate physical-radio discovery worker still ran every five seconds and reported roughly 166-191 ms scheduled elapsed time. That duration includes yields and is not a measured single-frame stall; the stutter cause and SR callback state were not conclusively established by the existing log.
+
+Removed the physical-radio five-second recovery sweep. Existing stations/holders/backpacks receive one scheduled startup catch-up; a filtered EntityCreated handler is installed first for subsequent creations. World updates prune deleted objects and deduplicate candidates, preserving dropped/dead-player radios and handset/audio routing. Startup diagnostics now separate individual query duration from scheduled elapsed time.
+
+Fixed a reproducible completed-but-missing assignment retry deadlock: the client requests retirement instead of ACKing the absent identity forever. The server validates sender and matching pending identity, requires the prototype present and old identity absent from that unit, then clears only the pending reservation. Old radio state remains reserved, so the next allocation uses a fresh identity and delayed responses cannot duplicate a dropped radio. Added throttled delivery/deferred diagnostics behind existing default-off RPT Debug. LR backpack assignment, recipient checks and audio code remain unchanged.
+
+Validation: 33 assignment/login, 63 physical-radio and 57 broadcast checks passed (153 total), including forged/stale retirement rejection, old-identity preservation, fresh replacement, hosted replies and event-driven discovery regression. Warning-free HEMTT build passed (453 SQF files, 13 PBOs). Packed discovery/assignment changes verified; packaged native binaries match existing include files. Requires another local-hosted test for SR assignment, stutters, dropped-radio interactions/audio and spawned stations; dedicated/JIP validation remains pending. No Workshop changes, deployment, commit, push or publication.
+
+## 2026-12-19: Event-driven broadcast registration and timing (0.1.0.247)
+
+Removed the recurring five-second allMissionObjects hub search and obsolete nextScan state. The server now subscribes to EntityCreated, filters for stock/derived communications hubs and defers registration one frame so creation-time setup can finish. A single startup catch-up covers Eden/pre-existing hubs. Registration remains idempotent and null-safe; the existing server registration on panel requests also remains. Nearby client interaction discovery is unchanged to preserve working ACE/fallback binding and late ACE availability.
+
+Added debug-only timing aggregation for startup discovery, registration, nearby actions, per-station updates, server updates, panel updates, individual request types and the total broadcast tick. Enable RPT Debug under Fieldlink Debug on the relevant machine. Samples at least 10 ms produce SLOW reports, capped at one per section per two seconds; recurring sections report count/average/peak every ten seconds. Timing storage/formatting/logging is skipped with debug off (the default). Existing 0.5-second state updates, native audio code, playback, routing and acoustic processing are unchanged.
+
+Validation: 57 SQF-VM checks passed, including creation filtering/deferment, duplicate registration, deletion before callback, default-off timing, slow-report throttling and summary counts; source checks prevent recurring discovery from returning to the tick. Warning-free HEMTT build passed (453 SQF files, 13 PBOs). Packed event registration/timing verified; packaged native binaries match existing include files. Live Eden/Zeus/script-created station registration, dedicated/JIP behavior and stutter improvement remain unverified. Timings diagnose measured work, not proof that the old scan caused the reported stalls. No Workshop/deployment updates, commit, push or publication.
+
+## 2026-12-19: Broadcast panel connection and refresh (0.1.0.246)
+
+User confirmed the 245 station interaction appears, but the panel remained on Connecting after changing the server music folder and refreshing. The latest RPT confirms 245 in a hosted multiplayer Eden preview, with no broadcast script error; the exact runtime failure was not established from that log.
+
+Implemented explicit local request/reply delivery for the hosted player while retaining authenticated RPC for remote clients. The panel stores its display handle, requests ownership immediately on opening and continues polling for catalog updates. Replies update connection state; a five-second timeout reports a missing server reply and continues retrying. Out-of-range requests and native refresh failures now return visible explanations. Refresh acknowledgement explains that tracks update automatically. Debug diagnostics remain behind Enable RPT Debug, off by default. No native audio changes.
+
+Validation: 48 production-function SQF-VM checks passed, including host-local claims/replies, remote sender validation, stale-panel replies, refresh acknowledgement and interaction binding. Warning-free HEMTT build passed (452 SQF files, 13 PBOs); packed request/reply, display handling and timeout changes verified. Reopening the station, loading the MP3 library and refreshing after adding a track need in-game retesting; dedicated/JIP acceptance remains pending. No Workshop/deployment changes, commit, push or publication.
+
+## 2026-12-19: Broadcast station interaction repair (0.1.0.245)
+
+Station actions now bind from nearby client-side hub discovery before server audio processing, including stock and Fieldlink hubs. ACE actions use the interaction selection or model bounding centre, retry if ACE functions were not ready, and have a separate always-available scroll fallback. Independent local flags prevent duplicate actions. Station availability uses damage rather than the static prop's alive state consistently for interaction, control, broadcast gating and reception. Binding diagnostics respect Enable RPT Debug (off by default).
+
+Validation: 39 SQF-VM checks passed, including delayed ACE availability, fallback/duplicate handling and destroyed-station visibility. Warning-free HEMTT build passed (451 SQF files, 13 PBOs), and the packed broadcast PBO contains the new binding and local discovery code. Live ACE/scroll interaction and dedicated/JIP testing remain required. Native audio processing and Workshop files are unchanged. No deployment, commit, push or publication.
+
+## 2026-12-19: Broadcast hub base-class repair (0.1.0.244)
+
+Fixed the stock communications hub EMP patch to retain `RuggedTerminal_Base_F`, matching the installed base-game config. The earlier declaration omitted that parent, losing inherited fields and causing the reported missing `CfgVehicles/RuggedTerminal_01_communications_hub_F.side` error. EMP support remains on both stock and Fieldlink hubs. Audio, models and model.cfg exclusions are unchanged.
+
+The 34 broadcast checks and warning-free HEMTT build passed (451 SQF, 13 PBOs). Packed config inspection confirms the correct stock and derived parents and retained EMP flag. Restarting Arma and placing both variants remains pending. No installation/Workshop update, commit, push or publication.
+
+## 2026-12-19: Model configuration packaging exclusion (0.1.0.243)
+
+Changed global HEMTT packaging to exclude root/nested `model.cfg` files, including mixed-case names, from test and release PBOs. Source configurations remain available for model binarization. Manual uploads of fresh packaged output need no separate Publisher exclusion; older archives/staging copies must be replaced with rebuilt packages.
+
+Validation: warning-free build, 451 SQF files and 13 PBOs. All PBO entries and loose output inspected: no model.cfg files. All six packed P3Ds are byte-identical to build 242, and both source model.cfg files are unchanged. No gameplay/audio changes, native rebuild, installation update, release, publication, commit or push.
+
+## 2026-12-19: Public broadcast radio stations (0.1.0.242)
+
+Added `addons/broadcast/`, using `RuggedTerminal_01_communications_hub_F` for the first station. Includes an Eden-configurable variant, Zeus configuration, ACE/scroll operation, first-use identity/frequency/range setup, one operator lease, server-owned MP3 queue and continuous unattended public playback. Added paging/library refresh, play/pause, previous/next, repeat and shuffle without repeating an entry until the cycle finishes. Live microphone announcements use a rebindable Ctrl+B control and reduce music while held.
+
+Vehicle radios and portable speakers gain Radio Stations tuning, manual frequencies and return-to-local-music controls. Existing receiver ownership, volume, personal mute, cabin/obstruction/AI policies and acoustic output remain intact. Arcade-default range and optional Realism reception use scheduled cached terrain checks and jammer attenuation. Existing EMP recovery and destruction disable affected equipment. Native station sources reuse the established decoder/relay rather than depending on an operator's client. No new music or third-party model assets were imported.
+
+Validation: 34 SQF tests; native server stream/announcement/authorization/disconnect/pause/refresh/deletion integration; existing native audio regressions; 47 compatibility fixtures and 446-function audit. Warning-free HEMTT build, 451 SQF files and 13 PBOs. Live Arma and dedicated/JIP acceptance remains pending. Limits: eight stations, 128-entry queues, shared existing eight-emitter budget; Windows server MP3 decoding required. Custom station models, separate antennas, internet streams and cross-restart queue persistence are not included.
+
+[Setup and testing](../Systems/Broadcast-Stations.md). Local implementation/package only, no deployment, Workshop update, commit or push.
+
+## 2026-12-19: Crows Zeus Additions startup compatibility (0.1.0.241)
+
+Fixed a false TFAR detection caused by Crows Zeus Additions' optional crowsza_tfar patch. Only that exact case-insensitive identity is excluded from the TFAR token match. Actual TFAR, Crows EW, cTab, ACRE, TFAR Scribbles and Radio Setter still disable Fieldlink when co-loaded with CZA. No general CZA bypass was added.
+
+Read-only reference/CZA version 2.2 configs and TFAR postInit show the adapter requires only crowsza_main and skips TFAR module registration when TFAR is absent. No reference code/assets copied. Existing default-off RPT detection diagnostics and native audio are unchanged.
+
+Validation: 27 matcher/guard cases, 20 production config-discovery fixtures and 432 runtime-header checks passed. Includes all eight supplied CZA patch identities, uppercase adapter matching and CZA combined with each blocked mod family. HEMTT build passed without warnings (437 SQF files, 12 PBOs), output .hemttout/build. Runtime acceptance pending: restart Arma with CZA plus Fieldlink and confirm startup, radio/tablet operation and CZA modules; actual blocked mods must still produce the disable notice. No deployment, Workshop modification, commit, push or publication.
+
+## 2026-12-18: Assignment retries and tablet login reporting (0.1.0.240)
+
+Radio allocation now reuses a pending identity for each player/radio family instead of consuming another identity on every retry. Delivery acknowledgments remain pending until the server observes the issued identity, avoiding inventory-replication races. Client replacement is idempotent, preserves the original inventory location, restores the prototype if insertion fails, and ignores replies for an old character. Pool exhaustion and replacement failures provide actionable messages. Existing exhausted mission pools are not reclaimed; restart the mission after updating server and clients for a clean pool.
+
+Tablet login and restore checks now return explicit errors for dead characters, a tablet missing from the server inventory, EMP-disabled tablets and rate-limited requests. Authenticated request/result diagnostics use Enable RPT Debug, off by default. Inventory and role authorization remain server-owned. The reported player's exact original failure cause remains unproven; these changes address identified retry and reporting defects. Native audio is unchanged.
+
+Validation: 192 focused and existing regression checks passed, including 300 allocation retries, delayed replication, duplicate replies, inventory rollback, stale-character replies and login authorization. Compatibility audit covers 432 runtime function headers. HEMTT build passed without warnings (437 SQF files, 12 PBOs), output .hemttout/build. Pending runtime acceptance: dedicated/JIP/respawn, delayed kit loading and Arsenal, SR/LR transfer, tablet failure messages and successful retry. No test-copy or Workshop update, commit, push or publication.
+
+## 2026-12-18: Placed-radio Zeus configuration (0.1.0.239)
+
+Added Configure Placed Radio under Fieldlink Zeus modules. Drop it on an editable SR/LR handset station to use the existing fixed-radio editor, including compatible live Radio Net Plan channels, default PRI/ADD, default channel and monitored primary channels. Server-authenticated configuration validates curator access, target, session, band and revision before replacing the mission runtime plan and receiver profile. Stale edits are rejected; Cancel does not apply. Handset programming remains locked. All implementation stays in addons/radios, reusing the existing request/response and receiver paths. RPT diagnostics use the default-off option.
+
+The user corrected speakers to radios during this task. The provisional speaker setup changes were removed; only the earlier compatibility-header edits remain in the speaker addon. Native audio code/binaries are unchanged. No new folders or dependencies.
+
+Validation: 17 placed-radio Zeus authoring checks, 63 existing physical-radio checks, 39 compatibility checks and 430 guarded-function audit passed. HEMTT check/build passed without warnings (435 SQF files, 12 PBOs); output .hemttout/build. Pending: Zeus module target/UI, SR/LR live retuning with/without handset, dedicated/JIP and Eden regression. No test-copy or Workshop update, commit, push or publication.
+
+## 2026-12-18: Deferred live internet radio
+
+Added live internet radio stations to [Future features](../Future-Features.md), separate from player-operated broadcast stations. Planned station list/tuning alongside local songs, vehicle and portable-speaker playback, and existing volume/distance/personal mute behavior. Study Live Radio streaming before implementation; formats, buffering, reconnect and multiplayer synchronization remain open. Documentation only: no runtime, version, build or publication change.
+
+## 2026-12-18: Extended incompatibility guard (0.1.0.238)
+
+Extended intentional self-disable to Crows EW, TFAR classic/beta, ACRE, TFAR Scribbles and CHTR TFAR Radio Setter, retaining cTab detection. Each detected family has a readable reason in the mission-entry notice. Multiple patch identities are deduplicated. ACE alone remains allowed. Detection is per machine and all players/server must restart with compatible presets. Config entries can remain visible but runtime functions are inactive.
+
+Replaced cTab-specific bootstrap names with compatibilityMatch/Check/Notice and generalized cached state. Local read-only CEW, TFAR, CHTR_TFAR_Setter and Reeveli_TFAR_Scribbles configs supplied addon identities; no source/assets copied. Existing audio code and binaries are unchanged. Fully renamed forks without known identities remain a detection limitation.
+
+Validation: 39 matcher/guard/config checks, 429 runtime-header audit and 119 channel, placed-radio and intercom checks passed. HEMTT check/build passed without warnings (434 SQF files, 12 PBOs). Local output: .hemttout/build. Added COMP-05 to the multiplayer run sheet. Client/dedicated/JIP notice and inactive-runtime acceptance remain pending. No commit, push, publication, Workshop-copy change or test-copy deployment.
+
+## 2026-12-18: Intentional cTab incompatibility (0.1.0.237)
+
+Added a game-start cTab identity check in addons/main and a common guarded SQF function header across all 429 runtime functions. When cTab is present, Fieldlink returns before initializing audio/helpers, actions, modules or other systems. A mission-start client dialog explains removal/restart; dedicated diagnostics remain behind default-off RPT Debug. Config items can remain visible but do not operate. Detection is local to each machine, and matching presets remain necessary.
+
+Read-only local CTAB snapshots expose cTab 2.2.2.5 and ctab_main 2.7.0.0; detection also covers cTab-prefixed fork tokens, function tags, mod metadata and cTab_settings. No reference code copied. Fully renamed forks without a cTab identity are not automatically recognizable. Native audio code/binaries are unchanged. See [compatibility behavior](../Systems/Compatibility.md).
+
+Validation: 22 compatibility matcher/guard/config checks, 429 function-header audit, and 226 existing channel, placed-radio, EMP, intercom, jamming and PTT checks passed. HEMTT check/build passed without warnings (434 SQF files, 12 PBOs), with local output in .hemttout/build. Actual cTab/client/dedicated startup acceptance remains pending. No commit, push, Workshop update or test-copy deployment authorized for this change.
+
+## 2026-12-18: Multiplayer checkpoint test plan (documentation only)
+
+Added the [build-236 multiplayer checklist](../Technical/Multiplayer-Test-2026-12-18.md) for three people, with prioritized system coverage, fixtures, expected behavior, larger-group limitations and evidence/result capture. All runtime boxes remain untested. Historical test notes are preserved. Documentation links and formatting checked; no build or version increment required.
+
 ## 2026-12-18: Multiplayer checkpoint 0.1.0.236
 
 Publication result: checkpoint commit c53dfc7 was pushed to origin/Dev. HEMTT publish completed successfully on December 18, 2026 and confirmed update of https://steamcommunity.com/sharedfiles/filedetails/?id=3854082067. Release contains 12 PBOs, 12 signatures and fieldlink_0.1.0.236.bikey; package inspection found no saves, reference directories or private signing keys. Archive: releases/fieldlink-0.1.0.236.zip. Existing Workshop metadata was preserved.

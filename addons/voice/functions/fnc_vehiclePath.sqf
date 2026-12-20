@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // [blocked, intercom, ordinary-cabin loss, shared cabin]. Mirrors native policy.
 params ["_source","_listener",["_distance",-1],["_externalSpeaker",false]];
 private _a = if (_externalSpeaker) then {[_source,FIELDLINK_CABIN_OPEN,true]} else {[_source] call FIELDLINK_FUNC(voice,vehicleProfile)};

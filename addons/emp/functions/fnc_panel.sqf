@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_logic","_target"];
 private _deviceSetup = typeOf _logic == "fieldlink_emp_deviceZeus";

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called by the placing curator's local event, never by module-locality assumptions.
 params ["_curator","_logic"];
 if (!hasInterface || {_curator isNotEqualTo getAssignedCuratorLogic player} || {!local _curator} || {isNull _logic}) exitWith {};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",player,[objNull]],["_snapshot",[],[[]]]];
 if (!hasInterface || {_unit isNotEqualTo player} || {!local _unit}) exitWith {};
 FIELDLINK_VAR(radios,pendingRestore) = [];

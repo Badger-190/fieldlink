@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 disableSerialization;
 params ["_kind","_data"];

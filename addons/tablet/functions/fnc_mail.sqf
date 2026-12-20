@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only after server ownership, equipment and role/session checks.
 params ["_unit","_action","_payload"];
 if (!isServer || {isNull _unit} || {!isRemoteExecuted} || {remoteExecutedOwner != owner _unit}) exitWith {};

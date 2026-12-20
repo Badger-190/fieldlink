@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Samples: [phase, closed phase, fully-open phase, acoustic opening weight].
 params ["_samples",["_damage",[]]];
 private _opening = 0;

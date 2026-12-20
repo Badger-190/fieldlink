@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_value",[]]];
 // Validate the entire user profile before it reaches controls or role requests.
 if !(_value isEqualType [] && {count _value in [3,5]}) exitWith {[]};

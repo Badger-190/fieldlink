@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_viewer"];
 private _side = side group _viewer; private _uid = getPlayerUID _viewer;
 private _ctx = [_viewer] call FIELDLINK_FUNC(tablet,armorContext);

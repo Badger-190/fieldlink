@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_kind","message"],["_slot",0],["_choice",0]];
 if (!hasInterface) exitWith {};
 if (_kind == "stopPreview") exitWith {private _id = missionNamespace getVariable ["fieldlink_tablet_tonePreview",-1]; if (_id >= 0) then {stopSound _id;}; fieldlink_tablet_tonePreview = -1;};

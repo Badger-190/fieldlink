@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure state mutation after server ownership, audience and revision authorization.
 params ["_state","_record","_slot","_minimum","_maximum"];
 if (count _state != 10 || {!(count _record in [6,9])} || {!(_slot in [0,1])} || {(_record select 1) < _minimum} || {(_record select 1) > _maximum}) exitWith {[]};

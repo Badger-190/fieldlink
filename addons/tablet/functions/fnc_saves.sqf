@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_mode",["_name",""]];
 private _cache = call FIELDLINK_FUNC(main,storageNamespace);
 private _names = _cache getVariable ["fieldlink_tablet_saveNames",[]];

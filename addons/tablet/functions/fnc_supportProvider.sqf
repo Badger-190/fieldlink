@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_type"];
 if (isNull _unit || {!alive _unit} || {!isPlayer _unit} || {([_unit,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {false};
 private _session = fieldlink_tablet_sessions getOrDefault [getPlayerUID _unit,[]];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Read on the patient's owning machine. No treatment calls or state changes.
 params ["_patient",["_detail",false]];
 private _ace = !isNil "ace_medical_status_fnc_getBloodPressure";

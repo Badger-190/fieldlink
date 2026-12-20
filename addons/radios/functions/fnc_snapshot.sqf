@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",player,[objNull]]];
 if (!hasInterface || {_unit isNotEqualTo player}) exitWith {[1,[]]};
 private _pending = if (FIELDLINK_VAR(radios,pendingRestore) isEqualTo []) then {[]} else {FIELDLINK_VAR(radios,pendingRestore) select 1};

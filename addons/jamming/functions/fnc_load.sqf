@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_d"];
 _d setVariable ["curatorPanel",uiNamespace getVariable ["fieldlink_jamming_curatorPanel",false]];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // UI/module input -> validated server record, or [] on failure.
 params ["_data"];
 if (!(_data isEqualType []) || {!(count _data in [6,9])}) exitWith {[]};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_pos",["_digits",-1]];
 if (_digits == -1) then {_digits = fieldlink_tablet_prefs param [6,6];};
 private _cache = missionNamespace getVariable ["fieldlink_tablet_gridConfig",[]];

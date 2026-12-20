@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Polygon geometry shared by validation, clipping, previews and phase progression.
 // Existing mission rectangle records are read as four polygon corners.
 params ["_mode","_area",["_p",[0,0]]];

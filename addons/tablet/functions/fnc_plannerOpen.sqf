@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params [["_source",[]],["_attribute",controlNull]];
 private _parent = uiNamespace getVariable ["fieldlink_tablet_display",displayNull];

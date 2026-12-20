@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (is3DEN) exitWith {};
 if (isServer) then {
  // Initial objects plus future scripted spawns, without a repeated world scan.

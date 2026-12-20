@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isNull player}) exitWith {};
 private _curator = getAssignedCuratorLogic player;
 if (isNull _curator || {!local _curator} || {_curator getVariable ["fieldlink_jamming_placementHook",false]}) exitWith {};

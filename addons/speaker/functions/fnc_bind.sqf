@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object"];
 if (_object getVariable ["fieldlink_speaker_bound",false]) exitWith {};
 _object setVariable ["fieldlink_speaker_bound",true];

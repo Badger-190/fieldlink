@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only by the authenticated tablet dispatcher.
 params ["_unit","_payload"];
 private _records = missionNamespace getVariable ["fieldlink_hacking_intel",createHashMap];

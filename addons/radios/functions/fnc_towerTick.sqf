@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer) exitWith {};
 if (diag_tickTime >= FIELDLINK_VAR(radios,nextTowerScan) && {!FIELDLINK_VAR(radios,towerScanRunning)}) then {[] spawn FIELDLINK_FUNC(radios,towerScan);};
 private _remove = [];

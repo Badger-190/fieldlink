@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Original bounded approximation. Returns equivalent additional path distance.
 params ["_from","_to",["_source",objNull],["_listener",objNull],["_strengths",[FIELDLINK_VAR(radios,terrainCoefficient),FIELDLINK_VAR(radios,buildingLoss),FIELDLINK_VAR(radios,woodlandLoss)]], ["_frequencyStrength",1], ["_environmentStrength",1]];
 _strengths params ["_terrainCoefficient","_buildingLoss","_woodlandLoss"];

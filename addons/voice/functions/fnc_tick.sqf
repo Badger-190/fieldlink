@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isNull player || {!isPlayer player}) exitWith {};
 private _enabled = FIELDLINK_VAR(voice,enabled);
 private _devices = [FIELDLINK_VAR(voice,inputDevice), FIELDLINK_VAR(voice,outputDevice)];

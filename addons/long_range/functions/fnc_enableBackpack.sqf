@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Call on the server with a backpack object. No cargo or capacity is changed.
 params [["_backpack",objNull,[objNull]],["_enabled",true,[true]],["_range",FIELDLINK_LR_RANGE,[0]]];
 if (!isServer || {isNull _backpack} || {!(_backpack isKindOf "Bag_Base")}) exitWith {false};

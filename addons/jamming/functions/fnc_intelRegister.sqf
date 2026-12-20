@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_target","_title","_body",["_reward",false],["_audio",[]]];
 if (!isServer || {isNull _target} || {_target isKindOf "Man"} || {_target isKindOf "Logic" && {!(_reward && {typeOf _target == "fieldlink_communicationIntelModule"})}} || {_target isKindOf "EmptyDetector"}) exitWith {false};
 if (_target isKindOf "fieldlink_jammer" || {!isNil {_target getVariable "fieldlink_jamming_id"}} || {(_target getVariable ["fieldlink_hacking_kind",""]) == "tower"}) exitWith {false};

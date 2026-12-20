@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 private _access = [_unit] call FIELDLINK_FUNC(tablet,access);
 private _mode = [_access select 0,_access select 1,_access select 3] call FIELDLINK_FUNC(tablet,orderMode);

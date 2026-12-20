@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Input is an already authorized client order row. Replay never grants access.
 params ["_row","_uid","_debrief","_replay"];
 if (_debrief || {(_row select 0) in _replay}) exitWith {true};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_object",objNull,[objNull]],["_action","",[""]],["_value",0],["_names",[],[[]]],["_indices",[],[[]]],["_playlist","",[""]]];
 if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner isNotEqualTo owner _unit} || {!isPlayer _unit}) exitWith {};
 // Inventory deployment is serialized here, before requiring an existing emitter.
@@ -82,6 +82,7 @@ switch (_action) do {
         if ((_unit getVariable ["fieldlink_voice_peerId",""]) == "") exitWith {};
         // One music source per client bounds upstream load and makes library ownership explicit.
         {if (_x isNotEqualTo _object && {(_x getVariable ["fieldlink_speaker_source",objNull]) == _unit}) then {_x setVariable ["fieldlink_speaker_playing",false,true];_x setVariable ["fieldlink_speaker_source",objNull,true];};} forEach fieldlink_speaker_objects;
+        if ((_object getVariable ["fieldlink_broadcast_tuned",0])>0) then {_object setVariable ["fieldlink_broadcast_tuned",0,true];FIELDLINK_EXTENSION callExtension format ["broadcast_tune %1 0 0",_object getVariable ["fieldlink_speaker_id",0]];};
         _object setVariable ["fieldlink_speaker_seekSerial",0,true];
         _object setVariable ["fieldlink_speaker_source",_unit,true];
         _object setVariable ["fieldlink_speaker_sourceOwner",owner _unit];
@@ -97,7 +98,7 @@ switch (_action) do {
         _object setVariable ["fieldlink_speaker_epoch",_epoch+1,true];
         _object setVariable ["fieldlink_speaker_playing",true,true];
     };
-    case "play": {if (!isNull _source) then {if (_object getVariable ["fieldlink_speaker_finished",false]) then {_object setVariable ["fieldlink_speaker_epoch",_epoch+1,true];_object setVariable ["fieldlink_speaker_finished",false,true];_object setVariable ["fieldlink_speaker_seekSerial",0,true];_object setVariable ["fieldlink_speaker_elapsed",0,true];};_object setVariable ["fieldlink_speaker_playing",true,true];};};
+    case "play": {if (!isNull _source || {(_object getVariable ["fieldlink_broadcast_tuned",0])>0}) then {if (_object getVariable ["fieldlink_speaker_finished",false]) then {_object setVariable ["fieldlink_speaker_epoch",_epoch+1,true];_object setVariable ["fieldlink_speaker_finished",false,true];_object setVariable ["fieldlink_speaker_seekSerial",0,true];_object setVariable ["fieldlink_speaker_elapsed",0,true];};_object setVariable ["fieldlink_speaker_playing",true,true];};};
     case "pause": {_object setVariable ["fieldlink_speaker_playing",false,true];};
     case "off": {_object setVariable ["fieldlink_speaker_playing",false,true];_object setVariable ["fieldlink_speaker_source",objNull,true];};
     case "volume": {if (_value isEqualType 0 && {finite _value}) then {_object setVariable ["fieldlink_speaker_volume",(_value max 0) min 1,true];};};

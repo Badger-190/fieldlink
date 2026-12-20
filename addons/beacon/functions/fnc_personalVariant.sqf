@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // A custom family must provide its own four side-bound subclasses.
 params ["_class","_side"];
 private _cfg = configFile >> "CfgWeapons" >> _class;

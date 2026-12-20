@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_key","_record"];
 private _uids = [_key]+((_record select 2 select 2) apply {_x select 0});
 private _people = allPlayers select {getPlayerUID _x in _uids && {side group _x == (_record select 0)} && {alive _x}};

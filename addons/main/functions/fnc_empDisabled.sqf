@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object",["_key","*"],["_whole",true]];
 if (isNull _object) exitWith {false};
 private _rows = +(_object getVariable ["fieldlink_emp_outages",[]]);

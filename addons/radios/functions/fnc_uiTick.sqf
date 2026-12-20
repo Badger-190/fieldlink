@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // UI failures must not interrupt the native radio heartbeat.
 disableSerialization;
 if (!hasInterface || {isNull player}) exitWith {};

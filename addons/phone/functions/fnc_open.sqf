@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isNull player || {!alive player} || {dialog} || {([player,"Phone"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {false};
 if (!(([player] call FIELDLINK_FUNC(voice,communication)) select 3)) exitWith {false};
 FIELDLINK_VAR(phone,page) = "home";

@@ -1,8 +1,30 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_class","",[""]],["_data",[],[[]]]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit}) exitWith {};
 private _host = !isRemoteExecuted && {hasInterface} && {_unit isEqualTo player} && {local _unit};
 if (!_host && {!isRemoteExecuted || {remoteExecutedOwner != owner _unit}}) exitWith {};
+if (_action in ["allocateAck","allocateRetired"]) exitWith {
+ private _pending = _unit getVariable ["fieldlink_radios_pendingAssignments",createHashMap];
+ private _base = [_class] call FIELDLINK_FUNC(radios,family);
+ if (_base != "" && {(_pending getOrDefault [_base,""]) == _class}) then {
+  if (_action == "allocateRetired") exitWith {
+   private _owned=[_unit] call FIELDLINK_FUNC(radios,inventory);
+   if (_base in _owned && {!(_class in _owned)}) then {
+    _pending deleteAt _base;
+    _unit setVariable ["fieldlink_radios_pendingAssignments",_pending];
+    // Its state remains reserved: delayed replies and dropped copies stay unique.
+    [{format ["Fieldlink radio retired stale reservation: unit=%1 identity=%2 family=%3",netId _unit,_class,_base]}] call FIELDLINK_FUNC(main,rptLog);
+   };
+  };
+  // Keep retrying this reservation until server inventory/world observation confirms it.
+  // An ACK can arrive before Arma replicates the replacement inventory.
+  if ((_unit getVariable ["fieldlink_radios_lastAssignmentAck",""]) != _class) then {
+   _unit setVariable ["fieldlink_radios_lastAssignmentAck",_class];
+   [{format ["Fieldlink radio assignment acknowledged: unit=%1 identity=%2 awaiting server observation",netId _unit,_class]}] call FIELDLINK_FUNC(main,rptLog);
+  };
+ };
+};
+if (_action in ["worldEdit","worldSave"]) exitWith {[_unit,_action,_class,_data] call FIELDLINK_FUNC(radios,worldConfigure);};
 if (_action in ["presetEdit","presetPut","presetDelete"]) exitWith {[_unit,_action,_class,_data] call FIELDLINK_FUNC(radios,presetServer);};
 if (_action == "scan") exitWith {[_unit,_data] call FIELDLINK_FUNC(radios,scanServer);};
 private _controls = ([_unit,_unit getVariable [FIELDLINK_QVAR(voice,serverLevel),FIELDLINK_VOICE_DEFAULT_LEVEL]] call FIELDLINK_FUNC(voice,communication)) select 3;
@@ -16,26 +38,9 @@ private _assigned = "";
 private _base = "";
 private _notice = "";
 if (_action == "allocate") then {
-    private _generic = _inventory select {[_x] call FIELDLINK_FUNC(radios,isPrototype) && {!([_unit,_x] call FIELDLINK_FUNC(main,empDisabled))}};
-    if (_generic isNotEqualTo [] && {serverTime - (_unit getVariable [FIELDLINK_QVAR(radios,lastAllocation),-10]) > 1}) then {
-        _base = _generic select 0;
-        _unit setVariable [FIELDLINK_QVAR(radios,lastAllocation),serverTime];
-        private _existing = [];
-        {_existing append ([_x] call FIELDLINK_FUNC(radios,inventory));} forEach allUnits;
-        for "_i" from 1 to FIELDLINK_RADIO_POOL do {
-            private _candidate = format ["%1_%2", _base, _i];
-            if (isClass (configFile >> "CfgWeapons" >> _candidate) && {([_candidate] call FIELDLINK_FUNC(radios,family)) == _base} && {!(_candidate in FIELDLINK_VAR(radios,states))} && {!(_candidate in _existing)}) exitWith {
-                FIELDLINK_VAR(radios,states) set [_candidate, [_candidate] call FIELDLINK_FUNC(radios,defaults)];
-                _assigned = _candidate;
-                [{format ["Fieldlink allocated radio family=%1 identity=%2 configuredRange=%3m",_base,_assigned,getNumber (configFile >> "CfgWeapons" >> _assigned >> FIELDLINK_QVAR(radios,range))]}] call FIELDLINK_FUNC(main,rptLog);
-            };
-        };
-        if (_assigned != "" && {_base == FIELDLINK_LR_BASE} && {!(_base in ((items _unit) + (assignedItems _unit)))}) then {
-            (unitBackpack _unit) setVariable [FIELDLINK_QVAR(radios,identity),_assigned,true];
-            _assigned = "";
-            _inventory = [_unit] call FIELDLINK_FUNC(radios,inventory);
-        };
-    };
+    private _allocation = [_unit,_inventory] call FIELDLINK_FUNC(radios,allocate);
+    _assigned = _allocation select 0;_base = _allocation select 1;_notice = _allocation select 2;
+    _inventory = [_unit] call FIELDLINK_FUNC(radios,inventory);
 } else {
     if (_class in _inventory && {!([_class] call FIELDLINK_FUNC(radios,isPrototype))}) then {
         if (!(_class in FIELDLINK_VAR(radios,states))) then {FIELDLINK_VAR(radios,states) set [_class,[_class] call FIELDLINK_FUNC(radios,defaults)];};
@@ -78,5 +83,9 @@ if (_action == "allocate") then {
         _result pushBackUnique [_x,FIELDLINK_VAR(radios,states) get _x];
     };
 } forEach _inventory;
-private _reply = [_assigned,_result,_base,_notice,[missionNamespace getVariable ["fieldlink_radios_presetRevision",0],[_unit] call FIELDLINK_FUNC(radios,presetList)],["",_class] select (_action in ["preset","channel"])];
+private _reply = [_assigned,_result,_base,_notice,[missionNamespace getVariable ["fieldlink_radios_presetRevision",0],[_unit] call FIELDLINK_FUNC(radios,presetList)],["",_class] select (_action in ["preset","channel"]),_unit];
+if (_assigned != "" && {serverTime-(_unit getVariable ["fieldlink_radios_deliveryLogAt",-30])>=10}) then {
+ _unit setVariable ["fieldlink_radios_deliveryLogAt",serverTime];
+ [{format ["Fieldlink radio assignment delivery: unit=%1 identity=%2 base=%3 host=%4",netId _unit,_assigned,_base,_host]}] call FIELDLINK_FUNC(main,rptLog);
+};
 if (_host) then {_reply call FIELDLINK_FUNC(radios,response);} else {_reply remoteExecCall [FIELDLINK_QFUNC(radios,response),_unit];};

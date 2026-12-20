@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Entry only through authenticated radios/server dispatch. Curator-only authoring.
 params ["_unit","_action","_id","_data"];
 private _curator = getAssignedCuratorLogic _unit;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_records","_side","_payload"];
 _payload params [["_mode","list",[""]],["_value",0]];
 if (_mode == "list") exitWith {

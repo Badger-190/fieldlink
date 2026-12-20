@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Keep a bounded continuous stroke, preserving its start and latest endpoint.
 params ["_points","_point"];
 private _out = +_points;

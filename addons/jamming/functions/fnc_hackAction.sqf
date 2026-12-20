@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_action",["_cell",-1]];
 private _obj = missionNamespace getVariable ["fieldlink_jamming_hackTarget",objNull];

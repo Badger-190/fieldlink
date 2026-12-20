@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit", objNull, [objNull]], ["_level", 1, [0]], ["_speaking", false, [true]], ["_enabled", false, [true]]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit}) exitWith {};
 private _localHost = !isRemoteExecuted && {hasInterface} && {_unit isEqualTo player} && {local _unit};

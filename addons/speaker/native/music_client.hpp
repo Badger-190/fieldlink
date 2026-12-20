@@ -1,7 +1,16 @@
 // Dedicated music transport and render worker. No voice state, buffers, socket or device ownership.
 static float musicListeningGain(float master,float emitter){return master*master*emitter*emitter;}
+// The existing regular-music deadline rule, shared by both source origins.
+static bool musicFrameDue(uint64_t time,uint64_t& clock){
+    if(time-clock<20)return false;
+    clock=time-clock>100?time:clock+20;
+    return true;
+}
 class MusicClient {
     MusicSource source;
+    using ServerProducer=std::function<bool(MusicSource&,Frame&,uint64_t,uint64_t)>;
+    using ServerSink=std::function<void(const Frame&)>;
+    ServerProducer serverProducer;ServerSink serverSink;
     struct Pending {Frame frame;uint64_t time;};
     struct Spatial {Frame frame;uint64_t updated=0,checked=0;std::array<float,3> path{0,0,1};bool outdoor=false;std::array<float,3> arrival{};bool routed=false;};
     std::mutex mutex;State listener;ZeusListening listening;std::map<uint32_t,RouteHint> routeHints;std::string output="default",error;uint64_t deviceRevision=0;
@@ -12,6 +21,12 @@ class MusicClient {
     SOCKET socket=INVALID_SOCKET;sockaddr_in server{};std::shared_ptr<Key> key;uint32_t id=0;
 public:
     ~MusicClient(){stop();}
+    // Server-only source: reuse this sender worker without a client socket or output device.
+    void startServerSource(ServerProducer producer,ServerSink sink){
+        stop();serverProducer=std::move(producer);serverSink=std::move(sink);sent=0;
+        running=true;worker=std::thread([this]{loop(false);});
+    }
+    MusicSource& serverSource(){return source;}
     void start(const std::string& host,uint16_t port,uint32_t peer,const std::string& secret,bool audio=true,const std::string& ="",const std::string& device="default"){
         stop();server={};server.sin_family=AF_INET;server.sin_port=htons(port);
         server.sin_addr=resolveServerAddress(host);
@@ -19,7 +34,7 @@ public:
         {std::lock_guard lock(mutex);output=device;++deviceRevision;error.clear();listener=State{};listening=ZeusListening{};positions.clear();listeningVolumes.clear();}
         running=true;worker=std::thread([this,audio]{loop(audio);});
     }
-    void stop(){running=false;if(worker.joinable())worker.join();source.stop();ready=false;ack=0;if(socket!=INVALID_SOCKET)closesocket(socket);socket=INVALID_SOCKET;std::lock_guard lock(mutex);positions.clear();}
+    void stop(){running=false;if(worker.joinable())worker.join();source.stop();serverProducer={};serverSink={};ready=false;ack=0;if(socket!=INVALID_SOCKET)closesocket(socket);socket=INVALID_SOCKET;std::lock_guard lock(mutex);positions.clear();}
     bool connected()const{return running&&ack&&now()-ack<2000;}
     void zeus(const ZeusListening& z){std::lock_guard lock(mutex);if(listening.mode!=z.mode||listening.secondary.vehicle!=z.secondary.vehicle||monitorToken(listening)!=monitorToken(z)){positions.clear();routeHints.clear();}listening=z;}
     void routeHint(uint32_t emitter,const RouteHint& hint){std::lock_guard lock(mutex);if(routeHints.size()<64||routeHints.count(emitter)){auto lastHintSent=routeHints[emitter].sent;routeHints[emitter]=hint;routeHints[emitter].sent=lastHintSent;}}
@@ -55,6 +70,16 @@ public:
         throw std::runtime_error("Unknown music command");
     }
 private:
+    void sendSource(uint64_t time,uint64_t& clock,uint64_t& audioSequence,uint64_t& outgoing){
+        auto previous=clock;
+        if(!musicFrameDue(time,clock))return;
+        Frame f;
+        if(serverProducer){
+            if(serverProducer(source,f,time,previous?time-previous:20)){f.audioSequence=++audioSequence;serverSink(f);++sent;}
+        }else if(connected()&&source.take(f)){
+            f.audioSequence=++audioSequence;Header h;h.id=id;h.type=11;h.sequence=++outgoing;send(socket,server,key->seal(h,f));++sent;
+        }
+    }
     void loop(bool audio)noexcept{
         try{
             ComScope com;Playback playback;uint64_t applied=UINT64_MAX,retry=0,heartbeat=0,hintClock=0,clock=0,outgoing=0,audioSequence=0;
@@ -62,6 +87,7 @@ private:
             std::map<uint32_t,std::deque<Pending>> queues;std::map<uint32_t,MusicFilter> filters;std::map<uint32_t,bool> primed;
             int previousMode=0;uint32_t previousMonitor=0;
             while(running){
+                if(serverProducer){sendSource(now(),clock,audioSequence,outgoing);std::this_thread::sleep_for(std::chrono::milliseconds(2));continue;}
                 State current;ZeusListening listeningNow;std::string device;uint64_t revision;std::map<uint32_t,Spatial> spatial;float master;std::map<uint32_t,float> volumes;
                 {std::lock_guard lock(mutex);current=listener;listeningNow=listening;device=output;revision=deviceRevision;spatial=positions;master=listeningMaster;volumes=listeningVolumes;}
                 auto time=now();if(time-current.updated>1000)current.active=false;
@@ -90,7 +116,7 @@ private:
                     {std::lock_guard lock(mutex);if(!positions.count(h.id)&&positions.size()>=8)continue;auto& pos=positions[h.id];if(pos.frame.slot!=f.slot)pos.checked=0;pos.frame=f;pos.updated=time;}
                     if((current.active&&current.hearing)||listeningNow.active(time)){auto& q=queues[h.id];if(q.size()>=12)q.pop_front();q.push_back({f,time});}
                 }
-                if(time-clock>=20){clock=time-clock>100?time:clock+20;if(connected()){Frame f;if(source.take(f)){f.audioSequence=++audioSequence;Header h;h.id=id;h.type=11;h.sequence=++outgoing;send(socket,server,key->seal(h,f));++sent;}}}
+                sendSource(time,clock,audioSequence,outgoing);
                 try{
                     for(int fill=0;ready&&playback.queued()<playback.targetBlocks()&&fill<6;fill++){
                         std::array<float,musicSamples*2> mix{};

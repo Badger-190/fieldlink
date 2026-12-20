@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Valid CT_WEBBROWSER events (Bohemia CT_WEBBROWSER documentation).
 // HEMTT 1.24 lacks these events and its ignore list compares command names.
 // Named event values avoid only these false positives, preserving other event checks.

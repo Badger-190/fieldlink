@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 private _side = [sideUnknown,west,east,independent,civilian] find (side group _unit);
 private _rows = [];

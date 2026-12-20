@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_outcome",["_reason",""]];
 if (!isServer) exitWith {};
 private _state = _unit getVariable ["fieldlink_jamming_hack",[]];

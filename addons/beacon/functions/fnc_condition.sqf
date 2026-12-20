@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_target","_action"];
 if (!([_unit] call fieldlink_fnc_beacon_available) || {isNull _target} || {!alive _target} || {isObjectHidden _target} || {(_target getVariable ["fieldlink_beacon_lock",[]]) isNotEqualTo []}) exitWith {false};
 if (_action == "grab") exitWith {_unit distance _target <= 7 && {abs speed _target <= 1} && {_target getVariable ["fieldlink_beacon_stored",false]}};

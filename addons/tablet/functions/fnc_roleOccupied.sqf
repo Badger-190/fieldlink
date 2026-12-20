@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_role"];
 private _index = ["Battlefield Commander","Platoon Leader","Squad Leader"] find _role;
 if (_index < 0) exitWith {false};

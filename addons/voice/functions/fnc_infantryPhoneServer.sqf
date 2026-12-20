@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_mode","tick",[""]],["_vehicle",objNull,[objNull]]];
 if (!isServer) exitWith {};
 private _release = {

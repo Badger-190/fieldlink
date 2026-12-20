@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // File transport is ASCII codepoint arrays, avoiding UTF-8 chunk boundaries.
 params ["_mode",["_name","settings"],["_value",[]]];
 if (uiNamespace getVariable ["fieldlink_storage_busy",false]) exitWith {if (_mode == "write") then {systemChat "Fieldlink: another save is in progress; retry.";false} else {["error",[]]}};

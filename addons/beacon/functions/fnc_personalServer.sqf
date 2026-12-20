@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_object",objNull,[objNull]],["_class","",[""]]];
 if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner != owner _unit} || {!isPlayer _unit} || {!alive _unit} || {_unit getVariable ["ACE_isUnconscious",false]}) exitWith {};
 if (serverTime-(_unit getVariable ["fieldlink_personal_actionAt",-2]) < 0.6) exitWith {};

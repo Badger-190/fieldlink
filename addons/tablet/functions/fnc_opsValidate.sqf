@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Mission plan: title, source strokes, source markers, named polygon phases.
 params ["_p","_world"];
 if (!(_p isEqualType []) || {count _p != 4} || {count str _p > 180000}) exitWith {false};

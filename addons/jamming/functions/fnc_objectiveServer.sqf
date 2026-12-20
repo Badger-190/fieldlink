@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Invoked only by the validated server request dispatcher.
 params ["_unit","_action","_logic","_data"];
 private _curator = getAssignedCuratorLogic _unit;

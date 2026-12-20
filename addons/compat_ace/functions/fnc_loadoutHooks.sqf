@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Register in Eden as well as missions; saved equipment is independent of player identity.
 if (missionNamespace getVariable ["fieldlink_loadoutHooks",false]) exitWith {};
 missionNamespace setVariable ["fieldlink_loadoutHooks",true];

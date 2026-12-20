@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-owned list and live positions prevent stacking and preserve coverage during overlap handoffs.
 params ["_unit"];
 if (!isServer || {isNull _unit} || {!alive _unit}) exitWith {1};

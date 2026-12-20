@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-owned diagnostic markers. Only changed markers are broadcast.
 if (!isServer) exitWith {};
 private _cache = FIELDLINK_VAR(radios,towerMarkers);

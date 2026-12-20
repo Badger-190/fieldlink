@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 private _state = missionNamespace getVariable [FIELDLINK_QVAR(radios,placement),[]];
 if (_state isEqualTo []) exitWith {};
 _state params ["_preview","_unit","_rotation"];

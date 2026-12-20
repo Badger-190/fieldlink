@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params [["_action","hud"]];
 if (_action in ["close","minimize"] && {!isNil "fieldlink_fnc_beacon_mapSave"}) then {[findDisplay 15550] call fieldlink_fnc_beacon_mapSave;};

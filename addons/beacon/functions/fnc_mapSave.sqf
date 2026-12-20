@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_display"];
 if (isNull _display || {_display getVariable ["hud",false]}) exitWith {};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_obj",["_limit",4]];
 if (isNull _obj || {isNull _unit}) exitWith {false};
 private _p = _obj worldToModel (getPosATL _unit);

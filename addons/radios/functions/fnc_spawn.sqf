@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]]];
 if (!hasInterface || {isNull _unit} || {!local _unit} || {_unit isNotEqualTo player} || {!alive _unit}) exitWith {};
 // Initial spawn and respawn only. The radio slot is index 4 of assigned gear.

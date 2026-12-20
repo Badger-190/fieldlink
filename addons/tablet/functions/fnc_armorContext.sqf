@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only, mission roster identities remain stable through disconnect/respawn.
 params ["_unit",["_role",""]];
 private _uid = getPlayerUID _unit; private _side = side group _unit;

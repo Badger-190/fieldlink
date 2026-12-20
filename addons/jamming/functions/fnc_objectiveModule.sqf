@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Module-owned mission configuration; intentionally not CBA settings.
 params [["_logic",objNull]];
 if (!isServer || {is3DEN} || {isNull _logic} || {_logic getVariable ["fieldlink_hacking_initialized",false]}) exitWith {};

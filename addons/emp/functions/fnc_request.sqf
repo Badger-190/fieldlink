@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_target",objNull,[objNull]],["_data",[],[[]]]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit}) exitWith {};
 if (isRemoteExecuted && {remoteExecutedOwner != owner _unit}) exitWith {};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Only reached through the server-authenticated tablet response handler.
 disableSerialization;
 params ["_kind","_data"];

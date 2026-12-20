@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_target","_side",["_finder",objNull]];
 if (!isServer || {isNull _target} || {!(_side in [west,east,independent,civilian])}) exitWith {false};
 private _id = _target getVariable ["fieldlink_hacking_intelId",""];

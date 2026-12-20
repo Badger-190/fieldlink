@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Only reached through authenticated tablet server dispatcher.
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_payload",[],[[]]]];
 if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner != owner _unit} || {!alive _unit} || {!isPlayer _unit} || {([_unit,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {};

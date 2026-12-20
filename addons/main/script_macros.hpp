@@ -5,8 +5,11 @@
 #define MAJOR 0
 #define MINOR 1
 #define PATCH 0
-#define BUILD 236
+#define BUILD 253
 #define FIELDLINK_VERSION_ARRAY MAJOR,MINOR,PATCH,BUILD
+
+// All runtime function entries share the same local incompatibility gate.
+#define FIELDLINK_RUNTIME_GUARD if (uiNamespace getVariable ["fieldlink_main_incompatible",false]) exitWith {false}
 
 // Expansion helpers. The outer layer expands arguments before stringification.
 #define FIELDLINK_STRINGIFY_RAW(value) #value

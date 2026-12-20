@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only completion/rollback. The original object and its mission links survive.
 params ["_obj",["_surface",[]],["_heading",0],["_message","Movement cancelled. Jammer returned, switched off."]];
 if (!isServer || {isNull _obj}) exitWith {};

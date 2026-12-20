@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_vehicle"];
 if (!isServer || {isNull _vehicle} || {_vehicle getVariable ["fieldlink_beacon_supplied",false]} || {!alive _vehicle}) exitWith {};
 if (!((_vehicle isKindOf "LandVehicle") || {_vehicle isKindOf "Air"} || {_vehicle isKindOf "Ship"})) exitWith {};

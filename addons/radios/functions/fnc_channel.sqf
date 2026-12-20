@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_text",["_maximum",FIELDLINK_RADIO_MAX_CHANNEL]];
 if (_text == "" || {count _text > 5}) exitWith {-1};
 private _chars = toArray _text;

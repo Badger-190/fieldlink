@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic"];
 private _raw = _logic getVariable ["Audio",""];
 if (_raw == "") exitWith {[]};

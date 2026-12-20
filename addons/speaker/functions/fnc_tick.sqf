@@ -1,11 +1,18 @@
-#include "..\script_component.hpp"
-private _vehicles = vehicles select {alive _x && {_x isKindOf "LandVehicle" || {_x isKindOf "Air"} || {_x isKindOf "Ship"}}};
-private _speakers = allMissionObjects "fieldlink_speaker_charge6";
+#include "\z\fieldlink\addons\main\script_function.hpp"
+private _sectionAt=diag_tickTime;
+// Keep dead vehicles registered so revival works; remove only deleted references.
+fieldlink_speaker_registry = fieldlink_speaker_registry select {!isNull _x};
+private _vehicles = fieldlink_speaker_registry select {alive _x && {_x isKindOf "LandVehicle" || {_x isKindOf "Air"} || {_x isKindOf "Ship"}}};
+private _speakers = fieldlink_speaker_registry select {_x isKindOf "fieldlink_speaker_charge6"};
 if (isServer) then {{if (!alive _x) then {detach _x;deleteVehicle _x;};} forEach _speakers;};
 private _objects = (_speakers select {!isNull _x && {alive _x}}) + _vehicles;
+["speaker_registry",_sectionAt] call FIELDLINK_FUNC(main,timing);
 if (isServer) then {
+ _sectionAt=diag_tickTime;
  {if ((_x getVariable ["fieldlink_speaker_id",0]) == 0 && {fieldlink_speaker_nextId < 4096}) then {fieldlink_speaker_nextId=fieldlink_speaker_nextId+1;_x setVariable ["fieldlink_speaker_id",fieldlink_speaker_nextId,true];};} forEach _objects;
  [_objects] call FIELDLINK_FUNC(speaker,seats);
+ ["speaker_seats",_sectionAt] call FIELDLINK_FUNC(main,timing);
+ _sectionAt=diag_tickTime;
     {
         if (isNull _x) then {continue;};
         if !(_x in _objects) then {
@@ -15,11 +22,18 @@ if (isServer) then {
     } forEach fieldlink_speaker_objects;
     private _audible = parseSimpleArray (FIELDLINK_EXTENSION callExtension "music_activity");
     private _active = 0;
+    private _humans = allPlayers select {!(_x isKindOf "HeadlessClient_F")};
+    private _skipped=0;
     {
         private _object = _x;
         private _id = _object getVariable ["fieldlink_speaker_id",0];
         if (_id == 0 && {fieldlink_speaker_nextId < 4096}) then {fieldlink_speaker_nextId = fieldlink_speaker_nextId+1;_id = fieldlink_speaker_nextId;_object setVariable ["fieldlink_speaker_id",_id,true];};
         if (_id == 0) then {continue;};
+        if !([_object] call FIELDLINK_FUNC(speaker,needsUpdate)) then {_skipped=_skipped+1;continue;};
+        if ((_object getVariable ["fieldlink_broadcast_tuned",0]) > 0 && {!isNil "fieldlink_fnc_broadcast_receiver"}) then {
+            if ([_object,_object in _vehicles,_active,_audible] call fieldlink_fnc_broadcast_receiver) then {_active=_active+1;};
+            continue;
+        };
         private _source = _object getVariable ["fieldlink_speaker_source",objNull];
         private _sourceOwner = _object getVariable ["fieldlink_speaker_sourceOwner",-1];
         private _sourceUid = _object getVariable ["fieldlink_speaker_sourceUid",""];
@@ -28,7 +42,6 @@ if (isServer) then {
             if (_replacement isNotEqualTo []) then {_source = _replacement select 0;_object setVariable ["fieldlink_speaker_source",_source,true];};
         };
         if (isNull _source || {!(_source in allPlayers)}) then {_object setVariable ["fieldlink_speaker_playing",false,true];_object setVariable ["fieldlink_speaker_source",objNull,true];};
-        private _humans = allPlayers select {!(_x isKindOf "HeadlessClient_F")};
         private _builtIn = _object in _vehicles;
         private _outsideEffective = _builtIn && {(_object getVariable ["fieldlink_speaker_outside",false]) || {(([objNull,_object] call FIELDLINK_FUNC(voice,vehicleProfile)) select 1) in [FIELDLINK_CABIN_OPEN,FIELDLINK_CABIN_OPEN_AIR]}};
         private _policy = [!isNull _source,_object getVariable ["fieldlink_speaker_playing",false],_humans apply {_x distance _object},_active,_object getVariable ["fieldlink_speaker_volume",0.5],_builtIn,_outsideEffective,_object getVariable ["fieldlink_speaker_seatPaused",false]] call FIELDLINK_FUNC(speaker,playbackPolicy);
@@ -69,10 +82,16 @@ if (isServer) then {
             } forEach (_object nearEntities ["CAManBase",_audibleRange]);
         };
     } forEach _objects;
+    ["speaker_grants",_sectionAt] call FIELDLINK_FUNC(main,timing);
+    if (missionNamespace getVariable ["fieldlink_main_rptDebug",false] && {diag_tickTime >= (missionNamespace getVariable ["fieldlink_speaker_workReportAt",0])}) then {
+     fieldlink_speaker_workReportAt=diag_tickTime+10;
+     [{format ["Fieldlink speaker work: objects=%1 untouchedSkipped=%2 active=%3",count _objects,_skipped,_active]}] call FIELDLINK_FUNC(main,rptLog);
+    };
     if (serverTime >= fieldlink_speaker_aiAt) then {fieldlink_speaker_aiAt = serverTime+3;};
 };
 fieldlink_speaker_objects = _objects;
 if (!hasInterface || {isNull player}) exitWith {};
+_sectionAt=diag_tickTime;
 if !(player getVariable ["fieldlink_speaker_listeningBound",false]) then {
  player setVariable ["fieldlink_speaker_listeningBound",true];
  player addAction ["Nearby music: personal volume / mute",{["nearby"] call FIELDLINK_FUNC(speaker,ui);},nil,1.4,false,true,"","alive _this && {(fieldlink_speaker_objects findIf {_x distance _this <= 200 && {_x getVariable ['fieldlink_speaker_playing',false]}}) >= 0}"];
@@ -109,7 +128,11 @@ if (_signature isNotEqualTo (missionNamespace getVariable ["fieldlink_speaker_in
  fieldlink_speaker_inventoryActions = _actions;
  fieldlink_speaker_inventorySignature = _signature;
 };
+["speaker_interactions",_sectionAt] call FIELDLINK_FUNC(main,timing);
+_sectionAt=diag_tickTime;
 call FIELDLINK_FUNC(speaker,occlusion);
+["speaker_occlusion",_sectionAt] call FIELDLINK_FUNC(main,timing);
+_sectionAt=diag_tickTime;
 private _folder = missionNamespace getVariable ["fieldlink_speaker_folder",""];
 if (_folder isNotEqualTo fieldlink_speaker_lastFolder) then {
     {if ((_x getVariable ["fieldlink_speaker_source",objNull]) == player) then {[player,_x,"sourceStop"] remoteExecCall [FIELDLINK_QFUNC(speaker,server),2];};} forEach _objects;
@@ -158,4 +181,8 @@ if (_owned isEqualTo []) then {
         [player,_object,"ended",_selection select 2] remoteExecCall [FIELDLINK_QFUNC(speaker,server),2];
     };
 };
+["speaker_local_playback",_sectionAt] call FIELDLINK_FUNC(main,timing);
+_sectionAt=diag_tickTime;
 if (!isNull (findDisplay 7860)) then {["refresh"] call FIELDLINK_FUNC(speaker,ui);};
+
+["speaker_panel",_sectionAt] call FIELDLINK_FUNC(main,timing);

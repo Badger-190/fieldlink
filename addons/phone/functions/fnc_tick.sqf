@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isNull player) exitWith {};
 private _hasPhone = alive player && {([player,"Phone"] call FIELDLINK_FUNC(main,deviceItem) != "")};
 private _fresh = diag_tickTime - (missionNamespace getVariable [FIELDLINK_QVAR(phone,lastServer),-100]) < 3;

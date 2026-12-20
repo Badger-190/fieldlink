@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_value"];
 if (!(_value isEqualType []) || {count _value != 2}) exitWith {[]};
 _value params ["_name","_members"];

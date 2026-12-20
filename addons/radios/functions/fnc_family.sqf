@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Equipment family is separate from the canonical SR/LR band used by transport.
 params ["_class"];
 if ((_class find FIELDLINK_VEHICLE_RADIO_PREFIX) == 0) exitWith {FIELDLINK_LR_BASE};

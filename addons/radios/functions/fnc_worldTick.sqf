@@ -1,10 +1,13 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer || {is3DEN}) exitWith {};
 private _found = createHashMap;
 private _stations = (missionNamespace getVariable ["fieldlink_radios_worldStations",[]]) select {!isNull _x};
 fieldlink_radios_worldStations = _stations;
 private _started = diag_tickTime;
-private _objects = _stations + (missionNamespace getVariable ["fieldlink_radios_worldObjects",[]]) + allUnits + allDeadMen;
+private _tracked = (missionNamespace getVariable ["fieldlink_radios_worldObjects",[]]) select {!isNull _x};
+fieldlink_radios_worldObjects = _tracked;
+private _objects = _stations + _tracked + allUnits + allDeadMen;
+_objects = _objects arrayIntersect _objects;
 {
  private _object = _x;
  private _entries = [];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // One typed outbound message for HTML or native controls. Never decode JS into data.
 disableSerialization;
 params ["_control","_screen","_method",["_arguments",[]]];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object"];
 private _cfg = configOf _object;
 if (getNumber (_cfg >> "isUav") == 1) exitWith {"uav"};

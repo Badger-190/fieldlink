@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Convert saved Radio Net Plan rows to fixed-station rows, preserving protection.
 params ["_band","_rows"];
 private _result = [];

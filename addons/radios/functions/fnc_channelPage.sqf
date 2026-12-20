@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_d","_kind","_make","_page","_rows","_tab"];
 if (_tab == "edit") exitWith {

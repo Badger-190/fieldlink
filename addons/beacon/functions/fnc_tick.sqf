@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {
  {
   private _lock = _x getVariable ["fieldlink_beacon_lock",[]];

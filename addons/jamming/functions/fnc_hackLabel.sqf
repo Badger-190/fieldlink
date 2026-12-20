@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_obj"];
 if (isNil {_obj getVariable "fieldlink_hacking_localLabelId"}) then {
  fieldlink_hacking_localLabelNext = (missionNamespace getVariable ["fieldlink_hacking_localLabelNext",0])+1;

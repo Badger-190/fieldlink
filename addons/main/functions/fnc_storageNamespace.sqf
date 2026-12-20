@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 private _cache = uiNamespace getVariable ["fieldlink_storage_cache",locationNull];
 if (!isNull _cache) exitWith {_cache};
 _cache = createLocation ["NameLocal",[0,0,0],0,0];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Only the server can ask an owner for readings. Replies return to server only.
 if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 params ["_viewer","_ticket","_patients","_selected"];

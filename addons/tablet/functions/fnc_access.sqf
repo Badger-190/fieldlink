@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-owned capability resolution. Saved profiles never participate.
 params ["_unit",["_overrideRole",""],["_overrideBranch",""]];
 private _uid = getPlayerUID _unit;

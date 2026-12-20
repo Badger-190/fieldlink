@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 FIELDLINK_EXTENSION callExtension format ["music volume 0 %1",if (missionNamespace getVariable ["fieldlink_speaker_listen",true]) then {missionNamespace getVariable ["fieldlink_speaker_master",1]} else {0}];
 private _mutedPlayers = (call FIELDLINK_FUNC(main,storageNamespace)) getVariable ["fieldlink_speaker_mutedPlayers",[]];
 private _gainFor = {

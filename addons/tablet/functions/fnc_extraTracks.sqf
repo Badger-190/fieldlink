@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Adds narrowly authorized service/task/attachment tracks to any BFT view.
 params ["_viewer","_tracks"];
 private _side = side group _viewer; private _uid = getPlayerUID _viewer;

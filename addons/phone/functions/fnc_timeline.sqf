@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_elapsed"];
 if (_elapsed < 0) exitWith {["pending","",-1,0]};
 if (_elapsed < FIELDLINK_PHONE_DIAL_DURATION) exitWith {["dial","dialtone",0,_elapsed]};

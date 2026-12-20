@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 private _raw = FIELDLINK_EXTENSION callExtension "sources";
 if ((_raw select [0,1]) != "[") exitWith {};
 private _players = allPlayers;

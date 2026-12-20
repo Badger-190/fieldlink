@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {
  fieldlink_beacon_locks = [];fieldlink_beacon_token = 0;
  fieldlink_beacon_registry = [];fieldlink_beacon_nextId = 1;

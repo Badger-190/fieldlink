@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object",["_step",1],["_automatic",false]];
 private _tracks = _object getVariable ["fieldlink_speaker_tracks",[]];
 if (_tracks isEqualTo []) exitWith {};

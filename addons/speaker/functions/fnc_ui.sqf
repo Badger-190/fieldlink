@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Valid CT_WEBBROWSER events (Bohemia CT_WEBBROWSER documentation).
 // HEMTT 1.24 lacks these events and its ignore list compares command names.
 // Named event values avoid only these false positives, preserving other event checks.
@@ -76,6 +76,7 @@ private _row = (_display getVariable ["track",0]) min ((count _names-1) max 0);
 private _send = {if (_listenOnly) exitWith {};params ["_command",["_v",0],["_n",[]],["_i",[]],["_p",""]];[player,_object,_command,_v,_n,_i,_p] remoteExecCall [FIELDLINK_QFUNC(speaker,server),2];};
 private _source = _object getVariable ["fieldlink_speaker_source",objNull];
 if (_op != "" && {_op != "ready"}) then {_display setVariable ["notice",""];};
+if (_op == "stations" && {!isNil "fieldlink_fnc_broadcast_ui"}) exitWith {closeDialog 0;[{["tuneOpen",_this] call fieldlink_fnc_broadcast_ui;},_object] call CBA_fnc_execNextFrame;};
 switch (_op) do {
  case "mutePlayer": {
   private _uid = if (isNull _source) then {""} else {getPlayerUID _source};

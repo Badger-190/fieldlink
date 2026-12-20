@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_mode","_group",["_value",""]];
 private _combo = _group controlsGroupCtrl 100;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isNull player}) exitWith {};
 private _ace = isClass (configFile >> "CfgPatches" >> "ace_interact_menu");
 if (_ace) then {call fieldlink_fnc_beacon_personalAce;};

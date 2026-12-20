@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Trusted addon functions may rearrange native controls. Network actions stay in device APIs.
 disableSerialization;
 params ["_mode",["_screen",""],["_arg",[]],["_context",[]]];

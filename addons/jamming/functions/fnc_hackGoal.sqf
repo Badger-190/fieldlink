@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_obj"];
 if (!isNull (_obj getVariable ["fieldlink_jamming_mover",objNull])) exitWith {""};
 if (isNull _obj || {!alive _obj && {(_obj getVariable ["fieldlink_hacking_kind",""]) != "tower"}}) exitWith {""};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Use the visual model bottom in WORLD coordinates. This avoids mixing the
 // model origin, ATL ground reference and bounding-box minimum.
 params ["_object","_ground","_up","_heading"];

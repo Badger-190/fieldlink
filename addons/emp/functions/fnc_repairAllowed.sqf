@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_target"];
 if (isNull _unit || {isNull _target} || {!alive _unit} || {_unit getVariable ["ACE_isUnconscious",false]} || {_unit distance _target > 4}) exitWith {false};
 if ((_target getVariable ["fieldlink_emp_repairHits",[]]) isNotEqualTo []) exitWith {false};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (hasInterface) then {
     FIELDLINK_VAR(radios,missionMusic) = false;
     addMusicEventHandler ["MusicStart",{FIELDLINK_VAR(radios,missionMusic)=true;}];
@@ -16,10 +16,10 @@ if (isServer) then {
     FIELDLINK_VAR(radios,nextTowerId) = FIELDLINK_TOWER_ID_BASE;
     FIELDLINK_VAR(radios,nextTowerScan) = 0;
     FIELDLINK_VAR(radios,towerScanRunning) = false;
-    [FIELDLINK_FUNC(radios,towerTick),1] call CBA_fnc_addPerFrameHandler;
+    [{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,towerTick);["radios_towerTick",_perfAt] call FIELDLINK_FUNC(main,timing);},1] call CBA_fnc_addPerFrameHandler;
     FIELDLINK_VAR(radios,vehicleReceivers) = createHashMap;
     FIELDLINK_VAR(radios,nextVehicleReceiver) = FIELDLINK_VEHICLE_PEER_BASE;
-    [FIELDLINK_FUNC(radios,vehicleTick),0.25] call CBA_fnc_addPerFrameHandler;
+    [{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,vehicleTick);["radios_vehicleTick",_perfAt] call FIELDLINK_FUNC(main,timing);},0.25] call CBA_fnc_addPerFrameHandler;
     FIELDLINK_VAR(radios,forestCache) = createHashMap;
     FIELDLINK_VAR(radios,propagationScript) = scriptNull;
     [{
@@ -33,13 +33,17 @@ if (isServer) then {
     fieldlink_radios_world = createHashMap;
     fieldlink_radios_worldNext = 6000000;
     fieldlink_radios_worldObjects = [];
-    fieldlink_radios_worldDiscovery = [] spawn FIELDLINK_FUNC(radios,worldDiscover);
-    addMissionEventHandler ["EntityCreated",{[FIELDLINK_FUNC(radios,worldDiscover),_this] call CBA_fnc_execNextFrame;}];
+    // Subscribe before the single startup catch-up; later objects register by event.
+    addMissionEventHandler ["EntityCreated",{
+        params ["_object"];
+        if (!isNull _object && {_object isKindOf "fieldlink_radio_station" || {_object isKindOf "WeaponHolder"} || {_object isKindOf "GroundWeaponHolder"} || {_object isKindOf "WeaponHolderSimulated"} || {_object isKindOf "Bag_Base"}}) then {
+            [FIELDLINK_FUNC(radios,worldDiscover),[_object]] call CBA_fnc_execNextFrame;
+        };
+    }];
+    [] spawn FIELDLINK_FUNC(radios,worldDiscover);
+    [{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,worldTick);["radios_worldTick",_perfAt] call FIELDLINK_FUNC(main,timing);},0.5] call CBA_fnc_addPerFrameHandler;
     [{
-        if (scriptDone fieldlink_radios_worldDiscovery) then {fieldlink_radios_worldDiscovery = [] spawn FIELDLINK_FUNC(radios,worldDiscover);};
-    },5] call CBA_fnc_addPerFrameHandler;
-    [FIELDLINK_FUNC(radios,worldTick),0.5] call CBA_fnc_addPerFrameHandler;
-    [{
+        private _perfAt=diag_tickTime;
         {
             private _unit = _x;
             private _inventory = [_unit] call FIELDLINK_FUNC(radios,inventory);
@@ -83,15 +87,16 @@ if (isServer) then {
                 };
             } forEach parseSimpleArray _heard;
         };
+        ["radios_server",_perfAt] call FIELDLINK_FUNC(main,timing);
     },0.25] call CBA_fnc_addPerFrameHandler;
 };
 if (!hasInterface) exitWith {};
 [{[] call FIELDLINK_FUNC(radios,handsetActions);},0.5] call CBA_fnc_addPerFrameHandler;
 fieldlink_radios_scanning = false;
 fieldlink_radios_prioritySlot = -1;
-[FIELDLINK_FUNC(radios,scanTick),0.5] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,scanTick);["radios_scanTick",_perfAt] call FIELDLINK_FUNC(main,timing);},0.5] call CBA_fnc_addPerFrameHandler;
 call FIELDLINK_FUNC(radios,channelKeys);
-[FIELDLINK_FUNC(radios,boosterActions),0.5] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,boosterActions);["radios_boosterActions",_perfAt] call FIELDLINK_FUNC(main,timing);},0.5] call CBA_fnc_addPerFrameHandler;
 FIELDLINK_VAR(radios,clientStates) = createHashMap;
 FIELDLINK_VAR(radios,selected) = "";
 FIELDLINK_VAR(radios,shortSelected) = "";
@@ -116,8 +121,8 @@ addMissionEventHandler ["EntityRespawned", {
 [FIELDLINK_RADIO_CATEGORY,"debugRadio","Start/stop private radio test (last PRI/ADD selection)",{call FIELDLINK_FUNC(radios,debugToggle)},{false},[FIELDLINK_KEY_F10,[true,true,false]]] call CBA_fnc_addKeybind;
 [FIELDLINK_RADIO_CATEGORY,"primaryPTT","Transmit on short-range primary",{[0,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[0,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,false,false]]] call CBA_fnc_addKeybind;
 [FIELDLINK_RADIO_CATEGORY,"additionalPTT","Transmit on short-range additional",{[1,true,_this] call FIELDLINK_FUNC(radios,ptt)},{[1,false,_this] call FIELDLINK_FUNC(radios,ptt)},[FIELDLINK_KEY_CAPS,[false,true,false]]] call CBA_fnc_addKeybind;
-[FIELDLINK_FUNC(radios,tick),0.1] call CBA_fnc_addPerFrameHandler;
-[FIELDLINK_FUNC(radios,uiTick),0.1] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,tick);["radios_tick",_perfAt] call FIELDLINK_FUNC(main,timing);},0.1] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(radios,uiTick);["radios_uiTick",_perfAt] call FIELDLINK_FUNC(main,timing);},0.1] call CBA_fnc_addPerFrameHandler;
 ["ace_arsenal_displayOpened",{uiNamespace setVariable [FIELDLINK_QVAR(radios,aceArsenalDisplay),_this select 0];["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call CBA_fnc_addEventHandler;
 ["ace_arsenal_displayClosed",{uiNamespace setVariable [FIELDLINK_QVAR(radios,aceArsenalDisplay),displayNull];["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call CBA_fnc_addEventHandler;
 [missionNamespace,"arsenalOpened",{["reset"] call FIELDLINK_FUNC(radios,pttUi);}] call BIS_fnc_addScriptedEventHandler;

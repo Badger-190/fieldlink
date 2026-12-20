@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Authority is derived from authenticated roles and applied fireteam slots.
 params ["_unit","_marker","_targets"];
 private _uid = getPlayerUID _unit; private _s = fieldlink_tablet_sessions getOrDefault [_uid,[]];

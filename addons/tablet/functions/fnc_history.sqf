@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure navigation stack. Permission changes invalidate old app destinations.
 params ["_mode","_history","_current","_next","_allowed"];
 private _stack = +_history;

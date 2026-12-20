@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object"];
 if (isNull _object) exitWith {objNull};
 private _vehicle = !(_object isKindOf "fieldlink_speaker_charge6");

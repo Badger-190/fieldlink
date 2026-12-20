@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_object",objNull,[objNull]],["_position",[],[[]]],["_heading",0,[0]],["_request",-1,[0]]];
 if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {remoteExecutedOwner != owner _unit} || {!isPlayer _unit} || {!alive _unit}) exitWith {};
 private _reply = {params ["_message"];["notice",_message] remoteExecCall ["fieldlink_fnc_beacon_response",owner _unit];};

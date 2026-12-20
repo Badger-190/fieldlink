@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params [["_display",displayNull,[displayNull]]];
 if (isNull _display) then {_display = findDisplay FIELDLINK_PHONE_IDD;};

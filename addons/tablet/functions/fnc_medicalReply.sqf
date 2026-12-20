@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer || {!isRemoteExecuted}) exitWith {};
 params [["_viewer",objNull,[objNull]],["_ticket",-1,[0]],["_rows",[],[[]]]];
 if (isNull _viewer || {!alive _viewer} || {([_viewer,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")}) exitWith {};

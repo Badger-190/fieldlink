@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // CBA marks a modifier key's own modifier as held. Normalize both stored and native forms.
 params ["_key","_mods","_bindings"];
 private _own = switch (true) do {

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Only the server may request a local group-leader or fireteam-color change.
 if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 params ["_mode","_unit","_group","_color","_revision"];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Compact native cTab-style menus. cTab authors: Riouken, Gundy.
 disableSerialization;
 params ["_action",["_value",[]]];

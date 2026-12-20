@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {
  fieldlink_tablet_slots = [];fieldlink_tablet_slotNext = 0;fieldlink_tablet_slotClaims = createHashMap;
  [{call FIELDLINK_FUNC(tablet,slotTick);},2] call CBA_fnc_addPerFrameHandler;

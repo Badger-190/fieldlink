@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Stroke: [kind, points, optional palette index]. Bounds protect rendering and network payloads.
 params ["_stroke","_size"];
 if (!(_stroke isEqualType []) || {!(count _stroke in [2,3])}) exitWith {false};

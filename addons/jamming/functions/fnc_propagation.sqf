@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Scheduled, bounded jammer-to-receiver RF probes. Never alter acoustic state.
 if (!isServer || {!canSuspend} || {is3DEN}) exitWith {};
 private _raw = FIELDLINK_EXTENSION callExtension "jamming_paths";

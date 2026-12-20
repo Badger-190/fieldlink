@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_range",["_volume",1],["_vehicleSpeaker",false]];
 if (!isServer || {isNull _unit} || {!FIELDLINK_VAR(voice,aiHearing)} || {_volume <= 0}) exitWith {};
 private _sourcePos = if (_vehicleSpeaker) then {(getPosASL _unit) vectorAdd [0,0,1]} else {eyePos _unit};

@@ -1,3 +1,4 @@
+#include <functional>
 // Original Fieldlink Windows prototype. No TFAR, ACRE or YARD code is used.
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -178,7 +179,7 @@ public:
     bool open(Bytes& wire,Header& header,Frame& frame) {
         if(wire.size()!=sizeof(Header)+12+16+sizeof(Frame)) return false;
         memcpy(&header,wire.data(),sizeof(header));
-        if(header.magicValue!=magic || header.version!=5 || header.type>13) return false;
+        if(header.magicValue!=magic || header.version!=5 || header.type>14) return false;
         BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO info;
         BCRYPT_INIT_AUTH_MODE_INFO(info);
         info.pbNonce=wire.data()+sizeof(Header); info.cbNonce=12;
@@ -432,6 +433,11 @@ class Relay {
     };
     struct MusicGrant {uint32_t owner=0;State position;float volume=1,opening=0;int eq=0;bool builtIn=false,outside=false;uint64_t updated=0,last=0,heard=0;double credit=10;};
     std::map<uint32_t,MusicGrant> music;
+    struct StationTune {uint32_t station=0;float quality=0;uint64_t updated=0;};
+    std::map<uint32_t,StationTune> stationTunes;
+    struct StationMic {uint32_t station=0;uint64_t updated=0;};
+    std::map<uint32_t,StationMic> stationMics;
+    std::deque<std::pair<uint32_t,Frame>> stationSpeech;
     SOCKET sock=INVALID_SOCKET;
     std::atomic<bool> running{false};
     std::thread worker;
@@ -575,7 +581,7 @@ public:
     ~Relay(){stop();}
     explicit Relay(bool music=false):musicOnly(music){}
     void start(uint16_t port) {stop(); sock=socketAt(port); running=true; worker=std::thread([this]{loop();});}
-    void stop() {running=false; if(worker.joinable())worker.join(); if(sock!=INVALID_SOCKET)closesocket(sock); sock=INVALID_SOCKET; std::lock_guard lock(mutex); peers.clear();music.clear();paths.clear();towers.clear();jammers.clear();jammingPaths.clear();jammingEnvelopes.clear();jammingCursor=0;towerRoutes.clear();towersEnabled=false;towerCleanAudio=true;towerRange=2000.f;towerPolicySignature.clear();pathCursor=0;speakerStreams.clear();nextSpeakerStream=1;}
+    void stop() {running=false; if(worker.joinable())worker.join(); if(sock!=INVALID_SOCKET)closesocket(sock); sock=INVALID_SOCKET; std::lock_guard lock(mutex); peers.clear();music.clear();stationTunes.clear();stationMics.clear();stationSpeech.clear();paths.clear();towers.clear();jammers.clear();jammingPaths.clear();jammingEnvelopes.clear();jammingCursor=0;towerRoutes.clear();towersEnabled=false;towerCleanAudio=true;towerRange=2000.f;towerPolicySignature.clear();pathCursor=0;speakerStreams.clear();nextSpeakerStream=1;}
     void model(int mode,float range,const std::string& signature=""){
         if((mode!=0&&mode!=1)||!std::isfinite(range)||range<500||range>20000)throw std::runtime_error("Invalid radio propagation model");
         std::lock_guard lock(mutex);
@@ -682,8 +688,27 @@ public:
     void musicGrant(uint32_t speaker,uint32_t owner,const State& position,float volume,int eq,bool builtIn=false,bool outside=false,float opening=0){
         if(!std::isfinite(opening)||opening<0||opening>1||!speaker||speaker>4096||!std::isfinite(position.x)||!std::isfinite(position.y)||!std::isfinite(position.z)||!std::isfinite(volume)||volume<0||volume>1||eq<0||eq>4)throw std::runtime_error("Invalid music grant");
         std::lock_guard lock(mutex);for(auto it=music.begin();it!=music.end();)if(now()-it->second.updated>2000)it=music.erase(it);else ++it;if(!owner){music.erase(speaker);return;}
-        if(!peers.count(owner)||(!music.count(speaker)&&music.size()>=8))return;
+        if((owner!=UINT32_MAX&&!peers.count(owner))||(!music.count(speaker)&&music.size()>=8))return;
         auto& grant=music[speaker];grant.opening=opening;grant.builtIn=builtIn;grant.outside=outside||(builtIn&&(position.cabin==0||position.cabin==4));grant.owner=owner;grant.position=position;grant.volume=volume;grant.eq=eq;grant.updated=now();
+    }
+    void stationTune(uint32_t emitter,uint32_t station,float quality){
+        if(!emitter||emitter>4096||station>8||!std::isfinite(quality)||quality<0||quality>1)throw std::runtime_error("Invalid station receiver");
+        std::lock_guard lock(mutex);if(!station){stationTunes.erase(emitter);return;}stationTunes[emitter]={station,quality,now()};
+    }
+    void stationMic(uint32_t peer,uint32_t station){
+        if(!peer||station>8)throw std::runtime_error("Invalid station microphone");
+        std::lock_guard lock(mutex);if(!station){stationMics.erase(peer);return;}stationMics[peer]={station,now()};
+    }
+    std::deque<std::pair<uint32_t,Frame>> takeStationSpeech(){std::lock_guard lock(mutex);auto result=std::move(stationSpeech);stationSpeech.clear();return result;}
+    void stationFrame(uint32_t station,const Frame& frame){
+        std::lock_guard lock(mutex);auto time=now();
+        for(auto it=stationTunes.begin();it!=stationTunes.end();){
+            if(time-it->second.updated>1500){it=stationTunes.erase(it);continue;}
+            auto& tune=it->second;auto g=music.find(it->first);
+            if(tune.station==station&&tune.quality>0&&g!=music.end()&&g->second.owner==UINT32_MAX&&time-g->second.updated<1000){
+                Frame f=frame;f.emitter=it->first;if(tune.quality<1){auto pcm=musicDecode(f);for(auto& sample:pcm)sample=int16_t(sample*tune.quality);musicEncode(pcm,f);}deliverMusic(f,g->second,time);
+            }++it;
+        }
     }
     void zeus(uint32_t id,const ZeusListening& value){std::lock_guard lock(mutex);auto p=peers.find(id);if(p!=peers.end()){if(p->second.listening.mode!=value.mode||p->second.listening.monitorPeer!=value.monitorPeer||p->second.listening.monitorVehicle!=value.monitorVehicle)p->second.heardRadio.clear();if(p->second.listening.mode!=value.mode||monitorToken(p->second.listening)!=monitorToken(value))p->second.routeHints.clear();p->second.listening=value;}}
     void phone(uint32_t id,uint32_t partner){std::lock_guard lock(mutex);auto p=peers.find(id);if(p!=peers.end()){p->second.phonePartner=partner;p->second.phoneUpdated=now();}}
@@ -703,6 +728,29 @@ public:
         auto clip=std::make_shared<DebugClip>();clip->source=p->second.state;clip->radio=p->second.at(index);clip->radioIndex=index;clip->radioSlot=slot;clip->start=now();p->second.debug=clip;
     }
 private:
+    void deliverMusic(Frame f,MusicGrant& grant,uint64_t time){
+                        auto decoded=musicDecode(f);double energy=0;for(auto value:decoded)energy+=double(value)*value;if(energy/musicSamples>10000)grant.heard=time;
+                        f.x=grant.position.x;f.y=grant.position.y;f.z=grant.position.z;f.range=(grant.builtIn?(grant.outside?200.f:50.f):100.f)*grant.volume;
+                        f.channel=int(grant.volume*100);f.code=grant.eq;
+                        for(auto& [targetId,target]:peers){
+                            if(target.vehicleReceiver||time-target.last>2000||(!target.listening.active(time)&&(!target.state.active||!target.state.hearing||time-target.state.updated>1500)))continue;
+                            State exterior=grant.position;if(grant.builtIn){exterior.vehicle="-";exterior.cabin=0;exterior.exposed=true;}
+                            auto route=chooseListening(exterior,grant.builtIn&&!grant.outside?f.range:musicDeliveryRange(f.range),target.state,target.listening,time,target.routeHints.count(f.emitter)?&target.routeHints.at(f.emitter):nullptr);
+                            // Interior vehicle listeners remain audible regardless of exterior range.
+                            for(int index=0;index<3;index++){
+                                if(target.listening.active(time)?(index==0||(index==2&&!target.listening.hasSecondary)):(index!=0))continue;
+                                auto seat=target.listening.at(index,target.state,time);
+                                if(grant.builtIn&&grant.position.vehicle!="-"&&seat.vehicle==grant.position.vehicle){route={true,index,seat,{false,false,true,0}};break;}
+                            }
+                            if(grant.volume<=0||!route.audible)continue;
+                            bool inside=grant.builtIn&&grant.position.vehicle!="-"&&route.state.vehicle==grant.position.vehicle;
+                            f.x=inside?route.state.x:grant.position.x;f.y=inside?route.state.y:grant.position.y;f.z=inside?route.state.z:grant.position.z;
+                            auto cabin=route.cabin;if(grant.builtIn&&!inside&&!grant.outside)cabin.loss+=float(std::clamp(grant.position.cabin,0,3))*(1-grant.opening);
+                            f.slot=route.index;f.cabinLoss=cabin.loss;f.clearCabin=inside||cabin.shared;f.vehicle=0;
+                            Header out;out.id=f.emitter|0x01000000u;out.type=11;out.sequence=++outgoing;
+                            send(sock,target.endpoint,target.key->seal(out,f));
+                        }
+    }
     bool duplicateRadio(Peer& p,uint32_t sender,const Frame& f,uint64_t time){
         if(!p.listening.active(time)||!f.audioSequence)return false;
         uint64_t key=(uint64_t(sender&0x00ffffffu)<<32)|uint32_t(f.channel);
@@ -815,30 +863,16 @@ private:
                         // Bound sustained throughput without rejecting closely spaced arrivals.
                         grant.credit=std::min(10.,grant.credit+double(time-grant.last)*.05);grant.last=time;
                         if(grant.credit<1.)continue;grant.credit-=1.;
-                        auto decoded=musicDecode(f);double energy=0;for(auto value:decoded)energy+=double(value)*value;if(energy/musicSamples>10000)grant.heard=time;
-                        f.x=grant.position.x;f.y=grant.position.y;f.z=grant.position.z;f.range=(grant.builtIn?(grant.outside?200.f:50.f):100.f)*grant.volume;
-                        f.channel=int(grant.volume*100);f.code=grant.eq;
-                        for(auto& [targetId,target]:peers){
-                            if(target.vehicleReceiver||time-target.last>2000||(!target.listening.active(time)&&(!target.state.active||!target.state.hearing||time-target.state.updated>1500)))continue;
-                            State exterior=grant.position;if(grant.builtIn){exterior.vehicle="-";exterior.cabin=0;exterior.exposed=true;}
-                            auto route=chooseListening(exterior,grant.builtIn&&!grant.outside?f.range:musicDeliveryRange(f.range),target.state,target.listening,time,target.routeHints.count(f.emitter)?&target.routeHints.at(f.emitter):nullptr);
-                            // Interior vehicle listeners remain audible regardless of exterior range.
-                            for(int index=0;index<3;index++){
-                                if(target.listening.active(time)?(index==0||(index==2&&!target.listening.hasSecondary)):(index!=0))continue;
-                                auto seat=target.listening.at(index,target.state,time);
-                                if(grant.builtIn&&grant.position.vehicle!="-"&&seat.vehicle==grant.position.vehicle){route={true,index,seat,{false,false,true,0}};break;}
-                            }
-                            if(grant.volume<=0||!route.audible)continue;
-                            bool inside=grant.builtIn&&grant.position.vehicle!="-"&&route.state.vehicle==grant.position.vehicle;
-                            f.x=inside?route.state.x:grant.position.x;f.y=inside?route.state.y:grant.position.y;f.z=inside?route.state.z:grant.position.z;
-                            auto cabin=route.cabin;if(grant.builtIn&&!inside&&!grant.outside)cabin.loss+=float(std::clamp(grant.position.cabin,0,3))*(1-grant.opening);
-                            f.slot=route.index;f.cabinLoss=cabin.loss;f.clearCabin=inside||cabin.shared;f.vehicle=0;
-                            Header out;out.id=f.emitter|0x01000000u;out.type=11;out.sequence=++outgoing;
-                            send(sock,target.endpoint,target.key->seal(out,f));
-                        }
+                        deliverMusic(f,grant,time);
                         continue;
                     }
                     if(!p.state.active || time-p.state.updated>1500)continue;
+                    if(h.type==14){
+                        auto mic=stationMics.find(h.id);
+                        if(mic!=stationMics.end()&&time-mic->second.updated<1000&&p.state.radioTransmit){
+                            if(stationSpeech.size()<100)stationSpeech.emplace_back(mic->second.station,f);
+                        }continue;
+                    }
                     if(h.type==3){
                         if(p.debug&&!(p.debug->radioSlot?p.state.radioTransmit:p.state.proximityTransmit))continue;
                         if(p.debug && time-p.debug->start<debugCaptureMs){p.debug->recording.insert(f);}
@@ -1076,6 +1110,7 @@ struct AudioSequences {uint64_t voice=0;uint64_t nextVoice(){return ++voice;}};
 class Client {
     IntelAudio intelAudio;
     std::atomic<uint32_t> phonePeer{0};
+    std::atomic<uint64_t> stationMicUntil{0};
     struct AudioChoice {std::string input="default",output="default";uint64_t revision=0;};
     struct Pending {Frame frame;uint64_t time;};
     SOCKET sock=INVALID_SOCKET; sockaddr_in server{};
@@ -1131,7 +1166,7 @@ public:
         stop();server={};server.sin_family=AF_INET;server.sin_port=htons(port);
         server.sin_addr=resolveServerAddress(address);
         key=std::make_shared<Key>(unhex(secret));id=peer;sock=socketAt(0);outgoing=0;audioSequences={};
-        lastAck=0;lastSpeech=0;lastMouth=0;received=0;sent=0;phonePeer=0;lastSequence.clear();queues.clear();primed.clear();
+        lastAck=0;lastSpeech=0;lastMouth=0;stationMicUntil=0;received=0;sent=0;phonePeer=0;lastSequence.clear();queues.clear();primed.clear();
         {std::lock_guard lock(mutex);error.clear();state=State{};radio=RadioState{};longRadio=RadioState{};sources.clear();filters.clear();audioChoice={inputDevice,outputDevice,audioChoice.revision+1};}
         running=true;worker=std::thread([this,audio]{loop(audio);});
     }
@@ -1161,6 +1196,7 @@ public:
     void radioMix(int slot,float gain,int priority){if(slot<0||slot>3||!std::isfinite(gain)||gain<0||gain>1||priority< -1||priority>3)throw std::runtime_error("Invalid radio mix");slotGains[slot]=gain;prioritySlot=priority;}
     void updateRadio(const RadioState& value,int index=0){std::lock_guard lock(mutex);(index?longRadio:radio)=value;}
     void phone(uint32_t partner){phonePeer=partner;}
+    void stationMicrophone(bool held){stationMicUntil=held?now()+750:0;}
     RadioState radioSnapshot(int index=0){std::lock_guard lock(mutex);return index?longRadio:radio;}
     std::string sourceList(){
         std::lock_guard lock(mutex);std::ostringstream out;out<<'[';bool comma=false;auto time=now();
@@ -1321,6 +1357,7 @@ private:
                         auto radioPcm=pcm;if(captureGame)gameBackground.mix(radioPcm,backgroundGain.load());
                         transmit(radioPcm,uint32_t(txRadio.transmit+(txIndex?6:3)));
                     }
+                    if(!testing&&time<stationMicUntil&&current.active&&current.radioTransmit&&current.microphone&&connected()){transmit(pcm,14);if(time<hold)lastMouth=time;}
                     if(!testing&&phonePeer&&current.active&&current.radioTransmit&&current.microphone&&connected()&&time<hold){transmit(pcm,6);}
                 });
                 // Refill from the audio engine's consumed frame count, not legacy header completion batches.
@@ -1402,7 +1439,8 @@ private:
     }
 };
 #include "../../speaker/native/music_client.hpp"
-struct Runtime {Relay relay;Relay musicRelay{true};Client client;MusicClient musicClient;Runtime(){WSADATA data;if(WSAStartup(MAKEWORD(2,2),&data)!=0)throw std::runtime_error("Winsock startup failed");}};
+#include "../../broadcast/native/station_service.hpp"
+struct Runtime {Relay relay;Relay musicRelay{true};Client client;MusicClient musicClient;StationService stations{relay,musicRelay};Runtime(){WSADATA data;if(WSAStartup(MAKEWORD(2,2),&data)!=0)throw std::runtime_error("Winsock startup failed");}};
 static Runtime& runtime(){static auto* instance=new Runtime;return *instance;}
 static RadioState readRadio(std::istringstream& in,bool client){
     RadioState r;int enabled=0;
@@ -1461,6 +1499,10 @@ static std::string command(const char* input){
     if (input && std::string(input).rfind("planfile_",0)==0) return fieldlink_plans::command(input);
     if (input && std::string(input).rfind("save_",0)==0) return fieldlink_save::command(input);
     auto& r=runtime();std::istringstream in(input?input:"");std::string op;in>>op;
+    if(op=="broadcast_mic"){int held=0;if(!(in>>held)||held<0||held>1)throw std::runtime_error("Invalid microphone state");r.client.stationMicrophone(held!=0);return "OK";}
+    if(op=="broadcast_mic_peer"){uint32_t peer,station;if(!(in>>peer>>station))throw std::runtime_error("Invalid broadcast authorization");r.relay.stationMic(peer,station);return "OK";}
+    if(op=="broadcast_tune"){uint32_t emitter,station;float quality;if(!(in>>emitter>>station>>quality))throw std::runtime_error("Invalid station tuning");r.musicRelay.stationTune(emitter,station,quality);return "OK";}
+    if(op=="broadcast"){std::string action;in>>action;return r.stations.command(action,in);}
     if(op=="music"){std::string action;in>>action;return r.musicClient.musicCommand(action,in);}
     if(op=="music_server"){int port;in>>port;if(!in||port<1024||port>65535)throw std::runtime_error("Invalid music UDP port");r.musicRelay.start(uint16_t(port));return "OK";}
     if(op=="music_grant_peer"){uint32_t id;in>>id;if(!in||!id)throw std::runtime_error("Invalid music peer");return r.musicRelay.grant(id);}
@@ -1549,7 +1591,7 @@ static std::string command(const char* input){
     if(op=="debug_capture"){int enabled=0,slot=0,index=0;in>>enabled;in>>slot;in>>index;if(slot<0||slot>2)throw std::runtime_error("Invalid diagnostic slot");if(index<0||index>1)throw std::runtime_error("Invalid diagnostic radio");r.client.debugCapture(enabled!=0,slot,index);return "OK";}
     if(op=="debug_radio"){uint32_t id=0;int slot=0;in>>id>>slot;if(!in)throw std::runtime_error("Invalid radio diagnostic request");int index=0;in>>index;if(index<0||index>1)throw std::runtime_error("Invalid diagnostic radio");r.relay.debugRadio(id,slot,index);return "OK";}
     if(op=="debug"){uint32_t id=0;int enabled=0;in>>id>>enabled;State source;if(enabled)source=readState(in,false);r.relay.debug(id,enabled!=0,source);return "OK";}
-    if(op=="stop"){r.client.stop();r.relay.stop();r.musicClient.stop();r.musicRelay.stop();return "OK";}
+    if(op=="stop"){r.stations.reset();r.client.stop();r.relay.stop();r.musicClient.stop();r.musicRelay.stop();return "OK";}
     if(op=="disconnect"){r.client.stop();r.musicClient.stop();return "OK";}
     if(op=="server"){int port=0;in>>port;if(!in||port<1024||port>65535)throw std::runtime_error("Invalid UDP port");r.relay.start(uint16_t(port));return "OK";}
     if(op=="grant"){uint32_t id=0;in>>id;if(!in||!id)throw std::runtime_error("Invalid peer");return r.relay.grant(id);}

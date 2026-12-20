@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure policy, shared with offline tests. Caller enforces side and equipment.
 params ["_view","_kind","_ownTeam","_targetRole"];
 if (_kind == "member") exitWith {_ownTeam && {_view in ["Infantryman","Squad Leader","Platoon Leader"]}};

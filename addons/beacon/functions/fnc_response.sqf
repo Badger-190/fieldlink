@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 params ["_kind","_data",["_diagnostics",[]]];
 if (_kind == "notice") then {systemChat ("Fieldlink: " + _data);};

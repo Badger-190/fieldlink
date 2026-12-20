@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params [["_app","home"]];
 if (missionNamespace getVariable ["fieldlink_jamming_hackView",false]) then {["hackCancel",missionNamespace getVariable ["fieldlink_jamming_hackTarget",objNull]] call fieldlink_fnc_jamming_request;};

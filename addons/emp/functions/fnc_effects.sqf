@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_position","_radius",["_spark",false]];
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
 if (!hasInterface) exitWith {};

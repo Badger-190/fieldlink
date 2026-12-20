@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Profiles are templates only. The server resolves identities and authority.
 params ["_value",["_limit",24]];
 if (!(_value isEqualType []) || {count _value != 3}) exitWith {[]};

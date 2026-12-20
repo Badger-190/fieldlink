@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 FIELDLINK_EXTENSION callExtension "stop";
 addMissionEventHandler ["Ended", {FIELDLINK_EXTENSION callExtension "stop";}];
 addMissionEventHandler ["MPEnded", {FIELDLINK_EXTENSION callExtension "stop";}];
@@ -13,6 +13,7 @@ if (isServer) then {
     if (_musicResult != "OK") then {[{("Fieldlink music relay: "+_musicResult)}] call FIELDLINK_FUNC(main,rptLog);};
     [{format ["Fieldlink voice server: %1", _result]}] call FIELDLINK_FUNC(main,rptLog);
     [{
+        private _perfAt=diag_tickTime;
         private _remove = [];
         {
             private _unit = _y;
@@ -33,6 +34,7 @@ if (isServer) then {
             };
         } forEach FIELDLINK_VAR(voice,sessions);
         {FIELDLINK_VAR(voice,sessions) deleteAt _x;} forEach _remove;
+        ["voice_server",_perfAt] call FIELDLINK_FUNC(main,timing);
     }, 0.1] call CBA_fnc_addPerFrameHandler;
 };
 if (!hasInterface) exitWith {};
@@ -59,9 +61,9 @@ FIELDLINK_VAR(voice,debugObject) = objNull;
     hintSilent (["Fieldlink microphone active", "Fieldlink microphone muted"] select FIELDLINK_VAR(voice,muted));
     true
 }, {}, [FIELDLINK_KEY_M, [true,true,false]]] call CBA_fnc_addKeybind;
-[FIELDLINK_FUNC(voice,tick), 0.1] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(voice,tick);["voice_tick",_perfAt] call FIELDLINK_FUNC(main,timing);}, 0.1] call CBA_fnc_addPerFrameHandler;
 
-[FIELDLINK_FUNC(voice,infantryPhoneClient),.5] call CBA_fnc_addPerFrameHandler;
+[{private _perfAt=diag_tickTime;_this call FIELDLINK_FUNC(voice,infantryPhoneClient);["voice_infantryPhoneClient",_perfAt] call FIELDLINK_FUNC(main,timing);},.5] call CBA_fnc_addPerFrameHandler;
 
 [FIELDLINK_VOICE_CATEGORY,"intercomAll","Intercom: talk to crew and passengers",{["all",true] call FIELDLINK_FUNC(voice,intercomClient)},{["all",false] call FIELDLINK_FUNC(voice,intercomClient)},[FIELDLINK_KEY_SPACE,[true,true,false]]] call CBA_fnc_addKeybind;
 [FIELDLINK_VOICE_CATEGORY,"intercomToggle","Intercom: connect / disconnect headset",{["toggle"] call FIELDLINK_FUNC(voice,intercomClient)},{},[0,[false,false,false]]] call CBA_fnc_addKeybind;

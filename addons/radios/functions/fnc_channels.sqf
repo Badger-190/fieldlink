@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Client channel plans. Server still authorizes every retune and scanner receiver.
 params [["_mode","rows"],["_kind","SR"],["_value",0]];
 private _band = parseNumber (_kind == "LR");

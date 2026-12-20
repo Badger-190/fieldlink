@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure Eden profile validation. Frequencies are MHz, converted to transport tenths.
 params ["_band","_primary","_additional","_channels","_default","_monitors"];
 private _low = [100,30] select _band;

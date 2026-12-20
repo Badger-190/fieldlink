@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_drone","_branch"];
 if (isNull _unit || {isNull _drone} || {!alive _drone} || {!unitIsUAV _drone} || {side group _unit != side _drone}) exitWith {false};
 private _text = missionNamespace getVariable ["fieldlink_tablet_uavClasses"+_branch,""];

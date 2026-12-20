@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_obj"];
 if (!isServer || {isNull _obj} || {!(_obj isKindOf "fieldlink_jammer") && {!(_obj getVariable ["fieldlink_jamming_vehicle",false])}}) exitWith {};
 if (isNil "fieldlink_jamming_registry") then {fieldlink_jamming_registry = createHashMap;fieldlink_jamming_nextId = 1;};

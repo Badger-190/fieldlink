@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic","_plan"];
 if (!isServer || {isRemoteExecuted} || {isNull _logic}) exitWith {[false,"server-local initialization required"]};
 if (_logic getVariable ["fieldlink_slotApplied",false]) exitWith {[true,"already initialized"]};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Versioned, data-only client appearance API. No theme scripts or replacement controls.
 params [["_mode","data"],["_key",""],["_fallback",""]];
 private _root = configFile >> "CfgFieldlinkThemes";

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Invalid input fails closed. No evaluation of administrator-provided text.
 params ["_text",["_unlimited",false]];
 if (_unlimited) exitWith {-1};

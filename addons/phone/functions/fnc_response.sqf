@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isRemoteExecuted && {remoteExecutedOwner != 2}} || {!isRemoteExecuted && {!isServer}}) exitWith {};
 params ["_directory","_call","_number","_peer",["_notice",""],["_missed",[]]];
 if (_notice != "") then {systemChat _notice;};

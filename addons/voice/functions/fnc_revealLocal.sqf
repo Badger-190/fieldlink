@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isRemoteExecuted || {remoteExecutedOwner != 2}) exitWith {};
 params [["_listener", objNull, [objNull]], ["_speaker", objNull, [objNull]], ["_amount", 0, [0]], ["_heardPosition", [], [[]], 3]];
 if (isNull _listener || {isNull _speaker} || {!local _listener} || {isPlayer _listener} || {!alive _listener}) exitWith {};

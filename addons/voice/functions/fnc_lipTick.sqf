@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface) exitWith {};
 private _reset = _this isEqualType "" && {_this == "reset"};
 private _old = missionNamespace getVariable ["fieldlink_voice_lipUnits",[]];

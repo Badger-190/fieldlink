@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Read only, on the patient owner. Do not call either mod's examination/treatment UI.
 params ["_patient","_provider"];
 private _rate = -1; private _oxygen = -1; private _critical = false; private _injured = false; private _bleeding = false;

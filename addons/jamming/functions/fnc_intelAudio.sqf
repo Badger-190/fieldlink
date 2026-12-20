@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Local playback and authoring. Responses are admitted only by server-guarded response.sqf.
 disableSerialization;
 params ["_mode",["_data",[]]];

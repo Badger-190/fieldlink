@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_mode","_d",["_picture",controlNull],["_kind",""]];
 if (isNull _d) exitWith {};

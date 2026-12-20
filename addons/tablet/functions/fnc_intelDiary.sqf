@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Each source subject has its own ID namespace, including overlapping record IDs.
 params ["_diary",["_subject",""]];
 private _rows = [];

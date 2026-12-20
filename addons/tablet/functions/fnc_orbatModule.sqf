@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic",["_units",[]],["_activated",true]];
 if (!isServer || {is3DEN} || {!_activated} || {isNull _logic} || {_logic getVariable ["fieldlink_orbatQueued",false]}) exitWith {};
 _logic setVariable ["fieldlink_orbatQueued",true];

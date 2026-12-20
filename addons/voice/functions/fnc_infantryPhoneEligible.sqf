@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_vehicle",["_range",FIELDLINK_INFANTRY_PHONE_REACH]];
 if (isNull _unit || {isNull _vehicle} || {!alive _unit} || {!alive _vehicle} || {!isNull objectParent _unit} || {lifeState _unit == "INCAPACITATED"} || {_unit getVariable ["ACE_isUnconscious",false]}) exitWith {false};
 if (!(_vehicle isKindOf "LandVehicle")) exitWith {false};

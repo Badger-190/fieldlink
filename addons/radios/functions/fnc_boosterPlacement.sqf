@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_action","start"]];
 if (!hasInterface) exitWith {false};
 private _state = missionNamespace getVariable [FIELDLINK_QVAR(radios,placement),[]];

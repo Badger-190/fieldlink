@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$NoStage,[string]$MusicTestFolder="")
+param([switch]$Test,[switch]$NoStage,[string]$MusicTestFolder="",[string]$BroadcastTestFolder="")
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -15,10 +15,10 @@ $compiler = Join-Path $vc 'bin\Hostx64\x64\cl.exe'
 $includes = @("/I$vc\include", "/I$sdk\Include\$sdkVersion\ucrt", "/I$sdk\Include\$sdkVersion\shared", "/I$sdk\Include\$sdkVersion\um", "/I$sdk\Include\$sdkVersion\winrt")
 $link = @('/link', "/LIBPATH:$vc\lib\x64", "/LIBPATH:$sdk\Lib\$sdkVersion\ucrt\x64", "/LIBPATH:$sdk\Lib\$sdkVersion\um\x64", 'kernel32.lib', 'user32.lib', 'winmm.lib', 'ws2_32.lib', 'bcrypt.lib', 'crypt32.lib', 'ole32.lib', 'mfplat.lib', 'mfreadwrite.lib', 'mfuuid.lib', 'mmdevapi.lib', 'oleaut32.lib', 'uuid.lib')
 $common = @('/nologo', '/TP', '/std:c++20', '/EHsc', '/O2', '/W4', '/MT', '/DNOMINMAX', '/DWIN32_LEAN_AND_MEAN') + $includes
-if ($Test -or $MusicTestFolder) {
+if ($Test -or $MusicTestFolder -or $BroadcastTestFolder) {
     & $compiler @common (Join-Path $projectRoot 'addons\voice\native\tests.cc') "/Fo$out\tests.obj" "/Fe$out\fieldlink-tests.exe" @link
     if ($LASTEXITCODE -ne 0) { throw 'Native test compilation failed.' }
-    if ($MusicTestFolder) { & (Join-Path $out 'fieldlink-tests.exe') --music $MusicTestFolder } else { & (Join-Path $out 'fieldlink-tests.exe') }
+    if ($BroadcastTestFolder) { & (Join-Path $out 'fieldlink-tests.exe') --broadcast $BroadcastTestFolder } elseif ($MusicTestFolder) { & (Join-Path $out 'fieldlink-tests.exe') --music $MusicTestFolder } else { & (Join-Path $out 'fieldlink-tests.exe') }
     if ($LASTEXITCODE -ne 0) { throw 'Native tests failed.' }
 }
 & $compiler @common /LD (Join-Path $projectRoot 'addons\voice\native\fieldlink.cc') "/Fo$out\fieldlink.obj" "/Fe$out\fieldlink_x64.dll" @link

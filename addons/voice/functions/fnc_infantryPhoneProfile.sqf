@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Voice-only virtual intercom membership. Physical cabin/music acoustics stay unchanged.
 params ["_unit"];
 private _vehicle = _unit getVariable ["fieldlink_infantryPhone_vehicle",objNull];

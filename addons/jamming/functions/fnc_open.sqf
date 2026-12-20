@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (([player,"SignalTool"] call FIELDLINK_FUNC(main,deviceItem) == "") || {!(( [player,1] call FIELDLINK_FUNC(voice,communication)) select 3)} || {dialog}) exitWith {};
 if (!(missionNamespace getVariable ["fieldlink_jamming_visible",false])) then {fieldlink_tool_app = "home";};
 fieldlink_jamming_hackView = false;fieldlink_jamming_visible = true;

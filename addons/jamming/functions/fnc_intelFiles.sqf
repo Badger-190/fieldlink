@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Eden can enumerate files. Its saved catalogue also supplies the multiplayer Zeus picker.
 private _files = +(missionNamespace getVariable ["fieldlink_hacking_audioFiles",[]]);
 {_files append addonFiles ["$mission",_x];} forEach [".ogg",".wav",".wss"];

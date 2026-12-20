@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only after owner authentication in radios/server. Receive-only, never a PTT state.
 params ["_unit","_rows"];
 if (count _rows > 512) exitWith {};

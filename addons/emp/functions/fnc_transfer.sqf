@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Inventory events move fault state with gear. Identical unnumbered copies share a conservative class fault.
 params [["_unit",objNull,[objNull]],["_container",objNull,[objNull]],["_item","",[""]],["_take",false,[true]],["_retry",0,[0]]];
 if (!isServer || {isNull _unit} || {isNull _container} || {!(_item isEqualType "")} || {!(_take isEqualType true)}) exitWith {};

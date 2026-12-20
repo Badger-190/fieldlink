@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isNull player}) exitWith {};
 private _records = missionNamespace getVariable ["fieldlink_personal_lights",[]];
 if (diag_tickTime >= (missionNamespace getVariable ["fieldlink_personal_lightScan",-1])) then {

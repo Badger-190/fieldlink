@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Resolve existing local subjects, retaining their exact engine identifiers.
 params ["_subjects",["_intelLabel","Intel"]];
 private _names = [];

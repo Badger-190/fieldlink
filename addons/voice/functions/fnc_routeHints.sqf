@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Each hint affects only this authenticated curator's receive path, never transmit range.
 params ["_from","_source","_emitter","_index","_probe",["_music",false]];
 if (isNull curatorCamera || {isNull getAssignedCuratorLogic player} || {!(_index in [1,2])} || {!((missionNamespace getVariable [FIELDLINK_QVAR(voice,zeusMode),0]) in [2,3])}) exitWith {};

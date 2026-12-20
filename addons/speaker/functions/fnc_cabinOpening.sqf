@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_vehicle"];
 if (isNull _vehicle) exitWith {0};
 private _override = _vehicle getVariable ["fieldlink_speaker_cabinOpening",-1];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_value"];
 if (!(_value isEqualType []) || {count _value != 3}) exitWith {[0,0,3]};
 _value params ["_ring","_vibration","_volume"];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only API. One scheduled job per activation, no frame handler world scans.
 params ["_position",["_radius",500],["_power",100],["_mode",-1],["_targets",[true,true,true]],["_effects",true],["_protected",[]]];
 if (!isServer) exitWith {};

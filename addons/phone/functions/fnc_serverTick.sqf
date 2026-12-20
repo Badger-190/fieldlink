@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer) exitWith {};
 private _users = allPlayers select {alive _x && {([_x,"Phone"] call FIELDLINK_FUNC(main,deviceItem) != "")}};
 private _ids = _users apply {netId _x};

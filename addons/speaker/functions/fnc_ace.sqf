@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Optional ACE integration, registered once on classes so it survives respawn.
 if (!hasInterface || {missionNamespace getVariable ["fieldlink_speaker_aceReady",false]} || {isNil "ace_interact_menu_fnc_createAction"} || {isNil "ace_interact_menu_fnc_addActionToClass"}) exitWith {};
 fieldlink_speaker_aceReady = true;

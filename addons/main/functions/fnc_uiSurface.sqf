@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Provider callback: [display, screen, message, argument-array, native root control].
 disableSerialization;
 params ["_mode","_target",["_data",[]]];

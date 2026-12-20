@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // These engine effects are local. Run on every machine for physical intel only.
 params ["_target"];
 if (isNull _target || {(_target getVariable ["fieldlink_hacking_kind",""]) != "intel"}) exitWith {};

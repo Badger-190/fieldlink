@@ -1,5 +1,5 @@
-#include "..\script_component.hpp"
-// Slow recovery discovery is scheduled; creation events add objects immediately.
+#include "\z\fieldlink\addons\main\script_function.hpp"
+// One scheduled startup catch-up; later holders/stations arrive through creation events.
 params [["_object",objNull,[objNull]]];
 if (!isServer || {is3DEN}) exitWith {};
 if (!isNull _object) exitWith {
@@ -13,7 +13,9 @@ if (!canSuspend) exitWith {};
 private _started = diag_tickTime;
 private _found = [];
 {
+ private _scanAt=diag_tickTime;
  _found append (allMissionObjects _x);
+ [{format ["Fieldlink world startup scan: class=%1 queryMs=%2",_x,(diag_tickTime-_scanAt)*1000]}] call FIELDLINK_FUNC(main,rptLog);
  uiSleep 0.001;
 } forEach ["fieldlink_radio_station","WeaponHolder","GroundWeaponHolder","WeaponHolderSimulated","Bag_Base"];
 // Preserve creation events received while yielding and prune deleted objects.

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server keeps casualties associated with their squad until respawn/cleanup.
 params ["_viewer"];
 private _group = group _viewer;

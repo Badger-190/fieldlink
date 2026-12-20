@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_object",objNull,[objNull]],["_data",[],[[]]],["_curatorRequest",false,[true]]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit} || {!isRemoteExecuted} || {remoteExecutedOwner != owner _unit}) exitWith {};
 if (_action in ["intelPlay","intelUploadStart","intelUploadChunk"]) exitWith {[_unit,_action,_object,_data] call fieldlink_fnc_jamming_intelAudioServer;};

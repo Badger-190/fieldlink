@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Tokens can be objects or strings in tests. Returns exactly one controller token.
 params ["_vehicle","_occupants","_driver","_aux","_auxDriver","_wearer","_holder","_leaseValid","_none"];
 if (_vehicle) exitWith {

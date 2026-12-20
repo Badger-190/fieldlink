@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 private _all = (allMissionObjects "fieldlink_jammer") + vehicles + (missionNamespace getVariable ["fieldlink_hacking_targets",[]]);
 private _targets = [];

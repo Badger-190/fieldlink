@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_attacker"];
 if (!local _unit || {_unit != player} || {isNull _attacker} || {_unit == _attacker} || {!alive _unit}) exitWith {};
 if ((side group _unit) getFriend (side group _attacker) >= 0.6) exitWith {};

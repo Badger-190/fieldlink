@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_sample"];
 if (!(_sample isEqualType []) || {count _sample != 9}) exitWith {false};
 if (!((_sample select [0,7]) isEqualTypeAll "")) exitWith {false};

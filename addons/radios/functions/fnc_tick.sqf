@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isNull player) exitWith {};
 FIELDLINK_EXTENSION callExtension format ["radio_hiss %1",missionNamespace getVariable [FIELDLINK_QVAR(radios,backgroundHiss),0.2]];
 private _background = missionNamespace getVariable [FIELDLINK_QVAR(radios,gameBackground),true];

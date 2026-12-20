@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_action",["_target",objNull],["_position",[]],["_heading",0],["_request",-1],["_item",""]];
 if (!hasInterface || {isNull player}) exitWith {};
 if (_action == "deploy" && {_position isEqualTo []}) exitWith {["start"] call FIELDLINK_FUNC(radios,boosterPlacement);};

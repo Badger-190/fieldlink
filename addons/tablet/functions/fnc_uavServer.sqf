@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Caller is authenticated by tablet_server. All directory and action targets recheck branch/side.
 params ["_unit","_payload"];
 _payload params [["_mode","",[""]],["_id","",[""]],["_token","",[""]]];

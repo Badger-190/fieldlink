@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Root-control handset layouts only. Bounds exclude transparent texture padding.
 disableSerialization;
 params ["_mode","_d",["_key",""],["_bounds",[]],["_grip",[]]];

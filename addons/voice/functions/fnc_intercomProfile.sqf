@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // [network (0 crew, 1 passengers), connected, all-call, gain, external phone].
 params [["_unit",objNull,[objNull]]];
 private _profile = [_unit] call FIELDLINK_FUNC(voice,infantryPhoneProfile);

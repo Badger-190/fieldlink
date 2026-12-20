@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_role","_branch","_permissions"];
 if (_role == "Battlefield Commander") exitWith {"commander"};
 if (_branch == "Infantry" && {_role == "Platoon Leader"}) exitWith {"platoon"};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure policy: distances must come from human players, never nearby AI entities.
 params ["_sourcePresent","_manualPlay","_humanDistances","_activeStreams","_volume",["_builtIn",false],["_outside",true],["_seatPaused",false]];
 private _range = ([100,([50,200] select _outside)] select _builtIn)*((_volume max 0) min 1);

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only atomic ownership handoff. Decoder retarget preserves the current track cursor.
 params ["_from","_to"];
 if (!isServer || {isNull _from} || {isNull _to}) exitWith {false};

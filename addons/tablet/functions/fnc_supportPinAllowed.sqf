@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure local presentation policy. Requests still come from the authorized server feed.
 params ["_row","_uid","_side","_branch","_role","_permissions"];
 if (count _row < 10 || {_uid == ""}) exitWith {false};

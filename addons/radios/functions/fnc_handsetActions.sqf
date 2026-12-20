@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // CBA PFHs pass [arguments, handle]; action calls pass a string mode.
 private _args = if (_this isEqualType [] && {(_this param [0,0]) isEqualType ""}) then {_this} else {[]};
 _args params [["_mode","tick",[""]],["_target",objNull,[objNull]],["_person",player,[objNull]]];

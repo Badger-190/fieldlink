@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (FIELDLINK_VAR(radios,pendingRestore) isEqualTo []) exitWith {};
 FIELDLINK_VAR(radios,pendingRestore) params ["_unit","_entries","_deadline"];
 if (!(([player,FIELDLINK_VAR(voice,level)] call FIELDLINK_FUNC(voice,communication)) select 3)) exitWith {};

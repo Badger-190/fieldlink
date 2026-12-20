@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Original acoustic weighting policy. Dimensions are bounding-box extents, not material thickness.
 params ["_structure","_vehicle","_dimensions"];
 if (_structure) exitWith {1};

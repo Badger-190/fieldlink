@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 FIELDLINK_EXTENSION callExtension "debug_capture 0";
 FIELDLINK_VAR(voice,debugActive) = false;
 FIELDLINK_VAR(voice,debugRecording) = false;

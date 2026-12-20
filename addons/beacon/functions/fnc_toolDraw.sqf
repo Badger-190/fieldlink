@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_d",["_hud",false]];
 private _app = missionNamespace getVariable ["fieldlink_tool_app","home"];

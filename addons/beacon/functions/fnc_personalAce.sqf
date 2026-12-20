@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called by the client tick. Wait for ACE initialization; class registration survives respawn.
 if (!hasInterface || {missionNamespace getVariable ["fieldlink_personal_aceReady",false]} || {isNil "ace_interact_menu_fnc_createAction"} || {isNil "ace_interact_menu_fnc_addActionToClass"}) exitWith {};
 fieldlink_personal_aceReady = true;

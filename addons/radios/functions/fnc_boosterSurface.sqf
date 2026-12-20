@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Permissive surface placement: the preview lets the player judge physical fit.
 // Positions are ASL throughout, including raised floors and bridges over water.
 params ["_unit","_position",["_ignore",objNull]];

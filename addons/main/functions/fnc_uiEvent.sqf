@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Native controls use exactly the same validated event boundary as browser documents.
 disableSerialization;
 params ["_control","_event"];

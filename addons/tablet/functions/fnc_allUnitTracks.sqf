@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server builds only friendly leadership tracks. Never grant app permissions.
 params ["_viewer"];
 private _side = side group _viewer;

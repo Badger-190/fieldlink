@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 [FIELDLINK_QVAR(voice,unconsciousMode),"LIST",["Unconscious communication","Server/mission policy. Realism: medic call then silence. Hear only: medic call then receive only. Arcade: receive and transmit, with controls locked."],[FIELDLINK_SETTINGS_CLIENT_SERVER,"Unconsciousness"],[[0,1,2],["Realism","Hear only","Arcade"],0],1] call CBA_fnc_addSetting;
 [FIELDLINK_QVAR(voice,medicWindow),"SLIDER",["Medic call window (seconds)","Proximity-only shouting after becoming unconscious in Realism and Hear-only modes. Zero disables the window. AI reacts only to actual speech."],[FIELDLINK_SETTINGS_CLIENT_SERVER,"Unconsciousness"],[0,60,30,0],1] call CBA_fnc_addSetting;
 if (hasInterface) then {

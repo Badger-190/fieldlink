@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Shared whitelist: [label, icon, colour]. No arbitrary texture paths from clients.
 [
  ["Enemy infantry","o_inf",[1,0.2,0.15,1]],

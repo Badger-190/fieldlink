@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_board","_start","_entry","_finish","_exit",["_n",4],["_outputs",[]]];
 if (_outputs isEqualTo []) then {_outputs = [[_finish,_exit]];};
 private _has = {params ["_mask","_bit"];(floor (_mask/_bit)) mod 2 == 1};

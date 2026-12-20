@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_display"];
 private _level = missionNamespace getVariable [FIELDLINK_QVAR(voice,level), FIELDLINK_VOICE_DEFAULT_LEVEL];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_key","_mods","_bindings"];
 private _actual = +_mods;
 private _modifier = switch (true) do {

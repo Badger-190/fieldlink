@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure state transition. Deadline -1 never recovers, -2 requires repair.
 params ["_old","_key","_type","_seconds","_strength","_now"];
 private _until = if (_type == "repair") then {-2} else {if (_seconds == 0) then {-1} else {_now+_seconds}};

@@ -64,6 +64,8 @@ class CfgFunctions {
  FIELDLINK_REGISTER_FUNCTION(speaker,preInit);
  FIELDLINK_REGISTER_FUNCTION(speaker,postInit);
  FIELDLINK_REGISTER_FUNCTION(speaker,tick);
+ FIELDLINK_REGISTER_FUNCTION(speaker,register);
+ FIELDLINK_REGISTER_FUNCTION(speaker,needsUpdate);
  FIELDLINK_REGISTER_FUNCTION(speaker,controller);
  FIELDLINK_REGISTER_FUNCTION(speaker,controlPolicy);
  FIELDLINK_REGISTER_FUNCTION(speaker,transfer);

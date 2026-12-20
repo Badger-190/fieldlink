@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_class"];
 private _cfg = configFile >> "CfgWeapons" >> _class;
 if (!isClass _cfg) then {_cfg = configFile >> "CfgVehicles" >> _class;};

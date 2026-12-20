@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Runs before grants, so only one emitter owns a carried track at any moment.
 params ["_objects"];
 {

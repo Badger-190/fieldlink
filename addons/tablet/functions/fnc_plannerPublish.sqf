@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure revision and active-phase policy. Caller authenticates and commits.
 params ["_record","_file","_revision","_replacement","_terrain","_worldSize"];
 if !([_file,_terrain,_worldSize] call FIELDLINK_FUNC(tablet,plannerValidate)) exitWith {[false,"Invalid plan or different terrain.",[]]};

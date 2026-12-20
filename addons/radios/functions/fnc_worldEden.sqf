@@ -1,23 +1,48 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_mode","_control",["_value",""]];
+if (_mode == "zeusResponse") exitWith {
+ _control params ["_target","_band","_plan","_rows","_revision","_message","_saved","_action"];
+ if (isNull getAssignedCuratorLogic player) exitWith {};
+ private _d = findDisplay 17810;
+ if (_action == "worldSave") exitWith {
+  if (!isNull _d && {(_d getVariable ["target",objNull]) == _target}) then {
+   if (_saved) then {_d closeDisplay 1;} else {(_d displayCtrl 17814) ctrlSetText _message;};
+  };
+ };
+ if (!isNull _d || {isNull findDisplay 312}) exitWith {};
+ uiNamespace setVariable ["fieldlink_worldZeusData",_control];
+ (findDisplay 312) createDisplay "fieldlink_worldRadioDialog";
+};
 if (_mode == "attributeSave") exitWith {_control getVariable ["plan","[]"]};
 if (_mode == "attributeLoad") exitWith {
  _control setVariable ["plan",_value];private _edit = _control controlsGroupCtrl 100;_edit ctrlShow false;
  private _button = (ctrlParent _control) ctrlCreate ["RscButton",-1,_control];_button ctrlSetPosition ctrlPosition _edit;_button ctrlSetText "CONFIGURE FIXED RADIO";_button ctrlCommit 0;
  _button ctrlAddEventHandler ["ButtonClick",{["open",ctrlParentControlsGroup (_this select 0)] call FIELDLINK_FUNC(radios,worldEden);}];
 };
-if (_mode == "open") exitWith {uiNamespace setVariable ["fieldlink_worldAttribute",_control];(ctrlParent _control) createDisplay "fieldlink_worldRadioDialog";};
+if (_mode == "open") exitWith {uiNamespace setVariable ["fieldlink_worldZeusData",[]];uiNamespace setVariable ["fieldlink_worldAttribute",_control];(ctrlParent _control) createDisplay "fieldlink_worldRadioDialog";};
 private _d = _control;
 if (_mode == "load") exitWith {
- private _attribute = uiNamespace getVariable "fieldlink_worldAttribute";_d setVariable ["attribute",_attribute];
- private _object = (get3DENSelected "object") param [0,objNull];
- private _class = getText (configOf _object >> "fieldlink_radioClass");
- private _band = parseNumber (([_class] call FIELDLINK_FUNC(radios,base)) == FIELDLINK_LR_BASE);_d setVariable ["band",_band];
- private _plan = parseSimpleArray (_attribute getVariable ["plan","[]"]);
+ private _zeusData = uiNamespace getVariable ["fieldlink_worldZeusData",[]];
+ uiNamespace setVariable ["fieldlink_worldZeusData",[]];
+ private _zeus = !is3DEN && {_zeusData isNotEqualTo []};
+ _d setVariable ["zeus",_zeus];
+ private _plan = [];private _band = 0;
+ if (_zeus) then {
+  _d setVariable ["target",_zeusData select 0];_d setVariable ["revision",_zeusData select 4];
+  _band = _zeusData select 1;_plan = +(_zeusData select 2);
+ } else {
+  private _attribute = uiNamespace getVariable "fieldlink_worldAttribute";_d setVariable ["attribute",_attribute];
+  private _object = (get3DENSelected "object") param [0,objNull];
+  private _class = getText (configOf _object >> "fieldlink_radioClass");
+  _band = parseNumber (([_class] call FIELDLINK_FUNC(radios,base)) == FIELDLINK_LR_BASE);
+  _plan = parseSimpleArray (_attribute getVariable ["plan","[]"]);
+ };
+ _d setVariable ["band",_band];
  if (count _plan != 5) then {_plan = [[111,30] select _band,[111.1,30.1] select _band,[],0,[]];};
  private _rows = (_plan select 2) apply {private _row = +_x;if (count _row == 3) then {_row append ["",""];};_row};
  private _raw = [];
+ if (!_zeus) then {
  {
   {
    if (_x isEqualType objNull && {_x isKindOf "fieldlink_radioNetPlanModule"}) then {
@@ -26,7 +51,8 @@ if (_mode == "load") exitWith {
    };
   } forEach _x;
  } forEach all3DENEntities;
- private _netRows = [_band,_raw] call FIELDLINK_FUNC(radios,worldNetRows);
+ };
+ private _netRows = if (_zeus) then {_zeusData select 3} else {[_band,_raw] call FIELDLINK_FUNC(radios,worldNetRows)};
  {if (count _rows < 128) then {_rows pushBackUnique _x;};} forEach _netRows;
  _plan set [2,_rows];
  _d setVariable ["plan",_plan];
@@ -64,6 +90,10 @@ if (_mode in ["save","add"]) then {
 if (_mode == "save") exitWith {
  private _plan = _d getVariable "plan";
  if (_d getVariable ["bad",false] || {(([_d getVariable "band"]+_plan) call FIELDLINK_FUNC(radios,worldProfile)) isEqualTo []}) exitWith {(_d displayCtrl 17814) ctrlSetText "Check frequencies and choose at most one Default channel. SR 100-512; LR 30-99.9 MHz.";};
+ if (_d getVariable ["zeus",false]) exitWith {
+  ["worldSave",netId (_d getVariable "target"),[_plan,_d getVariable "revision"]] call FIELDLINK_FUNC(radios,request);
+  (_d displayCtrl 17814) ctrlSetText "Applying radio configuration...";
+ };
  (_d getVariable "attribute") setVariable ["plan",str _plan];_d closeDisplay 1;
 };
 if (_mode in ["draw","add"]) then {

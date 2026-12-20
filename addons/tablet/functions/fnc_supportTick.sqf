@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer) exitWith {};
 {
  private _r = _x; private _state = _r select 9;

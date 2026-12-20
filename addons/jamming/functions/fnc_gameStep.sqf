@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure server game transition. No client may declare success. Status: -1 fail, 0 continue, 1 solved.
 params ["_type","_p","_input","_now"];
 private _status = 0;

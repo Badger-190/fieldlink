@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Shared deterministic trajectory for server hit validation and client rendering.
 params ["_p","_now"];
 private _phase = (((_now-(_p select 0)) max 0) mod (_p select 1))/(_p select 1);

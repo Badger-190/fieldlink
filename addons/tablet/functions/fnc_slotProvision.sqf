@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit",["_force",false]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit}) exitWith {false};
 private _uid = getPlayerUID _unit;if (_uid == "") exitWith {false};

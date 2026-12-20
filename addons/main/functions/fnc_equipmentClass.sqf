@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Resolve an inherited deployed-object property, constrained to its supported base.
 params ["_cfg","_property","_base",["_class","",[""]]];
 if (_class == "") then {_class = getText (_cfg >> _property);};

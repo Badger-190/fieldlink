@@ -3,6 +3,7 @@
 #include <iostream>
 static void require(bool pass,const char* message){if(!pass)throw std::runtime_error(message);}
 #include "../../speaker/native/music_tests.hpp"
+#include "../../broadcast/native/station_tests.hpp"
 int main(int argc,char** argv){
     if(argc>1 && std::string(argv[1])=="--plans") {
       auto folder=std::filesystem::temp_directory_path()/("fieldlink-plan-tests-"+std::to_string(GetCurrentProcessId()));
@@ -56,6 +57,7 @@ int main(int argc,char** argv){
     using namespace fieldlink;
     try {
         runtime();
+        if(argc>2&&std::string(argv[1])=="--broadcast"){testBroadcast(argv[2]);return 0;}
         {
             RadioPath spectrum;spectrum.update(500,1000,2500);
             require(spectrum.sample(1000,300)==500&&spectrum.sample(1000,5120)==2500,"Frequency endpoint calibration failed");

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Music-only bounded corner diffraction approximation. Indoor/terrain policy is unchanged.
 params ["_from","_to","_source","_listener","_probe"];
 private _body = attachedTo _source;if (isNull _body) then {_body = _source;};

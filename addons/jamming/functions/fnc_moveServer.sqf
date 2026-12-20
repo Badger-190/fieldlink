@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Invoked only by the authenticated server request dispatcher, or its server tick.
 params ["_unit","_action","_obj",["_data",[]]];
 if (!isServer || {isNull _obj}) exitWith {};

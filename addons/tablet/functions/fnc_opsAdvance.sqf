@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Preserve the current area in overlaps; otherwise choose the first occupied phase.
 params ["_index","_armed","_inside","_alive","_sameLife","_count"];
 if (!_alive || {!_sameLife}) exitWith {[_index,false]};

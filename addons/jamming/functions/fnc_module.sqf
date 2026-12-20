@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_logic",objNull]];
 if (!isServer || {is3DEN} || {isNull _logic}) exitWith {};
 if (_logic getVariable ["fieldlink_jamming_initialized",false]) exitWith {};

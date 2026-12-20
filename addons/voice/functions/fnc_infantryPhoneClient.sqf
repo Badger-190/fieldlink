@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isNull player}) exitWith {};
 if (!isNil "ace_interact_menu_fnc_createAction") exitWith {
  if (missionNamespace getVariable ["fieldlink_infantryPhone_ace",false]) exitWith {};

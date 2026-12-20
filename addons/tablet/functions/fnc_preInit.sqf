@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 {
  _x params ["_key","_label","_default","_unlimited"];
  ["fieldlink_tablet_"+_key+"Limit","EDITBOX",[_label+" slots per side","Whole numbers only. Zero disables new logins; invalid text is treated as zero. Lowering a limit does not eject existing users."],[FIELDLINK_SETTINGS_TABLET,"Roles and BFT"],_default,1] call CBA_fnc_addSetting;

@@ -1,12 +1,15 @@
-# Fieldlink 0.1.0.236: Multiplayer checkpoint
+# Fieldlink 0.1.0.253
 
-- Personal SR/LR channels, automatic Monitor scanning, active-channel feedback and saved channel plans. Monitoring counts selected channels correctly.
-- Placed radios and shared handsets, physical speakers, and crew/passenger vehicle intercom.
-- Realism/Arcade propagation and jamming, plus configurable EMP devices, protection and recovery.
-- Op Board planner, portable plans, OrBat/squad setup and independent saved tablet settings.
-- Custom equipment inheritance, radio ranges and item-specific UI support.
-- Native extension/audio-host source and build script included for inspection.
+- Added public broadcast stations with server-owned music, queues, live announcements, Eden/Zeus setup and vehicle/speaker tuning.
+- Stations reuse the working music sender. Stuttering is confirmed resolved in the local test; regular music and acoustics remain unchanged.
+- Station discovery uses a personal Scan button. Reduced repeated object searches and untouched receiver processing.
+- Added default-off RPT timing and audio-buffer diagnostics.
+- Improved SR assignment retry recovery and tablet login failure reporting.
+- Added placed-radio Zeus configuration and incompatible-mod startup detection. Crows Zeus Additions is allowed; overlapping cTab, TFAR, ACRE and Crows EW systems are blocked.
+- Excluded model.cfg from packaged PBOs. Native source remains in GitHub.
 
-Published to Steam Workshop on December 18, 2026. This is a checkpoint for multiplayer testing. Dedicated/JIP behavior, shared-radio contention, intercom separation and EMP recovery still need group acceptance. Clients and servers should update together. Detailed changes and validation are in the full history.
+Validation: native broadcast, regular-music/acoustics and regression tests plus 90 SQF checks passed. Dedicated-server/JIP testing remains pending. Update clients and servers together.
+
+Release preparation complete; publication pending.
 
 Full history: https://github.com/Badger-190/fieldlink/blob/Dev/docs/Changelog/Full-Change-History.md

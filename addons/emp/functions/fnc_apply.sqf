@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object","_key","_profile","_strength"];
 if (!isServer || {isNull _object}) exitWith {};
 if (_object isKindOf "CAManBase" && {_key != "*"}) then {

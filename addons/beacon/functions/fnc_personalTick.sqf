@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer) exitWith {};
 {[_x] call fieldlink_fnc_beacon_personalBind;} forEach allUnits;
 {

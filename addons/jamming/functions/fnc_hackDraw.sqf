@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_d"];
 private _g = _d displayCtrl 15551;private _pos = ctrlPosition _g;private _w = _pos select 2;private _h = _pos select 3;

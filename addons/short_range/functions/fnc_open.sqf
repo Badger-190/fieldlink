@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_base",FIELDLINK_RADIO_BASE]];
 if (dialog) exitWith {false};
 if (isNull player || {!alive player}) exitWith {false};

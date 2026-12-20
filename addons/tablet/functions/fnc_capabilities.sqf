@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // _assignment comes only from a server-validated applied roster, never a profile.
 params ["_role","_branch",["_assignment",[]],["_expanded",false]];
 private _permissions = ["home","bft","settings","messages","mysquad","intel","uav","cameras","alerts","orders","orbat","opboard"];

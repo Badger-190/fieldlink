@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isNull player}) exitWith {};
 if (isClass (configFile >> "CfgPatches" >> "ace_interact_menu")) exitWith {};
 if (!(player getVariable [FIELDLINK_QVAR(radios,boosterActionAdded),false])) then {

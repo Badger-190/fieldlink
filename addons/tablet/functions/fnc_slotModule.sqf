@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic",["_units",[]],["_active",true]];
 if (!isServer || {is3DEN} || {!_active} || {isNull _logic} || {_logic getVariable ["fieldlink_slotQueued",false]}) exitWith {};
 _logic setVariable ["fieldlink_slotQueued",true];

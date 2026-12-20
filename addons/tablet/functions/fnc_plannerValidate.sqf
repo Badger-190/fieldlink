@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_file",["_terrain",worldName],["_size",worldSize]];
 if !(_file isEqualType [] && {count _file == 4}) exitWith {false};
 _file params ["_version","_world","_plan","_ids"];

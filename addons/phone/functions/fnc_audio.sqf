@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_mode","tick"],["_value",""]];
 if (!hasInterface) exitWith {};
 if (_mode == "stopRing") exitWith {

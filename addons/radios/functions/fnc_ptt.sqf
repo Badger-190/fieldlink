@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_slot","_pressed",["_event",[]]];
 private _names = [FIELDLINK_QVAR(radios,primaryPTT),FIELDLINK_QVAR(radios,additionalPTT),FIELDLINK_QVAR(radios,longPrimaryPTT),FIELDLINK_QVAR(radios,longAdditionalPTT)];
 if !(_slot in [0,1,2,3]) exitWith {false};

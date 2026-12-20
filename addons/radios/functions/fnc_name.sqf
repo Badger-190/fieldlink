@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_class"];
 if ((_class find FIELDLINK_VEHICLE_RADIO_PREFIX) == 0) exitWith {
     private _station = if (hasInterface) then {[player] call FIELDLINK_FUNC(radios,vehicleStation)} else {[]};

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_path",""]];
 if (!(_path isEqualType "") || {count _path <= 4} || {count _path > 240}) exitWith {false};
 private _ext = toLower (_path select [(count _path-4) max 0]);

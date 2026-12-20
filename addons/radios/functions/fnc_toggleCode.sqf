@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_base","_slot"];
 // Missing equipment and unavailable controls are intentionally silent.
 if (isNull player || {!alive player} || {dialog}) exitWith {false};

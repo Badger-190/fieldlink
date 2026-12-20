@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_server","_diary"];
 _server params ["_mode","_serverPage","_serverCount","_serverRows"];
 private _total = _serverCount+count _diary;

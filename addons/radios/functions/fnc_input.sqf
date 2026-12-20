@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_text","",[""]],["_code",false,[true]]];
 private _result = [];
 private _dot = false;

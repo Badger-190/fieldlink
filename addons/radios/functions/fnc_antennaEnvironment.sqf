@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only RF endpoint estimate in equivalent metres. Does not alter acoustic state.
 params ["_object","_position"];
 if (isNull _object) exitWith {0};

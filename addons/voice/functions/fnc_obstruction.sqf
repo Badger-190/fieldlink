@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // ASL endpoints. Original geometry approximation, not an acoustic room simulation.
 params ["_from", "_to", ["_source", objNull], ["_listener", objNull]];
 // A belt emitter belongs to its wearer, who may in turn be inside a vehicle.

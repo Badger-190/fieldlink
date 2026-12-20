@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_display"];
 _display setVariable ["fieldlink_uiItem",FIELDLINK_VAR(radios,selected)];

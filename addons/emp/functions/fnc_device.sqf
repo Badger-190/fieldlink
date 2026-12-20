@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object",["_attempt",0]];
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
 if (!hasInterface || {isNull _object}) exitWith {};

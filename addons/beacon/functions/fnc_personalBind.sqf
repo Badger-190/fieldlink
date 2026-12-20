@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Binding is encoded in hidden inventory variants, so ordinary loot/cargo/save flows retain it.
 params ["_unit"];
 if (!isServer || {isNull _unit}) exitWith {};

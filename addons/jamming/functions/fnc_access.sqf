@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_obj",["_limit",4]];
 if (!isNull (_obj getVariable ["fieldlink_jamming_mover",objNull])) exitWith {false};
 if (!([_unit,_obj,_limit] call fieldlink_fnc_jamming_near)) exitWith {false};

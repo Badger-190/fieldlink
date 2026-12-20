@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // [version, group variable, branch, slot rows, radio programmer rows]. No executable data.
 params ["_plan"];
 if (!(_plan isEqualType []) || {count _plan != 6}) exitWith {false};

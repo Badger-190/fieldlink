@@ -1,8 +1,17 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_payload",[],[[]]]];
 if (!isServer || {isNull _unit} || {!isPlayer _unit}) exitWith {};
 if (!isRemoteExecuted || {remoteExecutedOwner != owner _unit}) exitWith {};
-if (!alive _unit) exitWith {};
+private _loginRequest = _action in ["login","restoreCheck"];
+private _owner = owner _unit;
+private _reply = {
+ params ["_kind","_value"];
+ if (_loginRequest) then {
+  [{format ["Fieldlink Tablet login response: unit=%1 action=%2 result=%3 detail=%4",netId _unit,_action,_kind,["accepted",_value] select (_kind == "error")]}] call FIELDLINK_FUNC(main,rptLog);
+ };
+ [_kind,_value] remoteExecCall ["fieldlink_fnc_tablet_response",_owner];
+};
+if (!alive _unit) exitWith {if (_loginRequest) then {["error","Tablet login failed: your character is not alive."] call _reply;};};
 if (_action == "incomingFire") exitWith {
  private _attacker = _payload param [0,objNull,[objNull]];
  if (isNull _attacker || {_attacker == _unit}) exitWith {};
@@ -14,9 +23,13 @@ if (_action == "incomingFire") exitWith {
  fieldlink_tablet_contacts = fieldlink_tablet_contacts select {!isNull (_x select 0) && {serverTime-(_x select 3) < 60} && {(_x select 0) != _unit}};
  fieldlink_tablet_contacts pushBack [_unit,_side,getPosATL _unit,serverTime,groupId group _unit];
 };
-if (([_unit,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")) exitWith {};
-private _owner = owner _unit;
-private _reply = {params ["_kind","_value"]; [_kind,_value] remoteExecCall ["fieldlink_fnc_tablet_response",_owner];};
+if (([_unit,"Tablet"] call FIELDLINK_FUNC(main,deviceItem) == "")) exitWith {
+ if (_loginRequest) then {
+  private _held = (items _unit+assignedItems _unit) select {getText (configFile >> "CfgWeapons" >> _x >> "fieldlink_deviceType") == "Tablet"};
+  [{format ["Fieldlink Tablet login unavailable: unit=%1 serverTabletItems=%2 serverInventory=%3",netId _unit,_held,items _unit+assignedItems _unit]}] call FIELDLINK_FUNC(main,rptLog);
+  ["error",["Tablet login failed: your tablet is disabled by EMP. Wait for recovery or repair it.","Tablet login failed: the server cannot see a tablet in your inventory. Wait for kit loading to finish, then retry. If it persists, remove and re-equip the tablet."] select (_held isEqualTo [])] call _reply;
+ };
+};
 private _uid = getPlayerUID _unit; if (_uid == "") then {_uid = str owner _unit;};
 private _side = side group _unit;
 // Release disconnected/dead/changed-side commander claims, even if their UI is closed.
@@ -28,7 +41,7 @@ private _expired = [];
 {fieldlink_tablet_sessions deleteAt _x;} forEach _expired;
 private _session = fieldlink_tablet_sessions getOrDefault [_uid,[]];
 private _rateKey = "fieldlink_tablet_request_"+(if (_action in ["slotSync","orbatSync","orbatUpdate","uav","markerShareTargets","markerShare","commandSync","planGet","planUpload","planPublish","planPhase","announce","announceAck","orgSync","orgUpdate","armorSync","armorApply","armorType","supportSync","supportSend","supportUpdate","supportSpecialty","drawingSync","drawingAdd","drawingUndo","mailSync","mailSend","squadSync","squadApply","mySquad","intel","cameras","permissions","restoreCheck","medical","alertSync","alertRead","mascal","orderSync","orderSend","orderRespond","orderCancel","orderShare"]) then {_action} else {["mutation","sync"] select (_action == "sync")});
-if (diag_tickTime - (_unit getVariable [_rateKey,-10]) < 0.15) exitWith {};
+if (diag_tickTime - (_unit getVariable [_rateKey,-10]) < 0.15) exitWith {if (_loginRequest) then {["error","Tablet is processing another request. Please try logging in again."] call _reply;};};
 _unit setVariable [_rateKey,diag_tickTime];
 private _managed = [_unit,_action == "slotSync"] call FIELDLINK_FUNC(tablet,slotProvision);
 _session = fieldlink_tablet_sessions getOrDefault [_uid,[]];

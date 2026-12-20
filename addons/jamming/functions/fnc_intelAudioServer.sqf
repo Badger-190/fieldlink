@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called after the jamming dispatcher authenticates the requesting player.
 params ["_unit","_action","_target","_data"];
 private _reply = {params ["_payload"];["intelAudio",_payload] remoteExecCall ["fieldlink_fnc_jamming_response",owner _unit];};

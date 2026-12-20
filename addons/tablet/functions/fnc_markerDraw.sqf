@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Layered symbol, formation overlay and movement arrow follow cTab (Gundy/Riouken).
 params ["_map","_mark",["_labels",true],["_selected",false],["_planning",false]];
 _mark params ["_pos","_type","_label","_heading","_size"];

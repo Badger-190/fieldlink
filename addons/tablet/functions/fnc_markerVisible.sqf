@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_record","_unit","_targets",["_allowDebrief",true]];
 if ((_record select 1) != side group _unit) exitWith {false};
 private _uid = getPlayerUID _unit; private _author = _record select 6;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Snapshot the server settings into each board so changes affect new attempts only.
 private _n = round (missionNamespace getVariable ["fieldlink_jamming_hackGrid",4]) max 3 min 6;
 private _dual = (missionNamespace getVariable ["fieldlink_jamming_hackDual",false]) && {random 1 < 0.5};

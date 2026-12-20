@@ -1,3 +1,4 @@
+# Recurring mission-wide discovery must not return to the placed-radio update.
 """Run production profile and handset authority code with explicit engine/network shims."""
 from pathlib import Path
 import re
@@ -65,6 +66,8 @@ stationActions=re.sub(r'nearestObjects \[[^;]+;', 'testStations;',stationActions
 stationActions=stationActions.replace('alive _player','testAlive').replace('damage _target','testDamage').replace('objectParent _player','testVehicle')
 stationActions=stationActions.replace('_station addAction','[_station] call testScroll; testScrollId =').replace(' _station setVariable',' _station setVariable')
 s+='bindStations={'+stationActions+'};\n'
+assert 'fieldlink_radios_worldDiscovery' not in source('init')
+assert source('init').count('[] spawn fieldlink_fnc_radios_worldDiscover') == 1
 discover=source('worldDiscover').replace('isServer','testServer').replace('is3DEN','testEden').replace('canSuspend','testScheduled')
 discover=re.sub(r'_object isKindOf "[^"]+"','testTrackable',discover)
 discover=discover.replace('allMissionObjects _x','([_x] call testDiscover)').replace('uiSleep 0.001;','testYields=testYields+1;')

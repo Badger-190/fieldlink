@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Portable Eden attribute: [version,company,side,[[id,name,type,branch,HQ group,[[id,name,type,group]]]]].
 params ["_data"];
 if (!(_data isEqualType []) || {count _data != 4}) exitWith {false};

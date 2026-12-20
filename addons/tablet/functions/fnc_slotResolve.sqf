@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Slot identity is server-owned and follows EntityRespawned, never a player UID or client claim.
 params ["_unit"];
 if (!isServer || {isNull _unit}) exitWith {[]};

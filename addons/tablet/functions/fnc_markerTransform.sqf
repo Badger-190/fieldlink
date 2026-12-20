@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Local map editing. Shared changes still pass through server author/revision checks.
 disableSerialization;
 params ["_mode",["_v",[]]];

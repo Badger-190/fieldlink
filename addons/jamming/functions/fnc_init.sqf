@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {if (isNil "fieldlink_jamming_registry") then {fieldlink_jamming_registry = createHashMap; fieldlink_jamming_nextId = 1;};};
 if (isServer) then {
  fieldlink_jamming_propagation = scriptNull;

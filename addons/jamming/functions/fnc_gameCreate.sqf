@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_type","_now"];
 private _game = switch (_type) do {
  case "tune": {[15+random 70,15+random 70,0,0,(missionNamespace getVariable ["fieldlink_hacking_tuneTolerance",5]) max 2 min 15,-1]};

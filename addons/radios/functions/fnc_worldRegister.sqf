@@ -1,5 +1,5 @@
-#include "..\script_component.hpp"
-// Object init path for Eden/Zeus stations; discovery remains a recovery path.
+#include "\z\fieldlink\addons\main\script_function.hpp"
+// Object init path for Eden/Zeus stations; startup catch-up and creation events cover existing/spawned objects.
 params [["_object",objNull,[objNull]]];
 if (!isServer || {is3DEN} || {isNull _object} || {!(_object isKindOf "fieldlink_radio_station")}) exitWith {false};
 private _stations = missionNamespace getVariable ["fieldlink_radios_worldStations",[]];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Generated handlers contain only fixed developer-owned mode/band/index values.
 {
     private _kind = _x;private _long = _kind == "LR";

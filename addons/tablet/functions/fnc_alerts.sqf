@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Authenticated server endpoint owns counts, coordinates, recipients and history.
 params ["_unit","_action","_payload"];
 private _side = side group _unit; private _uid = getPlayerUID _unit;

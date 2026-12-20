@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Listening only. Never changes player, radio selection, or transmit permissions.
 private _mode = missionNamespace getVariable [FIELDLINK_QVAR(voice,zeusMode),1];
 private _camera = curatorCamera;

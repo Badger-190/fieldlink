@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_unit",objNull,[objNull]],["_action","",[""]],["_payload",[],[[]]]];
 if (!isServer || {!isRemoteExecuted} || {isNull _unit} || {!isPlayer _unit} || {owner _unit != remoteExecutedOwner}) exitWith {};
 private _uid = getPlayerUID _unit;

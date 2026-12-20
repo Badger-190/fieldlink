@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_action","cancel"],["_data",[]]];
 if (!hasInterface) exitWith {false};
 private _m = missionNamespace getVariable ["fieldlink_jamming_moveLocal",[]];

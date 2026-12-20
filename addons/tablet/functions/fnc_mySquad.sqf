@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only through the authenticated server endpoint. Never accepts a target group.
 params ["_unit"];
 private _group = group _unit;

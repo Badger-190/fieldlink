@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit",["_level",-1]];
 if (_level < 0) then {_level = _unit getVariable [FIELDLINK_QVAR(voice,serverLevel),FIELDLINK_VOICE_DEFAULT_LEVEL];};
 private _down = lifeState _unit == "INCAPACITATED" || {_unit getVariable ["ACE_isUnconscious",false]};

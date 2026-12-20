@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 private _snake = +FIELDLINK_VAR(phone,snake);
 private _direction = FIELDLINK_VAR(phone,nextDirection);
 FIELDLINK_VAR(phone,direction) = _direction;

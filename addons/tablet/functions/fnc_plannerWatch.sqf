@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 private _curator = getAssignedCuratorLogic player;
 if (isNull _curator || {!local _curator} || {_curator getVariable ["fieldlink_plannerHook",false]}) exitWith {};
 _curator setVariable ["fieldlink_plannerHook",true];

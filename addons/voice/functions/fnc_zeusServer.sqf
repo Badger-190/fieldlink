@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only by the existing authenticated peer updater. Camera reports expire.
 params ["_unit","_peer"];
 private _r = _unit getVariable [FIELDLINK_QVAR(voice,zeusReport),[]];

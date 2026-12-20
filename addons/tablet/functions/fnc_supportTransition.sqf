@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Returns the next state or empty string for a rejected transition.
 params ["_state","_action","_author","_provider","_artillery",["_atCommand",false],["_busy",false]];
 if (_state in ["Completed","Cancelled"]) exitWith {""};

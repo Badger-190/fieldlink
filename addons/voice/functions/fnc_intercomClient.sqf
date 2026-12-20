@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params [["_mode","tick",[""]],["_value",false]];
 if (!hasInterface || {isNull player}) exitWith {false};
 private _profile = [player] call FIELDLINK_FUNC(voice,infantryPhoneProfile);

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_payload"];
 if (!(_payload isEqualType []) || {count _payload != 5}) exitWith {false};
 _payload params ["_type","_target","_text","_attach","_token"];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Scheduled server discovery: terrain towers plus editor/Zeus-created towers.
 if (!isServer || {FIELDLINK_VAR(radios,towerScanRunning)}) exitWith {};
 FIELDLINK_VAR(radios,towerScanRunning) = true;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_mode",["_name",""],["_data",[]],["_replace",false]];
 if (uiNamespace getVariable ["fieldlink_planFileBusy",false]) exitWith {[false,"Another file operation is running."]};
 uiNamespace setVariable ["fieldlink_planFileBusy",true];

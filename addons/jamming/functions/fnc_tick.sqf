@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {
  FIELDLINK_EXTENSION callExtension format ["jamming_policy %1 %2",missionNamespace getVariable ["fieldlink_jamming_mode",1],missionNamespace getVariable ["fieldlink_jamming_strength",1]];
  call fieldlink_fnc_jamming_moveTick;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Cargo and passenger firing positions are not vehicle radio crew stations.
 params ["_unit"];
 private _vehicle = objectParent _unit;

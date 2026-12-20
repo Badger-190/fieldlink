@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Music-only response to the shared geometry probe. Cabin loss is applied separately by the mixer.
 params ["_probe",["_previous",[]],["_elapsed",0.25],["_outdoor",false]];
 private _target = +_probe;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer || {!canSuspend}) exitWith {};
 {
  private _object = _x;

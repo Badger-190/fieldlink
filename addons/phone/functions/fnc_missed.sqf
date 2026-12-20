@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-owned bounded mission history; token prevents duplicate missed entries.
 params ["_recipient","_call"];
 if (isNull _recipient || {getPlayerUID _recipient == ""} || {(_call select 0) != "ring"}) exitWith {};

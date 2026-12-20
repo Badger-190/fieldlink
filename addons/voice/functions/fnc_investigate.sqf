@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only by the server hearing handler or its validated owner-side receiver.
 params ["_listener", "_speaker", "_heardPosition"];
 if (!local _listener || {!alive _listener} || {count _heardPosition != 3}) exitWith {};

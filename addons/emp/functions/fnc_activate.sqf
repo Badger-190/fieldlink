@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic",["_device",objNull]];
 if (!isServer || {isNull _logic}) exitWith {false};
 if (!(_logic isKindOf "Logic")) then {

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // [vehicle, acoustic class, exposed seat]. Classes: open, ordinary cabin, armor, aircraft.
 params [["_unit",objNull,[objNull]],["_vehicle",objNull,[objNull]]];
 // Optional vehicle resolves an empty cabin without requiring an occupant.

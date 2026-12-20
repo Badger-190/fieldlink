@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_source","_sourceKey","_target","_targetKey"];
 if (!isServer || {isNull _source} || {isNull _target}) exitWith {};
 private _rows = +(_source getVariable ["fieldlink_emp_outages",[]]);

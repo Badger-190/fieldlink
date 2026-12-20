@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_branch"];
 switch (_branch) do {
  case "Infantry": {["Battlefield Commander","Platoon Leader","Squad Leader","Infantryman"]};

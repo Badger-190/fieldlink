@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_logic"];
 if (!isServer || {is3DEN} || {isNull _logic}) exitWith {};
 if (isNil "fieldlink_emp_modules") then {fieldlink_emp_modules = [];};

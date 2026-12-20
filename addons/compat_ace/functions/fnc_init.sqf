@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface) exitWith {};
 [] call FIELDLINK_FUNC(compat_ace,loadoutHooks);
 if (isClass (configFile >> "CfgPatches" >> "ace_interact_menu")) then {

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_d"];
 if (_d getVariable ["recording",false] || {_d getVariable ["uploading",false]}) exitWith {};
 private _choice = if (_d getVariable ["recorded",false]) then {"@recording"} else {ctrlText (_d displayCtrl 15804)};

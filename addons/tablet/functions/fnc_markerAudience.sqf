@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Compatibility for markers created before explicit formation audiences.
 params ["_uid","_author","_targets"];
 private _s = fieldlink_tablet_sessions getOrDefault [_author,[]];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Shared client/server capability check. Child equipment inherits its device type.
 params ["_unit","_kind",["_preferred",""]];
 if (isNull _unit) exitWith {""};

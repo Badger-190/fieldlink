@@ -76,6 +76,12 @@ public:
         if(id&& (index<0||size_t(index)>=files.size()))throw std::runtime_error("Track unavailable; refresh the music library");
         speaker=id;track=index;revision=epoch;++generation;cursor=0;duration=0;finished=false;playing=false;buffered.clear();error.clear();
     }
+    // Server station decoders select only a path obtained from the server catalog.
+    std::filesystem::path fileAt(int index){std::lock_guard lock(mutex);if(index<0||size_t(index)>=files.size())throw std::runtime_error("Unknown server track");return files[index];}
+    void selectFile(uint32_t id,const std::filesystem::path& path,uint64_t epoch){
+        std::lock_guard lock(mutex);if(speaker==id&&revision==epoch&&!files.empty()&&files[0]==path)return;
+        files={path};names={"Broadcast"};speaker=id;track=0;revision=epoch;++generation;cursor=0;duration=0;finished=false;playing=false;buffered.clear();error.clear();
+    }
     void gate(bool enabled){std::lock_guard lock(mutex);playing=enabled&&speaker!=0;}
     void stop(){std::lock_guard lock(mutex);speaker=0;track=-1;++revision;++generation;cursor=0;duration=0;playing=false;finished=false;buffered.clear();}
     bool take(Frame& frame){std::lock_guard lock(mutex);if(!playing||buffered.empty())return false;frame.emitter=speaker;musicEncode(buffered.front(),frame);buffered.pop_front();cursor+=double(musicSamples)/musicRate;return true;}

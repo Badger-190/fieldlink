@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_mode","_control",["_value","[]"]];
 if (_mode == "attributeSave") exitWith {_control getVariable ["slotPlan","[]"]};

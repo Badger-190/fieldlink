@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure requester policy. Server supplies permissions and mission specialty.
 params ["_permissions","_split","_specialty","_medevac"];
 private _types = [];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Split at every polygon crossing, retaining only inside intervals. Concave-safe.
 params ["_stroke","_area",["_outside",false]];
 private _poly = ["points",_area] call FIELDLINK_FUNC(tablet,opsArea);

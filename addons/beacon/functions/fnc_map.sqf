@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_map"];
 // Cache only a settled live projection. Transfer it explicitly before transitions.

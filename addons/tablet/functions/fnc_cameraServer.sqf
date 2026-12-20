@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called by the authenticated tablet dispatcher, never remotely registered.
 params ["_unit","_payload"];
 _payload params [["_mode","list",[""]],["_id","",[""]]];

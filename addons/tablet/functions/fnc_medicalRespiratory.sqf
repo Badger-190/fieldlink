@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Fieldlink display flags, not a treatment decision or a mod's triage tag.
 // Negative readings mean unavailable and must not become zero/apnea.
 params ["_provider","_oxygen","_rate",["_critical",false],["_injured",false],["_katOxygenThreshold",75]];

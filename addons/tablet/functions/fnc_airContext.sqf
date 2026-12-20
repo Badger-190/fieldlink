@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit",["_role",""]];
 private _uid = getPlayerUID _unit; private _side = side group _unit;
 if (_role == "") then {_role = (fieldlink_tablet_sessions getOrDefault [_uid,[]]) param [2,""];};

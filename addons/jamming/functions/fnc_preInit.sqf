@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 ["fieldlink_jamming_mode","LIST",["Jamming mode","Realism: receiver interference with terrain shielding and signal strength. Arcade: distance and directional coverage without terrain probes."],["Fieldlink Jamming","Reception"],[[0,1],["Arcade","Realism"],1],1] call CBA_fnc_addSetting;
 ["fieldlink_jamming_strength","SLIDER",["Jamming strength","Global interference multiplier. Zero disables radio interference without removing jammer objects or hacking."],["Fieldlink Jamming","Reception"],[0,2,1,2],1] call CBA_fnc_addSetting;
 ["fieldlink_jamming_hackTime","SLIDER",["Hack time limit","Seconds to solve the circuit puzzle. Does not change puzzle difficulty."],[FIELDLINK_SETTINGS_HACKING,"Puzzles"],[5,120,15,0],1] call CBA_fnc_addSetting;

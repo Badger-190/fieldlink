@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object"];
 if (!isServer || {isNull _object} || {_object in fieldlink_beacon_registry}) exitWith {};
 fieldlink_beacon_registry pushBack _object;

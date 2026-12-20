@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 private _station = [_unit] call FIELDLINK_FUNC(radios,vehicleStation);
 if (_station isEqualTo [] || {!isClass (configFile >> "CfgWeapons" >> FIELDLINK_LR_BASE)}) exitWith {""};

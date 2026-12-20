@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Runs on every machine so vehicle locality migration retains the outage.
 private _published = missionNamespace getVariable ["fieldlink_emp_published",[]];
 private _objects = _published + (missionNamespace getVariable ["fieldlink_emp_localPrevious",[]]);

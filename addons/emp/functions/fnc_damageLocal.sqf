@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_object","_hits"];
 if (isRemoteExecuted && {remoteExecutedOwner != 2}) exitWith {};
 if (!local _object || {isNull _object}) exitWith {};

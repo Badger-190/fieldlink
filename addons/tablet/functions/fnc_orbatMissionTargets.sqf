@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Metadata extends ordinary target triples: kind, branch, current leader UID, display members, type.
 params ["_side"];
 private _targets = [];private _groups = [];

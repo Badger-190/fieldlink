@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // The dispatcher has already authenticated player ownership.
 params ["_unit","_action","_obj","_data"];
 private _deny = {

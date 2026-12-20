@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Config-backed devices use their own object as the authoritative controller.
 params [["_object",objNull,[objNull]]];
 if (!isServer || {is3DEN} || {isNull _object}) exitWith {false};

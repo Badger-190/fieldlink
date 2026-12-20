@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (isServer) then {
     FIELDLINK_VAR(phone,numbers) = createHashMap;
     FIELDLINK_VAR(phone,calls) = createHashMap;

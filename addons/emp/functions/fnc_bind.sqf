@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 if (isNull _unit || {_unit getVariable ["fieldlink_emp_bound",false]}) exitWith {};
 _unit setVariable ["fieldlink_emp_bound",true];

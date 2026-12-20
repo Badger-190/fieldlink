@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_curator","_logic"];
 if (!hasInterface || {_curator != getAssignedCuratorLogic player} || {isNull _logic}) exitWith {};
 if (!(typeOf _logic in ["fieldlink_emp_zeus","fieldlink_emp_deviceZeus","fieldlink_emp_protectionZeus"])) exitWith {};

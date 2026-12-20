@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params ["_action",["_digit",""]];
 private _display = findDisplay FIELDLINK_PHONE_IDD;

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called only by the authenticated tablet dispatcher.
 params ["_unit","_action","_payload"];
 private _uid = getPlayerUID _unit; private _side = side group _unit;

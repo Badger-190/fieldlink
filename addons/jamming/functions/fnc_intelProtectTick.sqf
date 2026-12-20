@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 {
  [_x] call fieldlink_fnc_jamming_intelProtect;
 } forEach (missionNamespace getVariable ["fieldlink_hacking_targets",[]]);

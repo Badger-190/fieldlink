@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Original local, non-damaging effect using Arma particle assets. No voice/music effects.
 params ["_position","_radius"];
 private _origin = ASLToAGL (_position vectorAdd [0,0,1.5]);

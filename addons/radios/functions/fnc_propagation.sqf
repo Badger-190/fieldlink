@@ -1,5 +1,6 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!isServer) exitWith {};
+private _perfAt=diag_tickTime;
 // Radio profiles already include their per-type multiplier; keep the native global factor at one.
 private _settings = [FIELDLINK_VAR(radios,propagationMode),5000,FIELDLINK_VAR(radios,terrainCoefficient),FIELDLINK_VAR(radios,buildingLoss),FIELDLINK_VAR(radios,woodlandLoss),FIELDLINK_VAR(radios,shortRangeCoefficient),FIELDLINK_VAR(radios,longRangeCoefficient),FIELDLINK_VAR(radios,vehicleRangeCoefficient),FIELDLINK_VAR(radios,frequencyStrength),FIELDLINK_VAR(radios,antennaStrength)];
 FIELDLINK_EXTENSION callExtension format ["radio_model %1 %2 %3",_settings select 0,_settings select 1,str _settings];
@@ -7,8 +8,11 @@ private _towerEnabled = FIELDLINK_VAR(radios,towerMode) == 1 && {FIELDLINK_VAR(r
 private _towerStrengths = [FIELDLINK_VAR(radios,towerTerrainCoefficient),FIELDLINK_VAR(radios,towerBuildingLoss),FIELDLINK_VAR(radios,towerWoodlandLoss)];
 if (!FIELDLINK_VAR(radios,towerOcclusion)) then {_towerStrengths = [0,0,0];};
 FIELDLINK_EXTENSION callExtension format ["tower_policy %1 %2 %3 %4",parseNumber _towerEnabled,parseNumber FIELDLINK_VAR(radios,towerCleanAudio),FIELDLINK_TOWER_RANGE * FIELDLINK_VAR(radios,towerRangeCoefficient),str [_towerStrengths,FIELDLINK_VAR(radios,towerFrequencyStrength),FIELDLINK_VAR(radios,towerAntennaStrength)]];
+["rf_policy",_perfAt] call FIELDLINK_FUNC(main,timing);
 if ((_settings select 0) == 0 && {!_towerEnabled}) exitWith {};
+_perfAt=diag_tickTime;
 private _raw = FIELDLINK_EXTENSION callExtension "radio_paths";
+["rf_native_paths",_perfAt] call FIELDLINK_FUNC(main,timing);
 if ((_raw select [0,1]) != "[") exitWith {};
 {
     _x params ["_sender","_receiver","_from","_to"];

@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_position",["_radius",100]];
 private _best = objNull;private _distance = _radius;
 {

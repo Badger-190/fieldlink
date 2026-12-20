@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // An overhead surface alone can be an awning or bridge. Require lateral enclosure too.
 // Inspect geometry at the acoustic position, including the fixed debug speaker position.
 params ["_position", ["_body", objNull]];

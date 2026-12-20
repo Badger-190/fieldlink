@@ -1,6 +1,7 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {!isRemoteExecuted} || {remoteExecutedOwner != 2}) exitWith {};
 params ["_kind","_data"];
+if (_kind == "worldEditor") exitWith {["zeusResponse",_data] call FIELDLINK_FUNC(radios,worldEden);};
 if (_kind == "editor") then {
  [_data] spawn {
   disableSerialization;params ["_data"];

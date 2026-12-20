@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_data","_size","_realism",["_explain",false]];
 private _fail = {params ["_message"]; [false,_message] select _explain};
 if (!(_data isEqualType []) || {count _data != 5}) exitWith {["Invalid request data. Reopen the request form."] call _fail;};

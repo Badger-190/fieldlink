@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Mission-scoped same-side hierarchy. Formation members come from applied rosters.
 params ["_unit"];
 private _side = side group _unit; private _sideKey = str _side;

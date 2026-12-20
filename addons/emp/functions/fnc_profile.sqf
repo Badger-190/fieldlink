@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Class properties override category defaults; explicit zero is valid.
 params ["_object",["_class",""],["_mode",1]];
 private _category = if (_class == "") then {[_object] call FIELDLINK_FUNC(emp,category)} else {"equipment"};

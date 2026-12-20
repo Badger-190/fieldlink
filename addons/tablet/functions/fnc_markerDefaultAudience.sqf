@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_uid","_role","_targets"];
 if (_role == "Battlefield Commander") exitWith {["side"]};
 private _own = _targets select {(_x select 0) == "formation:"+_uid || {(_x param [5,""]) == _uid && {(_x param [3,""]) == (["squad","platoon"] select (_role in ["Platoon Leader","Squadron Commander"]))}}};

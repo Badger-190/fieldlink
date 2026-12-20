@@ -24,9 +24,9 @@ normal=normal.replace('getNumber (configFile >> "CfgWeapons" >> _x >> "fieldlink
 active=source('arsenalActive').replace('displayNull','objNull')
 active=active.replace('!isNull (uiNamespace getVariable ["RscDisplayArsenal",objNull])','testVanilla').replace('!isNull (findDisplay FIELDLINK_ACE_ARSENAL_IDD)','testAce').replace('!isNull (uiNamespace getVariable ["fieldlink_radios_aceArsenalDisplay",objNull])','testAceEvent')
 # Exercise the actual late-reply predicate, not a separate copy of the policy.
-response=source('response')
+response=source('assignmentApply')
 guard=re.search(r'if \((_assigned != .*?)\) then \{',response).group(1)
-guard=guard.replace('((items player) + (assignedItems player))','testInventory')
+guard=guard.replace('((items player)+(assignedItems player))','testInventory')
 s='fieldlink_fnc_radios_normalizeLoadout={'+normal+'};\n'
 s+='fieldlink_fnc_radios_arsenalActive={'+active+'};\n'
 s+='testApply={params ["_assigned","_base"];'+guard+'};\n'

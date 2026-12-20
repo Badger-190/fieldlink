@@ -5,7 +5,7 @@ class CfgPatches {
         author = FIELDLINK_AUTHOR;
         requiredVersion = FIELDLINK_REQUIRED_VERSION;
         requiredAddons[] = {"fieldlink_main","fieldlink_voice","A3_UI_F","A3_Modules_F","A3_Structures_F","cba_common","cba_settings","cba_xeh","A3_Props_F_Enoch_Military_Equipment"};
-        units[] = {"fieldlink_radioNetPlanModule","fieldlink_radioPresetsZeus"}; weapons[] = {FIELDLINK_BOOSTER_ITEM,"fieldlink_radio_programmer"};
+        units[] = {"fieldlink_radioNetPlanModule","fieldlink_radioPresetsZeus","fieldlink_worldRadioZeus"}; weapons[] = {FIELDLINK_BOOSTER_ITEM,"fieldlink_radio_programmer"};
         versionAr[] = {FIELDLINK_VERSION_ARRAY};
     };
 };
@@ -42,6 +42,7 @@ class CfgFunctions {
             FIELDLINK_REGISTER_FUNCTION(radios,worldProfile);
             FIELDLINK_REGISTER_FUNCTION(radios,worldNetRows);
             FIELDLINK_REGISTER_FUNCTION(radios,worldEden);
+            FIELDLINK_REGISTER_FUNCTION(radios,worldConfigure);
             FIELDLINK_REGISTER_FUNCTION(radios,worldTick);
             FIELDLINK_REGISTER_FUNCTION(radios,worldRegister);
             FIELDLINK_REGISTER_FUNCTION(radios,worldDiscover);
@@ -77,6 +78,8 @@ class CfgFunctions {
             FIELDLINK_REGISTER_FUNCTION(radios,boosterFactor);
 
             FIELDLINK_REGISTER_FUNCTION(radios,inventory);
+            FIELDLINK_REGISTER_FUNCTION(radios,allocate);
+            FIELDLINK_REGISTER_FUNCTION(radios,assignmentApply);
             FIELDLINK_REGISTER_FUNCTION(radios,base);
             FIELDLINK_REGISTER_FUNCTION(radios,family);
             FIELDLINK_REGISTER_FUNCTION(radios,isPrototype);
@@ -191,6 +194,10 @@ class CfgVehicles {
    };
   };
   class ModuleDescription: ModuleDescription {description = "Radio Net Plan for fixed and placed radios. No synchronization needed. Carried-radio programmers use personal channels. Zeus can edit the running plan with Configure Radio Presets.";};
+ };
+ class fieldlink_worldRadioZeus: Module_F {
+  scope = 1;scopeCurator = 2;displayName = "Configure Placed Radio";category = "fieldlink_modules";author = FIELDLINK_AUTHOR;
+  function = "";curatorInfoType = "";curatorCanAttach = 1;isGlobal = 1;isTriggerActivated = 0;isDisposable = 1;
  };
  class fieldlink_radioPresetsZeus: Module_F {
   scope = 1;scopeCurator = 2;displayName = "Configure Radio Presets";category = "fieldlink_modules";author = FIELDLINK_AUTHOR;

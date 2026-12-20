@@ -17,6 +17,14 @@ Monitor listens only to that channel's primary frequency. One scanned conversati
 
 Imported entries are a saved snapshot, not a live runtime link to the module. Reopening the editor discovers additional or changed entries without silently replacing an already programmed row. Use Plan commits changes to the attribute; accept the Eden object attributes to save them into the mission. Speakers start enabled. Players using a fixed handset cannot reprogram its tuning or scan list. Unconfigured objects, including Zeus-spawned stations, use stock band defaults with speakers on. Invalid imported attribute data falls back to those defaults and logs only when RPT debug is enabled.
 
+## Zeus configuration (build 239)
+
+Place **Fieldlink > Configure Placed Radio** on an editable Fieldlink 152 or LR-20 handset station. It opens the same fixed-radio programming screen used in Eden, at any distance from the curator's character. Compatible channels from the running Radio Net Plan are appended without replacing existing rows or their selections. Choose fallback PRI/ADD, a default channel, and monitored PRI channels, then click **Use Plan** to apply. Cancel makes no change.
+
+The server verifies the requesting player, assigned curator, editable station, module and editor session. It validates the radio band and plan before updating both the saved runtime plan and cached receiver profile. The existing world-radio tick applies the new tuning and scan list; no audio routing changes. Concurrent stale saves are rejected with a reopen instruction. The editor session expires after 30 minutes and access is checked again at save. Runtime edits last for the mission, not the original Eden mission file. Fixed-handset users still cannot reprogram radios.
+
+Validation: 17 production Zeus authoring checks with explicit engine/network shims, 63 existing physical-radio checks, and 39 compatibility checks passed. HEMTT check/build passed. Actual Zeus target selection, UI, dedicated/JIP and connected-handset retuning remain pending. Speakers and music controls were not changed.
+
 ## Handsets
 
 Approach within three metres and use **Pick up radio handset** directly on a placed station. Carriers and dropped holders use ACE's **Radio handsets** menu. Stations also expose a scroll action with ACE loaded. Without ACE, equivalent scroll actions appear on carriers and dropped holders. A living carrier exposes their LR handset; dropped radios, corpses and fixed stations expose their available sets. Only one external handset user can attach to a physical radio at once.
@@ -78,3 +86,9 @@ The half-second world update no longer searches the whole mission for five objec
 ACE reference: [CBA-driven menu initialization](https://github.com/acemod/ACE3/blob/master/addons/interact_menu/XEH_preInit.sqf), [per-object action API](https://github.com/acemod/ACE3/blob/master/addons/interact_menu/functions/fnc_addActionToObject.sqf), and [action position/visibility](https://github.com/acemod/ACE3/blob/master/addons/interact_menu/functions/fnc_renderBaseMenu.sqf), inspected 2026-12-17 without copying implementation.
 
 Retest both station models on ground and atop the arsenal crate, including ACE plus scroll pickup, hangup, five-metre release, Zeus creation, JIP and deletion. Compare idle/walking frame times with the previous recording; if stutters remain enable Fieldlink RPT debug for the reproduction. Confirm carried LR at 30 MHz still plays through the separate placed LR with the jammer disabled.
+
+## Discovery and assignment recovery (build 248)
+
+Physical radio stations, dropped weapon holders and radio backpacks are discovered once at startup, then tracked through creation events. There is no recurring five-second mission-wide discovery sweep. Deleted objects are pruned during normal updates. Existing audio and handset routing are unchanged.
+
+If a previously completed assignment disappears before the server observes it, the client requests retirement of that pending reservation instead of acknowledging it forever. The server checks that the current player still carries a prototype and no longer carries the old identity. The identity remains reserved; a fresh one is allocated next. Existing dropped radios and delayed replies therefore cannot create duplicate identities. Enable RPT Debug for throttled assignment delivery, deferred and retirement diagnostics when reproducing a failure.

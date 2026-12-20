@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Numeric map reference, grouped east/north, truncated to the containing cell.
 params ["_pos","_digits","_spec"];
 if (!(_digits in [6,8,10]) || {count _pos < 2} || {count _spec != 6}) exitWith {""};

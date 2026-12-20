@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Resolve current recipients from authenticated sessions and applied formations.
 params ["_unit"];
 private _side = side group _unit; private _people = [];

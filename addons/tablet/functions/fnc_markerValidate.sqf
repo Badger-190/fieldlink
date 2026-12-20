@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_payload","_worldSize"];
 if (!(_payload isEqualType []) || {count _payload < 5} || {count _payload > 12}) exitWith {[]};
 _payload params ["_pos","_type","_label","_heading","_size"];

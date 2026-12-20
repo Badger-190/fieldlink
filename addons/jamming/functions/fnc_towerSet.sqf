@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-only public scripting interface. Accepts a tower, its access anchor or its module.
 params ["_target","_disabled",["_permanent",false],["_seconds",600],["_unit",objNull],["_reason","script"]];
 if (!isServer || {isNull _target}) exitWith {false};

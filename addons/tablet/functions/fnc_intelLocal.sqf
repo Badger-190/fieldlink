@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Local diary content is never uploaded or granted to additional recipients.
 params ["_mode","_payload"];
 if (!hasInterface || {isNull player}) exitWith {};

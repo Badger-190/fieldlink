@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Resolve on the server from the actual active item or backpack, not client radio requests.
 params ["_unit","_class"];
 if (_class != "" && {_class == ([_unit] call FIELDLINK_FUNC(radios,vehicleRadio))}) exitWith {FIELDLINK_LR_RANGE * FIELDLINK_VAR(radios,vehicleRangeCoefficient)};

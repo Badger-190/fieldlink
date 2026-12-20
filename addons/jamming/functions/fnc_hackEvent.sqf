@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-local event + replicated counters for mission conditions.
 params ["_target","_event",["_unit",objNull],["_reason",""]];
 if (!isServer || {isNull _target}) exitWith {};

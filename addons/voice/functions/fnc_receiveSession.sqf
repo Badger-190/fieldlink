@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface) exitWith {};
 private _trusted = if (isRemoteExecuted) then {remoteExecutedOwner == 2} else {isServer};
 if (!_trusted) exitWith {};

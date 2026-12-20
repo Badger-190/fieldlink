@@ -1,26 +1,8 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 if (!hasInterface || {isRemoteExecuted && {remoteExecutedOwner != 2}} || {!isRemoteExecuted && {!isServer}}) exitWith {};
-params ["_assigned","_states",["_base",FIELDLINK_RADIO_BASE],["_notice",""],["_presets",[0,[]]],["_presetRadio",""]];
-// An allocation requested before opening Arsenal can arrive after it opens.
-// Leave the base item intact; normal allocation retries after Arsenal closes.
-if (_assigned != "" && {!(call FIELDLINK_FUNC(radios,arsenalActive))} && {_base in ((items player) + (assignedItems player))}) then {
-    if (_base in assignedItems player) then {
-        player unlinkItem _base;
-        player linkItem _assigned;
-    } else {
-        private _container = if (_base in uniformItems player) then {0} else {[2,1] select (_base in vestItems player)};
-        player removeItem _base;
-        switch (_container) do {
-            case 0: {player addItemToUniform _assigned;};
-            case 1: {player addItemToVest _assigned;};
-            case 2: {player addItemToBackpack _assigned;};
-        };
-    };
-    if (!(_assigned in ([player] call FIELDLINK_FUNC(radios,inventory)))) then {
-        player addItem _base;
-        systemChat "Fieldlink: radio assignment could not fit in inventory. Free a slot and retry.";
-    };
-};
+params ["_assigned","_states",["_base",FIELDLINK_RADIO_BASE],["_notice",""],["_presets",[0,[]]],["_presetRadio",""],["_recipient",objNull]];
+if (_recipient != player) exitWith {};
+if (_assigned != "") then {[_assigned,_base] call FIELDLINK_FUNC(radios,assignmentApply);};
 fieldlink_radios_presetClient = _presets;
 FIELDLINK_VAR(radios,clientStates) = createHashMapFromArray _states;
 // Acknowledge retunes before capturing the active personal slot. A delayed old

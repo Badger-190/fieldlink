@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Pure branch policy. Extra class matches are additive, never grant non-drone access.
 params ["_branch","_air","_ground","_quadcopter",["_extra",false]];
 if !(_branch in ["Infantry","Armor","Air"]) exitWith {false};

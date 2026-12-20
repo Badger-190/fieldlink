@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Equivalent-distance calibration at 30 and 512 MHz, not a full link budget.
 // Original implementation using the standard single knife-edge approximation.
 params ["_terrain","_edge","_terrainStrength","_clutter","_environment","_frequencyStrength"];

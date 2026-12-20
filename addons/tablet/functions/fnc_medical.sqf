@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Called after server session checks; the client cannot choose the patient group.
 params ["_unit","_payload"];
 if (!("medic" in (([_unit] call FIELDLINK_FUNC(tablet,access)) select 3))) exitWith {};

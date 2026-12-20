@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit","_obj"];
 private _goal = [_unit,_obj] call fieldlink_fnc_jamming_hackGoal;
 if (_goal == "") exitWith {false};

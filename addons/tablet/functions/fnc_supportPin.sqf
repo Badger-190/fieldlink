@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 disableSerialization;
 params [["_mode","tick"],["_id",-1]];
 private _layer = "fieldlink_tablet_supportPin" call BIS_fnc_rscLayer;

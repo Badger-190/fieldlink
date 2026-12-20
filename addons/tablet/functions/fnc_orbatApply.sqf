@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Server-local only. Initialize once; later tablet edits always win.
 params ["_logic","_data"];
 if (!isServer || {isRemoteExecuted} || {isNull _logic}) exitWith {[false,"server-local initialization required"]};

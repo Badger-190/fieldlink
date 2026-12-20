@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // International Morse SOS: three short, three long, three short, then word gap.
 params [["_elapsed",0,[0]]];
 private _phase = (0 max _elapsed) mod 6.8;

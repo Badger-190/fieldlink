@@ -71,3 +71,19 @@ AGENTS.md
 !/docs/Systems/Jamming.md
 !/docs/Systems/World-Radios.md
 !/docs/Systems/Vehicle-Intercom.md
+
+# Dated multiplayer acceptance run sheet
+!/docs/Technical/Multiplayer-Test-2026-12-18.md
+
+!/tools/Test-Compatibility.py
+!/docs/Systems/Compatibility.md
+
+!/tools/Test-WorldRadioZeus.py
+
+!/tools/Test-AssignmentLogin.py
+
+!/tools/Test-Broadcast.py
+!/docs/Systems/Broadcast-Stations.md
+!/docs/Future-Features.md
+
+!/tools/Test-SpeakerWork.py

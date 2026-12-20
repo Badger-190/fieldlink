@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 params ["_unit"];
 private _items = ((items _unit) + (assignedItems _unit)) select {getNumber (configFile >> "CfgWeapons" >> _x >> FIELDLINK_QVAR(radios,item)) == 1 && {([_x] call FIELDLINK_FUNC(radios,family)) != ""}};
 private _backpack = unitBackpack _unit;

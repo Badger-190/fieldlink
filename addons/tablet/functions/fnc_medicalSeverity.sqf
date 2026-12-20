@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Fieldlink display categories, not ACE treatment/triage assignments.
 params ["_alive","_down","_arrest","_hemorrhage","_bleeding","_injured",["_unstable",false]];
 if (!_alive) exitWith {"black"};

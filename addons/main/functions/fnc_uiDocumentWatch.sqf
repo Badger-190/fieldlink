@@ -1,4 +1,4 @@
-#include "..\script_component.hpp"
+#include "\z\fieldlink\addons\main\script_function.hpp"
 // Recover a custom browser document that fails its device ready handshake.
 disableSerialization;
 params ["_control","_stockPath","_bridge","_screen"];
