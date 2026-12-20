@@ -10,6 +10,6 @@
 
 Validation: native broadcast, regular-music/acoustics and regression tests plus 90 SQF checks passed. Dedicated-server/JIP testing remains pending. Update clients and servers together.
 
-Release preparation complete; publication pending.
+Published to Steam Workshop on 2026-12-20. Source checkpoint: aa0f037 on Dev.
 
 Full history: https://github.com/Badger-190/fieldlink/blob/Dev/docs/Changelog/Full-Change-History.md

@@ -1,6 +1,6 @@
 ## 2026-12-20: Build 253 release checkpoint
 
-User authorized commit, push and Workshop publication of the accumulated builds 237-253. User confirms the stuttering is gone in the local build 253 test after stations switched to the existing MusicClient sender. Dedicated-server/JIP acceptance remains pending; no claim of dedicated validation is made. Regular music/acoustics regression tests, concurrent station/player sources, native suite and 90 SQF checks passed; signed release validation/publication pending. The separate phone-model authoring notes are outside this checkpoint. AGENTS.md now records the reuse-first implementation rule.
+User authorized commit, push and Workshop publication of the accumulated builds 237-253. User confirms the stuttering is gone in the local build 253 test after stations switched to the existing MusicClient sender. Dedicated-server/JIP acceptance remains pending; no claim of dedicated validation is made. Regular music/acoustics regression tests, concurrent station/player sources, native suite and 90 SQF checks passed; signed HEMTT release validation passed (13 PBOs with 13 signatures, 458 SQF files, model.cfg excluded). Source checkpoint aa0f037 pushed to origin/Dev. HEMTT confirmed successful publication of 0.1.0.253 to existing Workshop item 3854082067 on 2026-12-20. The separate phone-model authoring notes are outside this checkpoint. AGENTS.md now records the reuse-first implementation rule.
 
 ## 2026-12-20: Stations reuse the music client sender (0.1.0.253)
 
