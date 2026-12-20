@@ -1,8 +1,0 @@
-/.hemttout/
-/dist/
-/previews/*.png
-/previews/*.jpg
-/previews/*.html
-/addons/main/ui/*.png
-*.hemttprivatekey
-*.biprivatekey
